@@ -11,7 +11,7 @@ import pytest
 
 from firesmoke.app import catalog
 from firesmoke.app.store import Store
-from firesmoke.app.worker import Job, run_job
+from firesmoke.app.worker import Job, pending_controls, read_control, run_job, write_control
 from firesmoke.decision.simple import SimpleDecider
 from firesmoke.detection.yolo_detector import Detection
 
@@ -180,6 +180,57 @@ def test_worker_video_job_end_to_end(tmp_path):
     assert status["state"] == "done" and status["run_id"] == rid and status["progress"] == pytest.approx(1.0)
     assert (tmp_path / "_live" / "latest.jpg").exists()
     assert sum(m["frames"] for m in st.list_minutes(rid)) == 260
+
+
+def test_control_commands_queue_instead_of_overwrite(tmp_path):
+    assert write_control(tmp_path, {"run_id": 1, "cmd": "ack"})
+    assert write_control(tmp_path, {"run_id": 1, "cmd": "stop"})
+    assert [c["cmd"] for c in pending_controls(tmp_path)] == ["ack", "stop"]
+    assert read_control(tmp_path, 1)["cmd"] == "ack"
+    assert read_control(tmp_path, 1)["cmd"] == "stop"
+    assert read_control(tmp_path, 1) is None
+
+
+def test_control_queue_keeps_order_within_one_clock_tick(tmp_path, monkeypatch):
+    # Windows/Python 3.12: time.time_ns() nhay ~15.6 ms -> 2 lenh lien tiep cung 1 gia tri
+    monkeypatch.setattr(time, "time_ns", lambda: 1_000)
+    for c in ("ack", "set_ip", "stop"):
+        assert write_control(tmp_path, {"run_id": 1, "cmd": c})
+    assert [c["cmd"] for c in pending_controls(tmp_path)] == ["ack", "set_ip", "stop"]
+
+
+def test_control_read_failure_keeps_command(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from firesmoke.app import worker as worker_mod
+    write_control(tmp_path, {"run_id": 1, "cmd": "stop"})
+
+    def locked(*a, **k):
+        raise PermissionError("dang mo")
+
+    with monkeypatch.context() as m:   # Windows: file dang bi mo -> doi ten that bai
+        m.setattr(worker_mod.os, "replace", locked)
+        assert read_control(tmp_path, 1) is None
+    real_read = Path.read_text
+    with monkeypatch.context() as m:   # doi ten xong nhung doc that bai -> tra lai hang doi
+        m.setattr(Path, "read_text", lambda self, *a, **k: locked() if "taken" in self.name
+                  else real_read(self, *a, **k))
+        assert read_control(tmp_path, 1) is None
+    assert not list(tmp_path.glob("control.taken*"))
+    assert read_control(tmp_path, 1) == {"run_id": 1, "cmd": "stop"}
+
+
+def test_control_skips_commands_of_other_runs(tmp_path):
+    write_control(tmp_path, {"run_id": 7, "cmd": "stop"})
+    write_control(tmp_path, {"run_id": 8, "cmd": "ack"})
+    assert read_control(tmp_path, 8) == {"run_id": 8, "cmd": "ack"}
+    assert pending_controls(tmp_path) == []
+
+
+def test_legacy_control_json_still_read(tmp_path):
+    (tmp_path / "control.json").write_text('{"run_id": 3, "cmd": "stop"}', encoding="utf-8")
+    assert read_control(tmp_path, 3) == {"run_id": 3, "cmd": "stop"}
+    assert not (tmp_path / "control.json").exists()
 
 
 def test_worker_stops_on_control_file(tmp_path):

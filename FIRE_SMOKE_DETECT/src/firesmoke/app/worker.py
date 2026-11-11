@@ -4,7 +4,7 @@ Chay trong TIEN TRINH RIENG (scripts/run_pipeline.py) de web app loi/khoi dong l
 van tiep tuc. Lien lac voi web app qua file trong live_dir (runs/detect/app/_live/):
     latest.jpg   - khung hinh moi nhat da ve box (~5 lan/giay, ghi de nguyen tu)
     status.json  - trang thai, tien do, muc hien tai, fps...
-    control.json - lenh tu web app: {"run_id", "cmd": "stop"} hoac {"run_id", "cmd": "set_ip", "ip"}
+    control-*.json - hang doi lenh tu web app/Telegram: {"run_id", "cmd": "stop"|"ack"|"set_ip", ...}
 Ket qua: out_dir/annotated.mp4 (live: video/<gio>.mp4, cat theo gio), events/*.jpg, summary.json
 + SQLite (Store).
 
@@ -80,39 +80,69 @@ def _atomic_write(path: Path, data: bytes, retries: int = 1) -> None:
             time.sleep(0.02)
 
 
+def _control_files(live_dir: Path) -> list[Path]:
+    """control.json (kieu cu) truoc, roi hang doi control-<ns>-<luong>.json theo thu tu ghi."""
+    legacy = live_dir / "control.json"
+    return ([legacy] if legacy.exists() else []) + sorted(live_dir.glob("control-*.json"))
+
+
+_control_lock = threading.Lock()
+_control_last_ns = 0
+
+
 def write_control(live_dir: Path, cmd: dict) -> bool:
-    """Gui lenh cho worker (web app, bot Telegram dung chung). False neu file dang bi khoa."""
-    tmp = live_dir / f"control.{threading.get_ident()}.tmp"
-    tmp.write_text(json.dumps(cmd), encoding="utf-8")
-    for _ in range(10):  # Windows: worker dang mo file -> thu lai
+    """Gui lenh cho worker (web app, bot Telegram dung chung). Moi lenh 1 file -> khong de nhau.
+    False neu khong ghi duoc."""
+    global _control_last_ns
+    with _control_lock:  # dong ho Windows nhay ~15.6 ms: ep khoa tang dan -> 2 lenh lien tiep khong trung ten
+        _control_last_ns = ns = max(time.time_ns(), _control_last_ns + 1)
+    name = f"control-{ns:020d}-{threading.get_ident()}.json"
+    tmp = live_dir / f"ctl.{os.getpid()}.{threading.get_ident()}.tmp"   # web app va worker cung ghi
+    try:
+        tmp.write_text(json.dumps(cmd), encoding="utf-8")
+        os.replace(tmp, live_dir / name)
+        return True
+    except OSError:
+        tmp.unlink(missing_ok=True)
+        return False
+
+
+def pending_controls(live_dir: Path) -> list[dict]:
+    out = []
+    for p in _control_files(live_dir):
         try:
-            os.replace(tmp, live_dir / "control.json")
-            return True
-        except PermissionError:
-            time.sleep(0.05)
-    tmp.unlink(missing_ok=True)
-    return False
+            out.append(json.loads(p.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError):
+            pass
+    return out
 
 
 def read_control(live_dir: Path, run_id: int) -> dict | None:
-    """Doc va XOA lenh danh cho run_id; lenh cua lan chay khac (cu) cung bi xoa."""
-    path = live_dir / "control.json"
-    taken = live_dir / "control.taken.json"
-    if not path.exists():
-        return None
-    try:
-        # doi ten truoc khi doc: lenh moi server ghi sau thoi diem nay nam o control.json moi,
-        # khong bi xoa mat khi ta xoa file da doc
-        os.replace(path, taken)
-        cmd = json.loads(taken.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None  # server dang ghi / file dang mo -> doc lai lan sau
-    finally:
+    """Lay lenh CU NHAT danh cho run_id va xoa no; lenh cua lan chay khac (cu) bi xoa; lenh sau giu lai."""
+    taken = live_dir / f"control.taken.{threading.get_ident()}.json"
+    for path in _control_files(live_dir):
         try:
-            taken.unlink()
+            os.replace(path, taken)   # doi ten truoc khi doc: khong doc file dang ghi do
         except OSError:
-            pass
-    return cmd if cmd.get("run_id") == run_id else None
+            return None   # dang ghi / dang mo -> lenh van nguyen cho, doc lai lan sau
+        try:
+            cmd = json.loads(taken.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return None   # file hong -> bo
+        except OSError:
+            try:
+                os.replace(taken, path)   # tra lai hang doi, khong mat lenh
+            except OSError:
+                pass
+            return None
+        finally:
+            try:
+                taken.unlink()
+            except OSError:
+                pass
+        if cmd.get("run_id") == run_id:
+            return cmd
+    return None
 
 
 def fit_width(frame: np.ndarray, width: int) -> np.ndarray:

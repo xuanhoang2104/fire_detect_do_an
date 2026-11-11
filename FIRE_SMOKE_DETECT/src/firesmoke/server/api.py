@@ -5,7 +5,7 @@ CHAY QUA: scripts/run_app.py  ->  http://localhost:8000
 
 KIEN TRUC (huong B - 2 tien trinh): web app KHONG tu xu ly video. No tao lan chay trong SQLite roi
 khoi dong worker (scripts/run_pipeline.py --run-id N) thanh tien trinh rieng; sau do chi DOC ket qua
-(SQLite, runs/detect/app/_live/latest.jpg + status.json) va GHI lenh vao control.json.
+(SQLite, runs/detect/app/_live/latest.jpg + status.json) va GHI lenh vao hang doi control-*.json.
 => web app sap/khoi dong lai thi giam sat van chay.
 
 ⚠️ BAO MAT: mac dinh chi nghe 127.0.0.1. --lan mo cho ca wifi nha - khong bao gio mo ra internet.

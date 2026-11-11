@@ -8,6 +8,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from firesmoke.app.worker import pending_controls
 from firesmoke.server.api import create_app
 
 APP_CFG = {
@@ -127,7 +128,7 @@ def test_live_run_keeps_password_out_of_db(env):
     assert "secret" not in json.dumps(c.get("/api/runs").json())
     r = c.post(f"/api/runs/{run['id']}/camera", json={"ip": "192.168.1.20"})
     assert r.status_code == 200
-    ctl = json.loads((env["live"] / "control.json").read_text(encoding="utf-8"))
+    ctl = pending_controls(env["live"])[-1]
     assert ctl == {"run_id": run["id"], "cmd": "set_ip", "ip": "192.168.1.20"}
 
 
@@ -135,7 +136,7 @@ def test_stop_writes_control_and_force_kills(env):
     c = env["client"]
     run = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).json()
     assert c.post(f"/api/runs/{run['id']}/stop").json()["status"] == "stopping"
-    assert json.loads((env["live"] / "control.json").read_text())["cmd"] == "stop"
+    assert pending_controls(env["live"])[-1]["cmd"] == "stop"
     assert c.post(f"/api/runs/{run['id']}/stop?force=true").json()["status"] == "stopped"
     assert env["killed"] == [4242]
     assert c.get("/api/status").json()["active"] is None
@@ -169,7 +170,7 @@ def test_ack_writes_control(env):
     c = env["client"]
     run = c.post("/api/runs", json={"kind": "live", "ip": "192.168.1.11", "model": "good"}).json()
     assert c.post(f"/api/runs/{run['id']}/ack").status_code == 200
-    assert json.loads((env["live"] / "control.json").read_text()) == {"run_id": run["id"], "cmd": "ack"}
+    assert pending_controls(env["live"])[-1] == {"run_id": run["id"], "cmd": "ack"}
     assert c.post("/api/runs/999/ack").status_code == 409
 
 
