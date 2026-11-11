@@ -51,7 +51,7 @@ FIRE_SMOKE_DETECT/
     legacy/                    # index.html/app.css/app.js cũ chuyển vào đây
 ```
 
-- `api.py`: `/` trả `static/app/index.html`; mount `/assets` (bundle Vite); giữ `/static` cho bản cũ
+- `api.py`: `/` trả `static/app/index.html`; mount `/app` (bundle Vite, `base: "/app/"`); giữ `/static` cho bản cũ
   và phục vụ bản cũ ở `/legacy`. Nếu thiếu bản build → `/` rơi về bản legacy (không chết app).
 - **Offline:** font tự host (`@fontsource`), icon `lucide-react` — tất cả nằm trong bundle; không CDN.
 - Không thêm thư viện quản lý state/router: 4 view + hash URL (`#live` ...), hook tự viết. Giữ nhỏ.
@@ -132,12 +132,12 @@ Nền/chữ trung tính: ánh xanh nhẹ theo `brand` (không xám thuần). Mà
 | # | Lỗi | Vị trí | Hướng sửa |
 |---|---|---|---|
 | B1 | Nghi ngờ kẹt vĩnh viễn: `_last_seen` cập nhật cả khi Tier 2 kết luận SAFE | `decision/latch.py:45-56` | chỉ làm mới thời gian giữ khi `observed ≥ SUSPICIOUS` |
-| B2 | V2: `latched=False` khi đang Nguy hiểm → nút ack bị ẩn | `decision/v2_remote.py:~216` | báo `latched` đúng như `LatchingDecider` |
+| B2 | V2: `latched=False` khi đang Nguy hiểm → nút ack bị ẩn | `decision/v2_remote.py:~216` | hành vi có chủ đích (có test khẳng định) → **sửa ở UI**: nút ack hiện khi `level === "danger" \|\| latched` |
 | B3 | V2: khung đầu sinh event "safe" thừa | `decision/v2_remote.py` (`_prev=None`) | không coi lần đầu SAFE là thay đổi |
 | B4 | Ack và stop ghi đè cùng `control.json` → mất lệnh | `server/api.py`, `app/worker.py`, telegram | hàng đợi lệnh (ghi thêm, không đè) hoặc file theo lệnh |
 | B5 | Không phát hiện worker treo / dữ liệu cũ | `worker.py` (`heartbeat`), `api.py:140` | `/api/status` thêm cờ `stale` (heartbeat > 3 s) |
 | B6 | `notify_video_tests: true` trái comment | `configs/alert.yaml:69` | **giữ `true`** (người dùng chốt: gửi để demo), chỉ sửa comment cho khớp |
-| B7 | Chữ không thống nhất "Đang khởi động" / "chưa kết luận" | `app.js:7`, telegram | dùng "Chưa kết luận" ở cả hai |
+| B7 | Chữ không thống nhất "Đang khởi động" / "chưa kết luận" | `app.js:7` | Telegram đã dùng "chưa kết luận" → chỉ UI mới dùng "Chưa kết luận" |
 | B8 | Box khói trùng màu brand | `worker.py:41` | đổi sang #E0E0E0 |
 
 Ghi nhận, **không sửa** trong nhánh này (báo người dùng): `alert/manager.py` chỉ là khung
