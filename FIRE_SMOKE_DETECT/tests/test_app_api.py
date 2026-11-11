@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -180,3 +181,15 @@ def test_mjpeg_stream_sends_frames(env):
         assert r.headers["content-type"].startswith("multipart/x-mixed-replace")
         body = b"".join(r.iter_bytes())
     assert b"--frame" in body and b"\xff\xd8jpg1" in body
+
+
+def test_status_flags_stale_heartbeat(env):
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).json()
+    st = {"run_id": run["id"], "kind": "video", "state": "running", "heartbeat": time.time() - 10}
+    (env["live"] / "status.json").write_text(json.dumps(st), encoding="utf-8")
+    s = c.get("/api/status").json()["status"]
+    assert s["stale"] is True and s["heartbeat_age"] >= 9.5
+    st["heartbeat"] = time.time()
+    (env["live"] / "status.json").write_text(json.dumps(st), encoding="utf-8")
+    assert c.get("/api/status").json()["status"]["stale"] is False

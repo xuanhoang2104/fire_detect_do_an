@@ -44,6 +44,7 @@ from firesmoke.config import PROJECT_ROOT, load_config
 
 STATIC_DIR = Path(__file__).parent / "static"
 SOURCE_ENV = "FIRESMOKE_SOURCE"
+STALE_AFTER_SEC = 3.0   # heartbeat cu hon muc nay (khi dang chay) -> giao dien bao mat tin hieu
 
 
 class RunRequest(BaseModel):
@@ -345,6 +346,11 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
                 status = None
         if run is not None and (status is None or status.get("run_id") != run["id"]):
             status = {"run_id": run["id"], "kind": run["kind"], "state": "starting"}
+        if status is not None:
+            hb = status.get("heartbeat")
+            age = round(time.time() - hb, 1) if isinstance(hb, (int, float)) else None
+            status["heartbeat_age"] = age
+            status["stale"] = bool(run is not None and age is not None and age > STALE_AFTER_SEC)
         return {"active": run, "status": status}
 
     @app.get("/api/stream.mjpg")
