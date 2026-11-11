@@ -41,7 +41,7 @@ function ModelInfoBox({ m, reason }: { m: ModelInfo; reason: string }) {
       <p className="flex flex-wrap gap-1.5">
         {m.recommended && (
           <span className={`${chip} font-medium`}>
-            <BadgeCheck size={14} aria-hidden="true" className="text-brand-strong" />
+            <BadgeCheck size={14} aria-hidden="true" className="text-muted" />
             Đề xuất
           </span>
         )}

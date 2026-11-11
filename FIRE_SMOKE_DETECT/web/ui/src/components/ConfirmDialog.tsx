@@ -22,13 +22,20 @@ export function Dialog(props: DialogProps) {
 function OpenDialog({ title, onClose, children, footer, size = "sm" }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // onCancel already told the parent; a native close right after it must not tell it again.
+  const cancelled = useRef(false);
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
+    // We close by unmounting, which skips the browser's focus restore: do it ourselves.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (typeof d.showModal !== "function") d.setAttribute("open", ""); // jsdom has no showModal
     else if (!d.open) d.showModal();
     d.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
   }, []);
 
   return (
@@ -37,9 +44,14 @@ function OpenDialog({ title, onClose, children, footer, size = "sm" }: DialogPro
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
+        cancelled.current = true;
         onClose();
       }}
-      onClose={onClose}
+      // Only when the browser closed it anyway (e.g. a forced Esc that skips cancel).
+      onClose={() => {
+        if (!cancelled.current) onClose();
+        cancelled.current = false;
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

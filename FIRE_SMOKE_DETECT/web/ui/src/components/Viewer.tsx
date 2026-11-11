@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ImageOff, VideoOff } from "lucide-react";
 import { EmptyState } from "./EmptyState";
 
+/** Retry after 2 s, then 4, 8, capped at 10 s; reset by a loaded frame. */
 const RETRY_MS = 2000;
+const RETRY_MAX_MS = 10000;
 
 interface Props {
   /** MJPEG (or any image) URL; null → empty state. */
@@ -17,7 +19,7 @@ interface Props {
 
 const withBuster = (src: string, n: number) => (n ? `${src}${src.includes("?") ? "&" : "?"}r=${n}` : src);
 
-/** Live picture in a fixed 16:9 frame. A broken stream says so and reconnects every 2 s by itself. */
+/** Live picture in a fixed 16:9 frame. A broken stream says so and reconnects by itself (2 s, backing off to 10 s). */
 export function Viewer({ src, label, overlay, emptyHint }: Props) {
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-line bg-sunken">
@@ -41,21 +43,38 @@ export function Viewer({ src, label, overlay, emptyHint }: Props) {
 function Stream({ src, label }: { src: string; label: string }) {
   const [retry, setRetry] = useState(0);
   const [lost, setLost] = useState(false);
+  const fails = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // While lost, bump the cache-buster every RETRY_MS until a frame loads.
-  useEffect(() => {
-    if (!lost) return;
-    const id = setTimeout(() => setRetry((n) => n + 1), RETRY_MS);
-    return () => clearTimeout(id);
-  }, [lost, retry]);
+  // Unmount (or a new src, which remounts) cancels a scheduled retry.
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+
+  // Exactly one retry per failed request: src only changes after an error, never while a request is pending.
+  const onError = () => {
+    setLost(true);
+    if (timer.current) return;
+    const delay = Math.min(RETRY_MS * 2 ** fails.current, RETRY_MAX_MS);
+    fails.current += 1;
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setRetry((n) => n + 1);
+    }, delay);
+  };
+  const onLoad = () => {
+    fails.current = 0;
+    setLost(false);
+  };
 
   return (
     <>
       <img
         src={withBuster(src, retry)}
         alt={label}
-        onError={() => setLost(true)}
-        onLoad={() => setLost(false)}
+        onError={onError}
+        onLoad={onLoad}
         className={`absolute inset-0 size-full object-contain ${lost ? "invisible" : ""}`}
       />
       <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
