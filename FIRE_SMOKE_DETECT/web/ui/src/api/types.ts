@@ -157,6 +157,25 @@ export interface CameraInfo {
   ip: string | null;
 }
 
+/** POST /api/camera/test. `message` is ASCII-only; the UI words its own result from ok/saved. */
+export interface CameraTestResponse {
+  ok: boolean;
+  saved: boolean;
+  ip: string;
+  message: string;
+}
+
+/** One device from POST /api/camera/discover (camera/discovery.py: verified first). */
+export interface CameraCandidate {
+  ip: string;
+  ports: number[];
+  verified: boolean;
+}
+
+export interface DiscoverResponse {
+  cameras: CameraCandidate[];
+}
+
 export interface RecordStatus {
   recording: boolean;
   file?: string | null;

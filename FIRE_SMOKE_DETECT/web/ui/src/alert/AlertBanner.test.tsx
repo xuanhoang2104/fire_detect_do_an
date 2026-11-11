@@ -29,16 +29,41 @@ describe("AlertBanner", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("latched while the camera sees nothing: explains the latch", () => {
-    render(<AlertBanner status={SCENARIOS.danger_latched.status} offline={false} onAck={noop} acking={false} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Đã chốt — chờ người xác nhận an toàn");
+  it("latched while the camera sees nothing: headline says latched, detail says for how long", () => {
+    const { container } = render(
+      <AlertBanner status={SCENARIOS.danger_latched.status} offline={false} onAck={noop} acking={false} />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(/^Nguy hiểm \(đã chốt\)$/);
+    expect(container).toHaveTextContent("Không còn thấy lửa/khói 00:35 — kiểm tra hiện trường rồi bấm xác nhận.");
   });
 
-  it("suspicious is an alert and shows the reason", () => {
-    render(<AlertBanner status={SCENARIOS.suspicious.status} offline={false} onAck={noop} acking={false} />);
-    const banner = screen.getByRole("alert");
-    expect(banner).toHaveTextContent("Nghi ngờ");
-    expect(banner).toHaveTextContent("Khói nhẹ 3/5 khung");
+  it("danger latched + camera lost: 'Nguy hiểm (đã chốt)' and 'Mất camera' together", () => {
+    render(<AlertBanner status={SCENARIOS.danger_camera_lost.status} offline={false} onAck={noop} acking={false} />);
+    const live = screen.getByRole("alert");
+    expect(live).toHaveTextContent("Nguy hiểm (đã chốt)");
+    expect(live).toHaveTextContent("Mất camera");
+    expect(screen.getByText("Chờ người kiểm tra hiện trường và xác nhận an toàn.")).toBeInTheDocument();
+  });
+
+  it("suspicious is an alert; the per-second reason stays outside the live region", () => {
+    const { container } = render(
+      <AlertBanner status={SCENARIOS.suspicious.status} offline={false} onAck={noop} acking={false} />,
+    );
+    const live = screen.getByRole("alert");
+    expect(live).toHaveTextContent("Nghi ngờ");
+    expect(live).not.toHaveTextContent("Khói nhẹ");
+    expect(container).toHaveTextContent("Khói nhẹ 3/5 khung");
+  });
+
+  it("the live region does not change when only the reason changes", () => {
+    const st = SCENARIOS.danger.status!;
+    const { rerender } = render(<AlertBanner status={st} offline={false} onAck={noop} acking={false} />);
+    const live = screen.getByRole("alert");
+    const before = live.innerHTML;
+    rerender(<AlertBanner status={{ ...st, reason: "Lửa liên tục 3.4 s" }} offline={false} onAck={noop} acking={false} />);
+    expect(screen.getByRole("alert")).toBe(live);
+    expect(live.innerHTML).toBe(before);
+    expect(screen.getByText("Lửa liên tục 3.4 s")).toBeInTheDocument();
   });
 
   it("disables ack while the request is in flight", () => {

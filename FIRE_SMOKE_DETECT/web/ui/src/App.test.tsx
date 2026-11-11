@@ -1,9 +1,16 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { SCENARIOS } from "../mock/fixtures";
+import { SCENARIOS, camera, models } from "../mock/fixtures";
 import App from "./App";
 
+/** /api/status answers `body`; the Live tab's own requests get their fixtures; anything else 404. */
 function serve(body: unknown) {
-  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))));
+  const reply = (data: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(data), { status }));
+  vi.stubGlobal("fetch", vi.fn((url: string) => {
+    if (url.startsWith("/api/status")) return reply(body);
+    if (url.startsWith("/api/models")) return reply(models);
+    if (url.startsWith("/api/camera")) return reply(camera);
+    return reply({ detail: "Not Found" }, 404);
+  }));
 }
 
 beforeEach(() => {
