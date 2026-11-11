@@ -65,4 +65,13 @@ describe("api", () => {
     expect(err).not.toBeInstanceOf(ApiError);
     expect(err.name).toBe("AbortError");
   });
+
+  it("rethrows AbortError raised while reading the body", async () => {
+    const res = new Response("{}", { status: 200 });
+    vi.spyOn(res, "json").mockRejectedValue(new DOMException("aborted", "AbortError"));
+    mockFetch(() => Promise.resolve(res));
+    const err = await failure(api("/api/x"));
+    expect(err).not.toBeInstanceOf(ApiError);
+    expect(err.name).toBe("AbortError");
+  });
 });

@@ -24,7 +24,10 @@ export async function api<T>(
     if ((e as Error).name === "AbortError") throw e;
     throw new ApiError("Không kết nối được máy chủ", 0);
   }
-  const data = await res.json().catch(() => null);
+  const data = await res.json().catch((e: unknown) => {
+    if ((e as Error)?.name === "AbortError") throw e;
+    return null;
+  });
   if (!res.ok) {
     const d = data?.detail;
     const msg = Array.isArray(d)

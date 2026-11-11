@@ -13,4 +13,8 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: { ...reactHooks.configs.recommended.rules },
   },
+  {
+    files: ["mock/**/*.ts", "vite.config.ts"],
+    languageOptions: { globals: globals.node },
+  },
 );
