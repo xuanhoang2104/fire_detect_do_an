@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from firesmoke.app.worker import pending_controls
+from firesmoke.server import api
 from firesmoke.server.api import create_app
 
 APP_CFG = {
@@ -193,3 +194,17 @@ def test_status_flags_stale_heartbeat(env):
     st["heartbeat"] = time.time()
     (env["live"] / "status.json").write_text(json.dumps(st), encoding="utf-8")
     assert c.get("/api/status").json()["status"]["stale"] is False
+
+
+def test_serves_new_ui_and_legacy(env):
+    c = env["client"]
+    assert c.get("/legacy").status_code == 200 and "app.js" in c.get("/legacy").text
+    r = c.get("/")
+    assert r.status_code == 200 and '<div id="root">' in r.text
+    asset = next(p for p in (api.STATIC_DIR / "app" / "assets").iterdir() if p.suffix == ".js")
+    assert c.get(f"/app/assets/{asset.name}").status_code == 200
+
+
+def test_root_falls_back_to_legacy_without_build(env, monkeypatch, tmp_path):
+    monkeypatch.setattr(api, "APP_DIR", tmp_path / "missing")
+    assert "app.js" in env["client"].get("/").text

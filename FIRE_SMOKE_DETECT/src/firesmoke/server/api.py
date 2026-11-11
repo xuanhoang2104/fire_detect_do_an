@@ -43,6 +43,8 @@ from firesmoke.camera.rtsp_client import RtspConfig, redact
 from firesmoke.config import PROJECT_ROOT, load_config
 
 STATIC_DIR = Path(__file__).parent / "static"
+APP_DIR = STATIC_DIR / "app"          # ban build React (web/ui -> npm run build)
+LEGACY_DIR = STATIC_DIR / "legacy"    # giao dien cu, giu de so sanh / du phong
 SOURCE_ENV = "FIRESMOKE_SOURCE"
 STALE_AFTER_SEC = 3.0   # heartbeat cu hon muc nay (khi dang chay) -> giao dien bao mat tin hieu
 
@@ -128,6 +130,8 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
 
     app = FastAPI(title="FireWatch")
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    if APP_DIR.exists():
+        app.mount("/app", StaticFiles(directory=APP_DIR, html=True), name="app")
 
     def models() -> list[dict]:
         return catalog.list_models(root / "runs" / "detect", root / "runs" / "eval" / "summary.json",
@@ -173,7 +177,12 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
     # ---------------- trang
     @app.get("/")
     def index():
-        return FileResponse(STATIC_DIR / "index.html")
+        built = APP_DIR / "index.html"   # doc luc goi de fallback khi chua build
+        return FileResponse(built if built.exists() else LEGACY_DIR / "index.html")
+
+    @app.get("/legacy")
+    def legacy():
+        return FileResponse(LEGACY_DIR / "index.html")
 
     # ---------------- danh muc
     v2_cfg = app_cfg["decision"].get("v2")
