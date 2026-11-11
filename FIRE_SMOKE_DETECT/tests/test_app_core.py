@@ -10,7 +10,7 @@ import pytest
 
 from firesmoke.camera import discovery
 from firesmoke.cascade.pipeline import CascadePipeline
-from firesmoke.decision.base import Level, make_decider
+from firesmoke.decision.base import Decision, Level, make_decider
 from firesmoke.decision.simple import SimpleDecider
 from firesmoke.detection.yolo_detector import Detection, YoloDetector
 
@@ -293,6 +293,30 @@ def test_suspicious_held_for_hold_time():
     assert _feed(dec, 10, 60, []).level is Level.SUSPICIOUS   # moi 50 s
     d = _feed(dec, 60, 75, [])
     assert d.level is Level.SAFE and not d.latched
+
+
+class _ScriptedInner:
+    """Bo quyet dinh ben trong tra lan luot cac muc da dinh (gia lap Tier 2)."""
+
+    def __init__(self, levels):
+        self.levels = list(levels)
+
+    def update(self, timestamp, detections, frame=None):
+        lv = self.levels.pop(0) if len(self.levels) > 1 else self.levels[0]
+        return Decision(lv, 0.0, 0.0, 1, observed=lv)
+
+    def reset(self):
+        pass
+
+
+def test_suspicious_hold_not_refreshed_by_boxes_inner_judged_safe():
+    """Den LED bi YOLO bat box moi 30 s nhung Tier 2 noi An toan -> Nghi ngo phai nha sau hold."""
+    dec = LatchingDecider(_ScriptedInner([Level.SUSPICIOUS, Level.SAFE]), suspicious_hold_sec=60)
+    assert dec.update(0.0, SMOKE).level is Level.SUSPICIOUS
+    last = None
+    for t in range(1, 601):
+        last = dec.update(float(t), SMOKE if t % 30 == 0 else [])
+    assert last.level is Level.SAFE
 
 
 def test_latch_change_flags_once():
