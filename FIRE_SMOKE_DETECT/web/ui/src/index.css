@@ -37,5 +37,9 @@
   --neutral: #9AA3AD;
 }
 body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); }
+@layer base {
+  :focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
+  ::selection { background: var(--brand); color: var(--brand-ink); }
+}
 .tnum { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

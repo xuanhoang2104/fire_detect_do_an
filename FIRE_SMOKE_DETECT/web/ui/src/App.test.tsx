@@ -1,0 +1,32 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import { SCENARIOS } from "../mock/fixtures";
+import App from "./App";
+
+function serve(body: unknown) {
+  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))));
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  history.replaceState(null, "", "/");
+  document.title = "";
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("App", () => {
+  it("routes by hash and raises the tab title for an active danger", async () => {
+    history.replaceState(null, "", "/#/history");
+    serve(SCENARIOS.danger);
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1, name: "Lịch sử" })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe("🔥 NGUY HIỂM — FireWatch"));
+    expect(screen.getByRole("button", { name: "Bật âm báo" })).toBeInTheDocument();
+  });
+
+  it("a finished run's leftover status does not alarm", async () => {
+    serve(SCENARIOS.error);
+    render(<App />);
+    await screen.findByText("Không có phiên nào đang chạy");
+    expect(document.title).toBe("FireWatch");
+  });
+});
