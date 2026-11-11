@@ -38,6 +38,13 @@ describe("EventGrid", () => {
     expect(dialog.querySelector("img")).toHaveAttribute("src", "/api/files/40_video/events/0002_000031s_danger.jpg");
   });
 
+  it("each tile puts the time on its own line under the level pill", () => {
+    render(<EventGrid events={runDetail.events} relDir="40_video" />);
+    const time = screen.getByText("00:31");
+    expect(time.tagName).toBe("P");
+    expect(time.previousElementSibling).toHaveTextContent("Nguy hiểm");
+  });
+
   it("empty: empty state", () => {
     render(<EventGrid events={[]} relDir="40_video" />);
     expect(screen.getByText("Chưa có sự kiện")).toBeInTheDocument();

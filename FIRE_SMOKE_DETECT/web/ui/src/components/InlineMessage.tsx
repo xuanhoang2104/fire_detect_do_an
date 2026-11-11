@@ -7,9 +7,9 @@ export interface Msg {
   text: string;
 }
 
-// Not alert levels: success uses the brand accent, errors ink + OctagonX (never the Danger red).
+// Not alert levels and not brand: neutral ink, errors with OctagonX (never the Danger red).
 const ICON = { ok: CircleCheck, error: OctagonX, info: Info } as const;
-const TINT = { ok: "text-brand-strong", error: "text-ink", info: "text-muted" } as const;
+const TINT = { ok: "text-ink", error: "text-ink", info: "text-muted" } as const;
 
 /** Always-mounted `role="status"` line, so a new message is announced once; `children` adds a follow-up action. */
 export function InlineMessage({ msg, children, className = "" }: { msg: Msg | null; children?: ReactNode; className?: string }) {

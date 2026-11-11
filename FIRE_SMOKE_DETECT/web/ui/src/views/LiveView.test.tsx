@@ -78,6 +78,41 @@ describe("LiveView", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("after a successful Start the button stays disabled until the run shows up", async () => {
+    route({ "POST /api/runs": () => ({ ...LIVE_DETAIL.run, id: 42, status: "running" }) });
+    const { update } = view(SCENARIOS.idle);
+    await waitFor(() => expect(screen.getByLabelText("Model")).toHaveValue("yolo11n_fire_v3"));
+    fireEvent.click(screen.getByRole("button", { name: START }));
+    const ok = "Đã bắt đầu phiên giám sát #42. Đang nạp model và kết nối camera…";
+    await screen.findByText(ok);
+    expect(screen.getByRole("button", { name: START })).toBeDisabled();
+    fireEvent.submit(screen.getByRole("form", { name: "Cấu hình giám sát" }));
+    expect(calls("POST /api/runs")).toHaveLength(1);
+    update({ ...SCENARIOS.idle }); // a poll that does not show the run yet
+    expect(screen.getByRole("button", { name: START })).toBeDisabled();
+    update(SCENARIOS.safe); // run 42 is now active: own success message stays
+    expect(screen.getByRole("button", { name: "Dừng" })).toBeEnabled();
+    expect(screen.getByText(ok)).toBeInTheDocument();
+  });
+
+  it("a Start that never shows up releases the button after a few polls", async () => {
+    route({ "POST /api/runs": () => ({ ...LIVE_DETAIL.run, id: 43, status: "running" }) });
+    const { update } = view(SCENARIOS.idle);
+    await waitFor(() => expect(screen.getByLabelText("Model")).toHaveValue("yolo11n_fire_v3"));
+    fireEvent.click(screen.getByRole("button", { name: START }));
+    await screen.findByText(/Đã bắt đầu phiên giám sát #43/);
+    for (let i = 0; i < 3; i++) update({ ...SCENARIOS.idle });
+    expect(screen.getByRole("button", { name: START })).toBeEnabled();
+  });
+
+  it("a session started elsewhere clears the previous session's end message", async () => {
+    const { update } = view(SCENARIOS.safe);
+    update(SCENARIOS.idle);
+    await screen.findByText("Phiên #42: Đã dừng");
+    update({ ...SCENARIOS.safe, active: { ...SCENARIOS.safe.active!, id: 43 }, status: { ...SCENARIOS.safe.status!, run_id: 43 } });
+    expect(screen.queryByText("Phiên #42: Đã dừng")).toBeNull();
+  });
+
   it("a 409 from Start is shown inline, verbatim", async () => {
     route({
       "POST /api/runs": () => {
@@ -124,6 +159,7 @@ describe("LiveView", () => {
     expect(screen.getByText("Đang có phiên kiểm thử video #40 — dừng nó để giám sát")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Kiểm thử video/ })).toHaveAttribute("href", "#/video");
     expect(screen.getByRole("button", { name: START })).toBeDisabled();
+    expect(screen.getAllByText(/phiên kiểm thử video #40/)).toHaveLength(1);
     expect(screen.queryByRole("button", { name: ACK })).toBeNull();
   });
 

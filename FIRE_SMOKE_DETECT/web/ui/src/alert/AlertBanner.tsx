@@ -26,8 +26,8 @@ const latchDetail = (clearFor: number | null | undefined) =>
 
 /**
  * The big current-level block for Live / Video test. First level is the headline; system states ride along.
- * Only the level line is a live region: the detail (reason, clear time) changes every second and must not
- * make screen readers re-announce the block.
+ * Only the level line is a live region: the details (worker message, reason, clear time) change every second
+ * and must not make screen readers re-announce the block.
  */
 export function AlertBanner({ status, offline, onAck, acking }: Props) {
   const levels = displayLevels(status, { offline });
@@ -38,7 +38,11 @@ export function AlertBanner({ status, offline, onAck, acking }: Props) {
   const tone = BLOCK[s.tone];
   const urgent = top === "danger" || top === "suspicious";
   const latched = isLatchedNote(status);
-  const detail = latched ? latchDetail(status?.clear_for_sec) : status?.reason || status?.message;
+  // As the old UI: the worker's own message (connecting, camera lost, retry in N s) comes first; then the latch
+  // note, else the decision reason.
+  const message = status?.message || null;
+  const details = [message, latched ? latchDetail(status?.clear_for_sec) : message ? null : status?.reason || null]
+    .filter((d): d is string => !!d);
   const ack = canAck(status);
 
   return (
@@ -57,7 +61,9 @@ export function AlertBanner({ status, offline, onAck, acking }: Props) {
             </span>
             {rest.map((k) => <LevelPill key={k} level={k} size="sm" />)}
           </p>
-          {detail && <p className={`mt-1 text-sm ${tone.detail}`}>{detail}</p>}
+          {details.map((d) => (
+            <p key={d} data-detail className={`mt-1 text-sm ${tone.detail}`}>{d}</p>
+          ))}
         </div>
       </div>
       {ack && (

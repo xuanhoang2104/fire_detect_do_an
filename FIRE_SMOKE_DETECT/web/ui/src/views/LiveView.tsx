@@ -17,6 +17,8 @@ import type { ViewProps } from "./types";
 const STATUS_TEXT: Record<RunState, string> = { running: "Đang chạy", done: "Xong", stopped: "Đã dừng", error: "Lỗi" };
 /** A worker stuck (e.g. connecting to the camera) gets a "Buộc dừng" offer after this long. */
 const FORCE_AFTER_MS = 15000;
+/** Status updates to wait for a just-started run to appear before Start is usable again. */
+const START_GUARD_POLLS = 3;
 
 /** Giám sát trực tiếp: level banner, camera stream and readouts first; camera + detection settings beside or below. */
 export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
@@ -39,6 +41,8 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
   const [stopSent, setStopSent] = useState<number | null>(null);
   const [forceFor, setForceFor] = useState<number | null>(null);
   const [endedRun, setEndedRun] = useState<number | null>(null);
+  // A started run not yet reported by /api/status: Start stays disabled so a second submit cannot 409.
+  const [startGuard, setStartGuard] = useState<{ runId: number; polls: number } | null>(null);
   const stopTimer = useRef<{ runId: number; timer: ReturnType<typeof setTimeout> } | null>(null);
   const liveIdRef = useRef(liveId);
 
@@ -47,10 +51,20 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
   if (seenLive !== liveId) {
     setSeenLive(liveId);
     if (seenLive != null) setEndedRun(seenLive);
+    // A session we did not start here: the last session's end message no longer applies.
+    if (liveId != null && startGuard?.runId !== liveId) setRunMsg(null);
     setStopSent(null);
     setForceFor(null);
     setAckMsg(null);
     setConfirmStop(false);
+  }
+  const [seenResp, setSeenResp] = useState(statusResp);
+  if (seenResp !== statusResp) {
+    setSeenResp(statusResp);
+    if (startGuard) {
+      const done = active?.id === startGuard.runId || startGuard.polls + 1 >= START_GUARD_POLLS;
+      setStartGuard(done ? null : { ...startGuard, polls: startGuard.polls + 1 });
+    }
   }
   // A new alarm makes an earlier "Đã xác nhận" stale.
   const [seenAckable, setSeenAckable] = useState(ackable);
@@ -87,7 +101,7 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
 
   const start = async (e: FormEvent) => {
     e.preventDefault();
-    if (active || busy) return;
+    if (active || busy || startGuard) return;
     setBusy("start");
     setRunMsg(null);
     try {
@@ -95,6 +109,7 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
         method: "POST",
         body: { kind: "live", ip: ip.trim(), model: form.model, conf: form.conf, engine: form.engine },
       });
+      setStartGuard({ runId: run.id, polls: 0 });
       setRunMsg({ kind: "info", text: `Đã bắt đầu phiên giám sát #${run.id}. Đang nạp model và kết nối camera…` });
       refreshStatus();
     } catch (err) {
@@ -210,12 +225,11 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
                 )}
               </div>
             ) : (
-              <button type="submit" disabled={!!videoRun || busy === "start"} className={`${BTN_PRIMARY} w-full`}>
+              <button type="submit" disabled={!!videoRun || busy === "start" || startGuard !== null} className={`${BTN_PRIMARY} w-full`}>
                 <Play size={16} aria-hidden="true" />
                 {busy === "start" ? "Đang bắt đầu…" : "Bắt đầu giám sát"}
               </button>
             )}
-            {videoRun && <p className="text-xs text-muted">{`Dừng phiên kiểm thử video #${videoRun.id} trước khi giám sát.`}</p>}
             {showForce && (
               <p className="text-xs text-muted">Tiến trình chưa dừng sau 15 giây. Buộc dừng có thể làm hỏng video kết quả.</p>
             )}

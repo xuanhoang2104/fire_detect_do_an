@@ -69,9 +69,9 @@ export function EventGrid({ events, relDir }: Props) {
                   <span className="sr-only">Không có ảnh</span>
                 </div>
               )}
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <div className="mt-2 flex flex-col items-start gap-1">
                 <EventLevel level={e.level} />
-                <span className="tnum text-sm text-ink">{t}</span>
+                <p className="tnum text-sm text-ink">{t}</p>
               </div>
               <p className="mt-1 text-xs break-words text-muted">{noteOf(e)}</p>
             </li>

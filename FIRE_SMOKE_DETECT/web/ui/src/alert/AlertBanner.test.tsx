@@ -45,6 +45,24 @@ describe("AlertBanner", () => {
     expect(screen.getByText("Chờ người kiểm tra hiện trường và xác nhận an toàn.")).toBeInTheDocument();
   });
 
+  it("camera lost while latched: the worker's message first, then the latch note (as the old UI)", () => {
+    const { container } = render(
+      <AlertBanner status={SCENARIOS.danger_camera_lost.status} offline={false} onAck={noop} acking={false} />,
+    );
+    const lines = [...container.querySelectorAll("[data-detail]")].map((p) => p.textContent);
+    expect(lines).toEqual(["Mất kết nối camera, đang thử lại", "Chờ người kiểm tra hiện trường và xác nhận an toàn."]);
+    expect(container).not.toHaveTextContent("Lửa liên tục 2.1 s");
+  });
+
+  it("a worker message (connecting / reconnecting) wins over the reason", () => {
+    const st = {
+      ...SCENARIOS.suspicious.status!, state: "camera_lost", message: "Không tìm thấy camera — thử lại sau 10 giây",
+    };
+    const { container } = render(<AlertBanner status={st} offline={false} onAck={noop} acking={false} />);
+    expect(container).toHaveTextContent("Không tìm thấy camera — thử lại sau 10 giây");
+    expect(container).not.toHaveTextContent("Khói nhẹ 3/5 khung");
+  });
+
   it("suspicious is an alert; the per-second reason stays outside the live region", () => {
     const { container } = render(
       <AlertBanner status={SCENARIOS.suspicious.status} offline={false} onAck={noop} acking={false} />,
