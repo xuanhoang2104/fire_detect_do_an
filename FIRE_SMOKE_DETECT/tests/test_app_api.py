@@ -1,0 +1,181 @@
+"""Test web app bang FastAPI TestClient - worker, camera, mang deu gia (khong can GPU/camera)."""
+
+from __future__ import annotations
+
+import ipaddress
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from firesmoke.server.api import create_app
+
+APP_CFG = {
+    "app": {"output_dir": "runs/detect/app", "video_dirs": ["DATA", "."],
+            "recommended_model": "good", "recommended_reason": "ly do"},
+    "decision": {"backend": "simple"},
+}
+SAVED_URL = "rtsp://admin:secret@192.168.1.3:554/H.264"
+
+
+@pytest.fixture
+def env(tmp_path):
+    for name in ("good", "other"):
+        w = tmp_path / "runs" / "detect" / name / "weights"
+        w.mkdir(parents=True)
+        (w / "best.pt").write_bytes(b"x")
+    (tmp_path / "DATA").mkdir()
+    (tmp_path / "DATA" / "fire.mp4").write_bytes(b"x")
+    spawned, saved_ips, killed = [], [], []
+    alive = {"value": True}
+
+    def kill(pid):
+        killed.append(pid)
+        if alive.get("kill_raises"):
+            import psutil
+            raise psutil.NoSuchProcess(pid)
+
+    def spawn(root, run_id, source, log_path):
+        if alive.get("spawn_raises"):
+            import subprocess
+            raise subprocess.TimeoutExpired("launcher", 30)
+        spawned.append((run_id, source))
+        return 4242
+
+    app = create_app(
+        root=tmp_path, app_cfg=APP_CFG, spawn=spawn,
+        discover_fn=lambda url: [{"ip": "192.168.1.11", "ports": [554, 8000, 9010], "verified": True}],
+        probe_fn=lambda url: "192.168.1.11" in url,
+        saved_url_fn=lambda: SAVED_URL,
+        save_ip_fn=lambda ip: saved_ips.append(ip) or "configs/camera.local.yaml",
+        pid_alive=lambda pid: alive["value"],
+        kill_fn=kill,
+        subnet_fn=lambda: ipaddress.ip_network("192.168.1.0/24"),
+    )
+    return {"client": TestClient(app), "root": tmp_path, "spawned": spawned, "saved_ips": saved_ips,
+            "alive": alive, "killed": killed, "live": tmp_path / "runs" / "detect" / "app" / "_live"}
+
+
+def test_index_and_catalog(env):
+    c = env["client"]
+    assert c.get("/").status_code == 200
+    models = c.get("/api/models").json()
+    assert models["models"][0]["name"] == "good" and models["models"][0]["recommended"]
+    vids = c.get("/api/videos").json()["videos"]
+    assert [v["name"] for v in vids] == ["fire.mp4"]
+
+
+def test_fixed_model_path_is_the_only_choice(env, tmp_path):
+    (tmp_path / "weights").mkdir()
+    (tmp_path / "weights" / "best(c).pt").write_bytes(b"x")
+    cfg = {**APP_CFG, "app": {**APP_CFG["app"], "model_path": "weights/best(c).pt"}}
+    c = TestClient(create_app(root=tmp_path, app_cfg=cfg, spawn=lambda *a: 4242, pid_alive=lambda pid: True))
+    m = c.get("/api/models").json()
+    assert [x["name"] for x in m["models"]] == ["best(c)"] and m["recommended"] == "best(c)"
+    assert "model_path" in m["reason"]
+    assert c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).status_code == 400
+    r = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "best(c)"})
+    assert r.status_code == 200 and r.json()["model"] == "best(c)"
+
+
+def test_fixed_model_path_missing_fails_at_startup(tmp_path):
+    cfg = {**APP_CFG, "app": {**APP_CFG["app"], "model_path": "weights/khong_co.pt"}}
+    with pytest.raises(FileNotFoundError, match="model_path"):
+        create_app(root=tmp_path, app_cfg=cfg)
+
+
+def test_create_video_run_spawns_worker_and_blocks_second(env):
+    c = env["client"]
+    r = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good", "conf": 0.3})
+    assert r.status_code == 200, r.text
+    run = r.json()
+    assert run["status"] == "running" and run["pid"] == 4242 and run["conf"] == 0.3
+    assert env["spawned"][0][1].endswith("fire.mp4")
+    r2 = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"})
+    assert r2.status_code == 409
+    st = c.get("/api/status").json()
+    assert st["active"]["id"] == run["id"] and st["status"]["state"] == "starting"
+
+
+def test_dead_worker_is_cleaned_up(env):
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).json()
+    env["alive"]["value"] = False
+    assert c.get("/api/status").json()["active"] is None
+    assert c.get(f"/api/runs/{run['id']}").json()["run"]["status"] == "error"
+    assert c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).status_code == 200
+
+
+@pytest.mark.parametrize("body,code", [
+    ({"kind": "video", "source": "DATA/none.mp4", "model": "good"}, 400),
+    ({"kind": "video", "source": "", "model": "good"}, 400),
+    ({"kind": "video", "source": "DATA/fire.mp4", "model": "nope"}, 400),
+    ({"kind": "live", "ip": "999.1.1.1", "model": "good"}, 400),
+    ({"kind": "other", "source": "DATA/fire.mp4", "model": "good"}, 422),
+    ({"kind": "video", "source": "DATA/fire.mp4", "model": "good", "conf": 2}, 422),
+])
+def test_create_run_validation(env, body, code):
+    assert env["client"].post("/api/runs", json=body).status_code == code
+    assert env["spawned"] == []
+
+
+def test_live_run_keeps_password_out_of_db(env):
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "live", "ip": "192.168.1.11", "model": "good"}).json()
+    assert env["spawned"][0][1] == "rtsp://admin:secret@192.168.1.11:554/H.264"  # chi worker nhan URL that
+    assert "secret" not in json.dumps(c.get(f"/api/runs/{run['id']}").json())
+    assert "secret" not in json.dumps(c.get("/api/runs").json())
+    r = c.post(f"/api/runs/{run['id']}/camera", json={"ip": "192.168.1.20"})
+    assert r.status_code == 200
+    ctl = json.loads((env["live"] / "control.json").read_text(encoding="utf-8"))
+    assert ctl == {"run_id": run["id"], "cmd": "set_ip", "ip": "192.168.1.20"}
+
+
+def test_stop_writes_control_and_force_kills(env):
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).json()
+    assert c.post(f"/api/runs/{run['id']}/stop").json()["status"] == "stopping"
+    assert json.loads((env["live"] / "control.json").read_text())["cmd"] == "stop"
+    assert c.post(f"/api/runs/{run['id']}/stop?force=true").json()["status"] == "stopped"
+    assert env["killed"] == [4242]
+    assert c.get("/api/status").json()["active"] is None
+
+
+def test_camera_test_and_discover(env):
+    c = env["client"]
+    assert c.get("/api/camera").json() == {"configured": True, "ip": "192.168.1.3"}
+    assert c.post("/api/camera/test", json={"ip": "192.168.1.3"}).json()["ok"] is False
+    assert env["saved_ips"] == []
+    assert c.post("/api/camera/test", json={"ip": "192.168.1.11"}).json()["ok"] is True
+    assert env["saved_ips"] == ["192.168.1.11"]
+    assert c.post("/api/camera/test", json={"ip": "abc"}).status_code == 400
+    cams = c.post("/api/camera/discover").json()["cameras"]
+    assert cams[0]["ip"] == "192.168.1.11" and cams[0]["verified"]
+
+
+def test_files_endpoint_blocks_traversal(env):
+    c = env["client"]
+    app_dir = env["root"] / "runs" / "detect" / "app"
+    (app_dir / "r1" / "events").mkdir(parents=True)
+    (app_dir / "r1" / "events" / "a.jpg").write_bytes(b"\xff\xd8x")
+    (env["root"] / "secret.jpg").write_bytes(b"x")
+    assert c.get("/api/files/r1/events/a.jpg").status_code == 200
+    assert c.get("/api/files/../../../secret.jpg").status_code == 404
+    assert c.get("/api/files/%2E%2E/%2E%2E/%2E%2E/secret.jpg").status_code == 404
+    assert c.get("/api/files/firewatch.db").status_code == 404
+
+
+def test_ack_writes_control(env):
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "live", "ip": "192.168.1.11", "model": "good"}).json()
+    assert c.post(f"/api/runs/{run['id']}/ack").status_code == 200
+    assert json.loads((env["live"] / "control.json").read_text()) == {"run_id": run["id"], "cmd": "ack"}
+    assert c.post("/api/runs/999/ack").status_code == 409
+
+
+def test_mjpeg_stream_sends_frames(env):
+    (env["live"] / "latest.jpg").write_bytes(b"\xff\xd8jpg1")
+    with env["client"].stream("GET", "/api/stream.mjpg?limit=1") as r:
+        assert r.headers["content-type"].startswith("multipart/x-mixed-replace")
+        body = b"".join(r.iter_bytes())
+    assert b"--frame" in body and b"\xff\xd8jpg1" in body

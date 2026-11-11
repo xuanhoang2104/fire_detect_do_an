@@ -1,0 +1,84 @@
+{
+  "run_name": "yolov8n_night_v2",
+  "run_dir": "D:\\fpt\\do an\\FIRE_SMOKE_DETECT\\runs\\detect\\yolov8n_night_v2",
+  "finished_at": "2026-10-02T02:57:04",
+  "config": {
+    "model": "runs/detect/yolov8n_640_ep50_aug-default-2/weights/best.pt",
+    "epochs": 30,
+    "imgsz": 640,
+    "batch": 16,
+    "workers": 2,
+    "aug_preset": "default",
+    "patience": 10,
+    "seed": 0,
+    "epochs_completed": 30,
+    "augmentation": {}
+  },
+  "dataset": {
+    "data_yaml": "D:\\fpt\\do an\\FIRE_SMOKE_DETECT\\DATA\\processed\\night_v2\\data.yaml",
+    "root": "D:\\fpt\\do an\\FIRE_SMOKE_DETECT\\DATA\\processed\\night_v2",
+    "classes": [
+      "fire",
+      "smoke"
+    ],
+    "splits": {
+      "train": {
+        "images": 51202,
+        "labels": 51202
+      },
+      "val": {
+        "images": 4152,
+        "labels": 4152
+      },
+      "test": {
+        "images": 6356,
+        "labels": 6356
+      }
+    }
+  },
+  "weights": {
+    "best": "D:\\fpt\\do an\\FIRE_SMOKE_DETECT\\runs\\detect\\yolov8n_night_v2\\weights\\best.pt",
+    "last": "D:\\fpt\\do an\\FIRE_SMOKE_DETECT\\runs\\detect\\yolov8n_night_v2\\weights\\last.pt"
+  },
+  "val": {
+    "mAP50": 0.8973,
+    "mAP50_95": 0.5998,
+    "precision_mean": 0.9103,
+    "recall_mean": 0.817,
+    "per_class": {
+      "fire": {
+        "precision": 0.9347,
+        "recall": 0.8985,
+        "mAP50": 0.9473,
+        "mAP50_95": 0.6757
+      },
+      "smoke": {
+        "precision": 0.886,
+        "recall": 0.7355,
+        "mAP50": 0.8472,
+        "mAP50_95": 0.5239
+      }
+    }
+  },
+  "test": {
+    "mAP50": 0.8091,
+    "mAP50_95": 0.4797,
+    "precision_mean": 0.811,
+    "recall_mean": 0.7279,
+    "per_class": {
+      "fire": {
+        "precision": 0.7839,
+        "recall": 0.6861,
+        "mAP50": 0.7805,
+        "mAP50_95": 0.4415
+      },
+      "smoke": {
+        "precision": 0.8381,
+        "recall": 0.7698,
+        "mAP50": 0.8376,
+        "mAP50_95": 0.518
+      }
+    }
+  },
+  "wandb_url": "https://wandb.ai/hoangnguyen21042004-fpt-university/firesmoke-yolo/runs/6n38djo5"
+}

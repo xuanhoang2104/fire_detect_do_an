@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review 2 · Early Fire and Smoke Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1440px 810px; margin: 0; }
+  :root { --ink:#10161f; --ink2:#55606e; --ink3:#7a8390; --acc:#c0421f; --blue:#2e7da1; --ok:#2e7a4f; --bg:#f6f5f0;
+          --line:#e3e0d7; --card:#ffffff; --hl:#fbeae5; --okbg:#e7f2ea; --yel:#e8c25a; --yelbg:#fffaeb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+               font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1440px; height: 810px; padding: 50px 72px 44px; position: relative; overflow: hidden; background: var(--bg);
+           page-break-after: always; break-after: page; display: flex; flex-direction: column; gap: 24px; }
+  .slide.white { background: #fff; }
+  .logo { position: absolute; right: 48px; top: 28px; width: 112px; }
+  .slide.white .logo { right: 72px; top: 44px; width: 190px; }
+  .eyebrow { font-size: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  h1 { font-size: 48px; line-height: 1.12; margin: -8px 0 0; font-weight: 700; letter-spacing: -.01em; max-width: 1100px; }
+  .sub { font-size: 21px; color: var(--ink2); margin-top: -10px; }
+  .row { display: flex; gap: 20px; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .f1 { flex: 1; } .f2 { flex: 2; } .f3 { flex: 3; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 21px; }
+  .card p, .card li { font-size: 18px; color: var(--ink2); line-height: 1.45; margin: 0; }
+  .card .k { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); margin-bottom: 4px; }
+  .dark { background: var(--ink); color: #f6f5f0; border: none; }
+  .dark p { color: #c9ccd2; }
+  .yel { background: var(--yelbg); border: 2px solid var(--yel); }
+  .okc { background: var(--okbg); border-color: #b9d8c3; }
+  .hlc { background: var(--hl); border-color: #efc7bb; }
+  .num { font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .num.s { font-size: 44px; }
+  .acc { color: var(--acc); } .blue { color: var(--blue); } .ok { color: var(--ok); } .muted { color: var(--ink3); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 18px; background: #fff; }
+  table.t th { background: var(--ink); color: #fff; text-align: left; font-weight: 600; padding: 11px 14px; font-size: 16.5px; }
+  table.t td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t tr.hl td { background: var(--hl); }
+  table.t tr.okr td { background: var(--okbg); }
+  table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.t td.b { font-weight: 600; }
+  .pill { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 15px; font-weight: 600; }
+  .p-ok { background: var(--okbg); color: var(--ok); } .p-bad { background: var(--hl); color: var(--acc); }
+  .p-mid { background: var(--yelbg); color: #8a6d12; } .p-blue { background: #e3f0f6; color: var(--blue); }
+  .foot { position: absolute; bottom: 16px; left: 72px; right: 72px; display: flex; justify-content: space-between;
+          font-size: 13px; color: var(--ink3); }
+  img.shot { border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .small { font-size: 15.5px; color: var(--ink2); }
+  /* ---- flow diagrams (inline SVG) ---- */
+  svg.dg { display: block; font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; overflow: visible; }
+  svg.dg .n  { fill: #fff; stroke-width: 2; }
+  svg.dg .cap { stroke: #e0a07f; } svg.dg .t01 { stroke: #8fb7cc; } svg.dg .t2 { stroke: #7fb895; }
+  svg.dg .out { stroke: #e8c25a; } svg.dg .ext { stroke: #b9b4a8; stroke-dasharray: 6 4; }
+  svg.dg .fill2 { fill: #eef6f0; } svg.dg .fill01 { fill: #eef4f8; } svg.dg .fillout { fill: #fffaeb; }
+  svg.dg .fillhl { fill: #fbeae5; } svg.dg .fillgrey { fill: #f1efe9; }
+  svg.dg .dia { fill: #fffaeb; stroke: #e8c25a; stroke-width: 2; }
+  svg.dg .lane { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  svg.dg .ar { fill: none; stroke: #55606e; stroke-width: 2; }
+  svg.dg .ar.dash { stroke-dasharray: 6 5; }
+  svg.dg .ar.ok { stroke: #2e7a4f; } svg.dg .ar.acc { stroke: #c0421f; } svg.dg .ar.blue { stroke: #2e7da1; }
+  svg.dg .tg { font-size: 12px; font-weight: 600; letter-spacing: .1em; fill: #7a8390; }
+  svg.dg .t  { font-size: 17px; font-weight: 600; fill: #10161f; }
+  svg.dg .tb { font-size: 20px; font-weight: 700; fill: #10161f; }
+  svg.dg .s  { font-size: 14px; fill: #55606e; }
+  svg.dg .c  { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; fill: #2e7da1; }
+  svg.dg .l  { font-size: 13px; fill: #55606e; font-weight: 500; }
+  svg.dg .la { font-size: 13px; fill: #c0421f; font-weight: 600; }
+  svg.dg .lo { font-size: 13px; fill: #2e7a4f; font-weight: 600; }
+  svg.dg .lbg { fill: #f6f5f0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#55606e"/></marker>
+  <marker id="ahok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2e7a4f"/></marker>
+  <marker id="ahacc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c0421f"/></marker>
+  <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2e7da1"/></marker>
+</defs></svg>
+
+<!-- ================= 1 COVER ================= -->
+<section class="slide white" style="gap:0">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT University">
+  <div class="eyebrow" style="margin-top:20px">Graduation project · Review 2</div>
+  <h1 style="font-size:54px; margin-top:14px">Early fire and smoke detection<br>with an indoor camera</h1>
+  <p class="sub" style="margin-top:16px; font-size:21px">Tier 2 temporal confirmation · Telegram alerts · evaluated on unseen videos</p>
+  <div class="row" style="margin-top:auto">
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Part 1 · slides 2–5</div><h3>Nguyễn Bảo Hân</h3>
+      <p class="small">SE182364</p><p class="small" style="margin-top:6px">Progress, baseline, proposed pipeline, data</p></div>
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Part 2 · slides 6–11</div><h3>Huỳnh Quốc Cường</h3>
+      <p class="small">SE183737</p><p class="small" style="margin-top:6px">Tier 2 design, tuning and results</p></div>
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Part 3 · slides 12–17</div><h3>Nguyễn Xuân Hoàng</h3>
+      <p class="small">SE183154</p><p class="small" style="margin-top:6px">Fuzzy logic, object context, night, app</p></div>
+  </div>
+</section>
+
+<!-- ================= 2 PROGRESS ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">From Review 1 until now</div>
+  <h1>Progress since Review 1</h1>
+  <table class="t" style="font-size:19px">
+    <tr><th style="width:26%">Open at Review 1</th><th style="width:40%">What was done</th><th>Result</th></tr>
+    <tr><td class="b">Tier 2</td><td>Tracking + 4 features + fuzzy logic</td><td><span class="pill p-ok">Done</span> 14/14 fires, 2/8 false alarms (new videos)</td></tr>
+    <tr><td class="b">Alerts, dashboard</td><td>FireWatch web app + Telegram (replaces Zalo)</td><td><span class="pill p-ok">Done</span> real Telegram messages, slide 15</td></tr>
+    <tr><td class="b">Night</td><td>Infrared handled inside Tier 2</td><td><span class="pill p-ok">Done</span> 7/7 night fires reach Danger</td></tr>
+    <tr><td class="b">Evaluation videos</td><td>63 labelled videos, split into tuning / evaluation batches</td><td><span class="pill p-ok">Done</span> 40 tune + 23 eval</td></tr>
+    <tr><td class="b">Label check</td><td>2 people labelled the 23 eval videos independently</td><td><span class="pill p-ok">Round 1</span> alert/no-alert 1.00 · 3-level 0.38</td></tr>
+  </table>
+  <div class="card yel"><p style="color:var(--ink)"><b>Rule:</b> every number states which videos it was measured on; numbers from the tuning batch are marked optimistic.</p></div>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>2</span></div>
+</section>
+
+<!-- ================= 3 BASELINE ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Baseline · the 2025 papers the team analysed</div>
+  <h1>Baseline pipeline (2025)</h1>
+  <svg class="dg" viewBox="0 0 1296 178" width="1296" height="178">
+    <rect class="n cap" x="0" y="14" width="170" height="150" rx="10"/>
+    <text class="tg" x="16" y="42">INPUT</text><text class="t" x="16" y="68">Camera</text>
+    <text class="s" x="16" y="94">every frame</text>
+
+    <rect class="n t01" x="200" y="14" width="410" height="150" rx="10"/>
+    <text class="tg" x="216" y="42">1 · PER-FRAME DETECTION</text>
+    <text class="s" x="216" y="70" style="fill:#10161f">YOLO-HF: YOLOv5s + PBCA + SPD [3]</text>
+    <text class="s" x="216" y="96" style="fill:#10161f">YOLOv11-CHBG: slimmed YOLOv11 [14]</text>
+    <text class="s" x="216" y="122" style="fill:#10161f">High-recall detector — [12], [13]</text>
+
+    <rect class="n t01" x="640" y="14" width="410" height="150" rx="10"/>
+    <text class="tg" x="656" y="42">2 · CANDIDATE FILTER</text>
+    <text class="s" x="656" y="70" style="fill:#10161f">None — [3], [14]</text>
+    <text class="s" x="656" y="96" style="fill:#10161f">Motion analysis — FLAME [12]</text>
+    <text class="s" x="656" y="122" style="fill:#10161f">Motion + vision-language — FOCUS [13]</text>
+
+    <rect class="n out fillout" x="1080" y="14" width="216" height="150" rx="10"/>
+    <text class="tg" x="1096" y="42">3 · OUTPUT</text><text class="t" x="1096" y="68">Fire alert</text>
+    <text class="s" x="1096" y="94">when a candidate</text><text class="s" x="1096" y="118">passes the filter</text>
+    <path class="ar" d="M170 89 H196" marker-end="url(#ah)"/><path class="ar" d="M610 89 H636" marker-end="url(#ah)"/>
+    <path class="ar" d="M1050 89 H1076" marker-end="url(#ah)"/>
+  </svg>
+  <div class="row">
+    <div class="card f1" style="padding:14px 18px"><div class="k">[12] FLAME · NCA 2025</div><p style="font-size:16px">High-recall detector + motion analysis drops background candidates. Runs on embedded devices.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">[13] FOCUS · IVC 2025</div><p style="font-size:16px">Adds a vision-language model that confirms alarms using scene context.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">[3] YOLO-HF · Access 2025</div><p style="font-size:16px">Recall +4.6% for small fire — a detector improvement.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">[14] YOLOv11-CHBG · Fire 2025</div><p style="font-size:16px">mAP50 78.4% on D-Fire, 30.8% fewer parameters than YOLOv11.</p></div>
+  </div>
+  <div class="card dark"><p style="font-size:19px"><b style="color:#fff">Team's target:</b> track each light source separately, score 4 measured features with fuzzy rules that give a reason, handle infrared — run locally.</p></div>
+  <p class="small" style="margin:-10px 0 0">The team has read only the abstracts of these papers; figures are each paper's own, not reproduced on the team's videos.</p>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>3</span></div>
+</section>
+
+<!-- ================= 4 PROPOSED PIPELINE ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Proposed improvements</div>
+  <h1>The team's proposed pipeline</h1>
+  <svg class="dg" viewBox="0 0 1296 410" width="1296" height="410">
+    <!-- row 1 -->
+    <rect class="n cap" x="0" y="0" width="150" height="150" rx="10"/>
+    <text class="tg" x="14" y="26">CAPTURE</text><text class="t" x="14" y="52">EZVIZ</text>
+    <text class="s" x="14" y="76">RTSP · 15 fps</text><text class="s" x="14" y="98">1080p → 640</text>
+
+    <rect class="n t01 fill2" x="172" y="0" width="262" height="150" rx="10" style="stroke:#7fb895"/>
+    <text class="lo" x="186" y="26">NEW · TIER 0</text><text class="t" x="186" y="52">4-branch filter gate</text>
+    <text class="s" x="186" y="76">motion · fire/smoke colour</text>
+    <text class="s" x="186" y="98">flicker · Tiny CNN</text>
+    <text class="s" x="186" y="120">OR · 3–6 ms/frame</text>
+
+    <polygon class="dia" points="452,75 482,47 512,75 482,103"/>
+    <text class="l" x="482" y="73" text-anchor="middle" style="font-weight:600; font-size:11px">trigger?</text><text class="l" x="482" y="86" text-anchor="middle" style="font-weight:600; font-size:11px"></text>
+
+    <rect class="n t01" x="530" y="0" width="238" height="150" rx="10"/>
+    <text class="tg" x="544" y="26">KEPT · TIER 1</text><text class="t" x="544" y="52">YOLOv8n</text>
+    <text class="s" x="544" y="76">replaces YOLOv5s / YOLOv11</text>
+    <text class="s" x="544" y="98">fire / smoke boxes</text><text class="s" x="544" y="120">conf ≥ 0.25</text>
+
+    <rect class="n ext fillgrey" x="790" y="0" width="506" height="150" rx="10"/>
+    <text class="tg" x="806" y="26">TIER 3 · OBJECT CONTEXT</text>
+    <text class="t" x="806" y="52" style="font-size:16px">YOLOE + CLIP: altar, stove, lamp…</text>
+    <text class="la" x="806" y="80">only in the v2 engine</text>
+    <text class="la" x="806" y="102">plan: merge into Tier 2</text>
+
+    <path class="ar" d="M150 75 H168" marker-end="url(#ah)"/>
+    <path class="ar" d="M434 75 H448" marker-end="url(#ah)"/>
+    <path class="ar ok" d="M512 75 H526" marker-end="url(#ahok)"/><text class="lo" x="508" y="64">yes</text>
+    <!-- Tier 2 lane -->
+    <rect class="lane" x="0" y="190" width="1066" height="218" rx="14" style="stroke:#7fb895; fill:#f3f9f5"/>
+    <text class="tg" x="1050" y="216" text-anchor="end" style="fill:#2e7a4f">TIER 2 · TEMPORAL CONFIRMATION · EVERY 0.5 s</text>
+    <rect class="n t2" x="16" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="30" y="256">NEW</text><text class="t" x="30" y="282">Scene state</text>
+    <text class="s" x="30" y="306">IR or colour</text><text class="s" x="30" y="328">bright mask ≥ 220</text>
+    <rect class="n t2" x="226" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="240" y="256">IMPROVED</text><text class="t" x="240" y="282">Per-source tracks</text>
+    <text class="s" x="240" y="306">each candle, lamp,</text><text class="s" x="240" y="328">fire: own track</text>
+    <text class="s" x="240" y="350">confirm 3 boxes / 1 s</text>
+    <rect class="n t2" x="436" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="450" y="256">NEW</text><text class="t" x="450" y="282">4 features</text>
+    <text class="s" x="450" y="306">K size</text><text class="s" x="450" y="328">H shape change</text>
+    <text class="s" x="450" y="350">L growth</text><text class="s" x="450" y="372">C scene light</text>
+    <rect class="n t2" x="646" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="660" y="256">NEW</text><text class="t" x="660" y="282">Fuzzy logic</text>
+    <text class="s" x="660" y="306">15 rules → 0–100</text><text class="s" x="660" y="328">IR: bright core</text>
+    <text class="s" x="660" y="350">→ fire rule</text>
+    <rect class="n t2" x="856" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="870" y="256">NEW</text><text class="t" x="870" y="282">Hold 2 s</text>
+    <text class="s" x="870" y="306">risk &gt; 70</text><text class="s" x="870" y="328">for 2 s straight</text>
+    <text class="s" x="870" y="350">→ Danger</text>
+    <path class="ar" d="M212 312 H222" marker-end="url(#ah)"/><path class="ar" d="M422 312 H432" marker-end="url(#ah)"/>
+    <path class="ar" d="M632 312 H642" marker-end="url(#ah)"/><path class="ar" d="M842 312 H852" marker-end="url(#ah)"/>
+    <!-- inputs into Tier 2 -->
+    <path class="ar dash blue" d="M75 150 V228" marker-end="url(#ahb)"/>
+    <text class="l" x="84" y="178" fill="#2e7da1">pixel</text>
+    <path class="ar" d="M649 150 V170 H324 V228" marker-end="url(#ah)"/>
+    <rect class="lbg" x="344" y="160" width="300" height="20"/>
+    <text class="l" x="350" y="175">box (empty when gate does not trigger)</text>
+    <!-- latch + alert -->
+    <rect class="n t2 fill2" x="1090" y="190" width="206" height="100" rx="10" style="stroke:#7fb895"/>
+    <text class="lo" x="1104" y="214">NEW · LATCH</text><text class="t" x="1104" y="240">Hold level</text>
+    <text class="s" x="1104" y="264">until a person confirms</text>
+    <rect class="n out fillout" x="1090" y="308" width="206" height="100" rx="10"/>
+    <text class="lo" x="1104" y="332">NEW · ALERT</text><text class="t" x="1104" y="358">Telegram + app</text>
+    <text class="s" x="1104" y="382">photo + reason + buttons</text>
+    <path class="ar" d="M1052 312 H1070 V240 H1086" marker-end="url(#ah)"/>
+    <path class="ar" d="M1193 290 V304" marker-end="url(#ah)"/>
+  </svg>
+  <div class="row">
+    <div class="card f1 okc" style="padding:14px 20px"><div class="k">Improvements vs baseline</div><p style="font-size:16.5px">Separate each light source, score 4 features, explain the alert, handle infrared.</p></div>
+    <div class="card f1" style="padding:14px 20px"><div class="k">23 unseen videos</div><p style="font-size:16.5px"><b>14/14</b> fires · <b>2/8</b> false Danger · F1 <b>0.90</b></p></div>
+    <div class="card f1" style="padding:14px 20px"><div class="k">Speed</div><p style="font-size:16.5px"><b>25 ms</b>/frame · app runs 28 fps</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>4</span></div>
+</section>
+
+<!-- ================= 5 DATA PREPARATION ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Data</div>
+  <h1>Data preparation</h1>
+  <svg class="dg" viewBox="0 0 1296 446" width="1296" height="446">
+    <!-- lanes -->
+    <rect class="lane" x="0" y="0" width="630" height="444" rx="12" style="stroke:#8fb7cc; fill:#f4f8fb"/>
+    <rect class="lane" x="666" y="0" width="630" height="444" rx="12" style="stroke:#b9d8c3; fill:#f3f9f5"/>
+    <text class="tg" x="20" y="28" style="fill:#2e7da1">IMAGES · TRAINING YOLOv8n</text>
+    <text class="tg" x="686" y="28" style="fill:#2e7a4f">VIDEOS · WHOLE-SYSTEM EVALUATION</text>
+    <!-- image lane -->
+    <rect class="n t01" x="20" y="44" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="68" style="font-size:16px">1 · Three public image sets</text>
+    <text class="s" x="36" y="90">Indoor Fire Smoke 5,000 · D-Fire 21,527 · Home-fire 6,500</text>
+    <rect class="n t01" x="20" y="124" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="148" style="font-size:16px">2 · Label normalisation</text>
+    <text class="s" x="36" y="170">D-Fire class IDs were inverted → fixed; checked by counts + eye</text>
+    <rect class="n t01" x="20" y="204" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="228" style="font-size:16px">3 · Merge, add source prefix</text>
+    <text class="s" x="36" y="250">keep each set's original split (D-Fire: train/test only)</text>
+    <rect class="n t01" x="20" y="284" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="308" style="font-size:16px">4 · Leakage check</text>
+    <text class="s" x="36" y="330">no shared file names across splits (near-duplicates not checked)</text>
+    <rect class="n out fillout" x="20" y="364" width="590" height="62" rx="8"/>
+    <text class="t" x="315" y="390" text-anchor="middle">33,027 images</text>
+    <text class="s" x="315" y="412" text-anchor="middle">23,122 fire boxes · 18,348 smoke boxes</text>
+    <path class="ar" d="M315 104 V120" marker-end="url(#ah)"/><path class="ar" d="M315 184 V200" marker-end="url(#ah)"/>
+    <path class="ar" d="M315 264 V280" marker-end="url(#ah)"/><path class="ar" d="M315 344 V360" marker-end="url(#ah)"/>
+    <!-- video lane -->
+    <rect class="n t2" x="686" y="44" width="590" height="60" rx="8"/>
+    <text class="t" x="702" y="68" style="font-size:16px">1 · 63 labelled videos in one manifest</text>
+    <text class="s" x="702" y="90">eval labels frozen before running · 2 tune videos relabelled 13/10</text>
+    <rect class="n t2" x="686" y="124" width="590" height="60" rx="8"/>
+    <text class="t" x="702" y="148" style="font-size:16px">2 · Split by video, not by frame</text>
+    <text class="s" x="702" y="170">adjacent frames are near-identical → avoids inflated scores</text>
+    <rect class="n t2" x="686" y="204" width="285" height="60" rx="8"/>
+    <text class="t" x="702" y="228" style="font-size:16px">TUNE · 40 videos</text>
+    <text class="s" x="702" y="250">12 fire · 28 nuisance</text>
+    <rect class="n t2 fill2" x="991" y="204" width="285" height="60" rx="8"/>
+    <text class="t" x="1007" y="228" style="font-size:16px">EVAL · 23 videos</text>
+    <text class="s" x="1007" y="250">14 fire · 9 nuisance</text>
+    <rect class="n t2" x="686" y="284" width="590" height="60" rx="8"/>
+    <text class="t" x="702" y="308" style="font-size:16px">3 · Eval runs once, config frozen</text>
+    <text class="s" x="702" y="330">8 nuisance clips filmed after the config was frozen</text>
+    <rect class="n out fillout" x="686" y="364" width="590" height="62" rx="8"/>
+    <text class="t" x="981" y="390" text-anchor="middle">2 independent labellers</text>
+    <text class="s" x="981" y="412" text-anchor="middle">alert / no-alert agreement 1.00</text>
+    <path class="ar" d="M981 104 V120" marker-end="url(#ah)"/>
+    <path class="ar" d="M900 184 V200" marker-end="url(#ah)"/><path class="ar" d="M1062 184 V200" marker-end="url(#ah)"/>
+    <path class="ar" d="M1133 264 V280" marker-end="url(#ah)"/><path class="ar" d="M981 344 V360" marker-end="url(#ah)"/>
+  </svg>
+  <div class="card yel" style="padding:12px 22px"><p style="color:var(--ink)"><b>Scoring unit = one video:</b> did the phone alert or not, not box counts.</p></div>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>5</span></div>
+</section>
+
+<!-- ================= 6 FEATURES THAT FAILED ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · measure before design</div>
+  <h1>Old features failed</h1>
+  <table class="t">
+    <tr><th style="width:32%">Feature (Review 1)</th><th style="width:36%">Real fire vs candle (AUC)</th><th>Decision</th></tr>
+    <tr class="hl"><td class="b">Flicker 1–15 Hz</td><td>0.57 — candles flicker too</td><td>Dropped</td></tr>
+    <tr class="hl"><td class="b">Spread over 4 s</td><td>0.51 — box jitters ±6%/s</td><td>Replaced by "growth"</td></tr>
+    <tr class="hl"><td class="b">Persistence</td><td>0.39 — candles outlast fires</td><td>Only to confirm a track</td></tr>
+    <tr><td class="b">Brightness oscillation in box</td><td>Fails in IR: flame saturates at 255</td><td>Replaced by "shape change"</td></tr>
+    <tr class="okr"><td class="b">Box size (new)</td><td>≈ 1.0 per video</td><td>Main input</td></tr>
+    <tr class="okr"><td class="b">Scene brightness flicker (new)</td><td>Fire 2.0% vs candle 0.25%</td><td>For large fires</td></tr>
+  </table>
+  <div class="row">
+    <div class="card f1"><div class="k">Infrared surprise</div><p>YOLO calls 100% of IR candle tracks "smoke" → trusting the class, night fires can never reach Danger.</p></div>
+    <div class="card f1 okc"><div class="k">Fix: bright-core rule</div><p>IR candle 0.62–0.88, fire smoke 0.21–0.26 → a "smoke" track with core ≥ 0.3 uses fire rules.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>6</span></div>
+</section>
+
+<!-- ================= 7 TRACKING ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · step 1</div>
+  <h1>Track each light source</h1>
+  <svg class="dg" viewBox="0 0 1296 372" width="1296" height="372">
+    <text class="tg" x="0" y="12">EVERY FRAME</text>
+    <rect class="n t2" x="0" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="14" y="48">1 · CANDIDATE PAIRS</text>
+    <text class="s" x="14" y="74">same class, IoU ≥ 0.1</text>
+    <text class="s" x="14" y="96">or nearby centres</text>
+    <rect class="n t2" x="332" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="346" y="48">2 · GREEDY MATCH</text>
+    <text class="s" x="346" y="74">highest IoU first</text>
+    <text class="s" x="346" y="96">each track and box used once</text>
+    <rect class="n t2" x="664" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="678" y="48">3 · UPDATE</text>
+    <text class="s" x="678" y="74">match: smooth 0.6 new + 0.4 old</text>
+    <text class="s" x="678" y="96">stray box: new track</text>
+    <rect class="n t2" x="996" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="1010" y="48">4 · PRUNE</text>
+    <text class="s" x="1010" y="74">close track after 3 s with no box</text>
+    <text class="s" x="1010" y="96">keep 120 s of history</text>
+    <path class="ar" d="M300 86 H328" marker-end="url(#ah)"/><path class="ar" d="M632 86 H660" marker-end="url(#ah)"/>
+    <path class="ar" d="M964 86 H992" marker-end="url(#ah)"/>
+
+    <text class="tg" x="0" y="206">LIFE OF ONE TRACK</text>
+    <rect class="n t2" x="0" y="218" width="220" height="70" rx="35"/>
+    <text class="t" x="110" y="259" text-anchor="middle">New track</text>
+    <rect class="n t2 fill2" x="370" y="218" width="240" height="70" rx="35"/>
+    <text class="t" x="490" y="248" text-anchor="middle">Confirmed</text><text class="s" x="490" y="270" text-anchor="middle">never revoked</text>
+    <rect class="n out fillout" x="760" y="218" width="250" height="70" rx="35"/>
+    <text class="t" x="885" y="248" text-anchor="middle">Scored every 0.5 s</text><text class="s" x="885" y="270" text-anchor="middle">K, H, L, C → fuzzy rules</text>
+    <rect class="n fillgrey" x="1120" y="218" width="176" height="70" rx="35" style="stroke:#b9b4a8"/>
+    <text class="t" x="1208" y="259" text-anchor="middle">Closed</text>
+    <path class="ar ok" d="M220 253 H366" marker-end="url(#ahok)"/><text class="lo" x="229" y="244">≥ 3 boxes in 1 s</text>
+    <path class="ar ok" d="M610 253 H756" marker-end="url(#ahok)"/><text class="lo" x="617" y="244">age ≥ 4 s</text>
+    <path class="ar" d="M1010 253 H1116" marker-end="url(#ah)"/><text class="l" x="1016" y="244">no box &gt; 3 s</text>
+    <path class="ar acc" d="M110 288 V318" marker-end="url(#ahacc)"/>
+    <rect class="n fillhl" x="0" y="322" width="420" height="48" rx="10" style="stroke:#efc7bb"/>
+    <text class="s" x="14" y="351" style="fill:#10161f">1–2 frame flash: not confirmed → dropped</text>
+  </svg>
+  <div class="card okc" style="padding:14px 22px"><p><b>Why tracks:</b> 2 candles + 1 lamp on an altar = 3 separate tracks → a candle cannot "borrow" the motion of a fire next to it.</p></div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>7</span></div>
+</section>
+
+<!-- ================= 8 FOUR FEATURES ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · step 2</div>
+  <h1>Four features per track</h1>
+  <svg class="dg" viewBox="0 0 1296 384" width="1296" height="384">
+    <text class="tg" x="0" y="12">INPUT, EVERY FRAME</text>
+    <text class="tg" x="420" y="12">FEATURES, EVERY 0.5 s OVER THE LAST 4 s</text>
+    <text class="tg" x="1296" y="12" text-anchor="end">FIRE VS CANDLE (MEASURED)</text>
+    <rect class="n t01" x="0" y="24" width="300" height="76" rx="9"/>
+    <text class="t" x="14" y="56" style="font-size:16px">Track's YOLO box</text>
+    <text class="s" x="14" y="78">area / frame</text>
+    <rect class="n t01" x="0" y="120" width="300" height="76" rx="9"/>
+    <text class="t" x="14" y="152" style="font-size:16px">Bright mask (≥ 220)</text>
+    <text class="s" x="14" y="174">this and previous frame</text>
+    <rect class="n t01" x="0" y="216" width="300" height="76" rx="9"/>
+    <text class="t" x="14" y="248" style="font-size:16px">Whole-frame fire area</text>
+    <text class="s" x="14" y="270">union of all fire boxes</text>
+    <rect class="n t01" x="0" y="312" width="300" height="72" rx="9"/>
+    <text class="t" x="14" y="342" style="font-size:16px">Room brightness</text>
+    <text class="s" x="14" y="364">skip mode-switch frames</text>
+    <g>
+      <rect class="n t2" x="420" y="24" width="876" height="76" rx="9"/>
+      <text class="tb" x="440" y="74" style="font-size:34px; fill:#2e7da1">K</text>
+      <text class="t" x="484" y="56">Size</text>
+      <text class="s" x="484" y="80">median box area (% of frame)</text>
+      <text class="lo" x="1282" y="56" text-anchor="end">night fire 8–12 · day 1.6</text>
+      <text class="la" x="1282" y="80" text-anchor="end">candle 0.3–0.5</text>
+
+      <rect class="n t2" x="420" y="120" width="876" height="76" rx="9"/>
+      <text class="tb" x="440" y="170" style="font-size:34px; fill:#2e7da1">H</text>
+      <text class="t" x="484" y="152">Shape change</text>
+      <text class="s" x="484" y="176">1 − IoU of bright mask between 2 frames</text>
+      <text class="lo" x="1282" y="152" text-anchor="end">night fire 0.19</text>
+      <text class="la" x="1282" y="176" text-anchor="end">IR candle 0.03</text>
+
+      <rect class="n t2" x="420" y="216" width="876" height="76" rx="9"/>
+      <text class="tb" x="440" y="266" style="font-size:34px; fill:#2e7da1">L</text>
+      <text class="t" x="484" y="248">Growth</text>
+      <text class="s" x="484" y="272">log₂(area now / at start), never decreases</text>
+      <text class="lo" x="1282" y="248" text-anchor="end">night fire 1.4–2.2</text>
+      <text class="la" x="1282" y="272" text-anchor="end">colour candle ≤ 0.89</text>
+
+      <rect class="n t2" x="420" y="312" width="876" height="72" rx="9"/>
+      <text class="tb" x="440" y="360" style="font-size:34px; fill:#2e7da1">C</text>
+      <text class="t" x="484" y="342">Scene brightness flicker</text>
+      <text class="s" x="484" y="366">whole room, no YOLO needed</text>
+      <text class="lo" x="1282" y="342" text-anchor="end">fire 1.2–5.4</text>
+      <text class="la" x="1282" y="366" text-anchor="end">candle 0.25 (%)</text>
+    </g>
+    <path class="ar" d="M300 62 H416" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 158 H416" marker-end="url(#ah)"/>
+    <path class="ar dash" d="M300 74 H340 V170 H416" marker-end="url(#ah)"/>
+    <path class="ar dash" d="M300 254 H416" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 86 H356 V266 H416" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 348 H416" marker-end="url(#ah)"/>
+  </svg>
+  <div class="card" style="padding:14px 22px"><p><b>Scored only with enough data:</b> confirmed track, age ≥ 4 s, ≥ 3 frames with a box — otherwise "undecided", not Safe.</p></div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>8</span></div>
+</section>
+
+<!-- ================= 9 FUZZY + LATCH ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · steps 3–4</div>
+  <h1>Fuzzy rules and latch</h1>
+  <svg class="dg" viewBox="0 0 1296 212" width="1296" height="212">
+    <rect class="n t2" x="0" y="50" width="150" height="100" rx="10"/>
+    <text class="t" x="14" y="80">Track input</text><text class="s" x="14" y="104">K, H, L, C</text>
+    <text class="s" x="14" y="126">colour / IR, bright core</text>
+    <path class="ar" d="M150 100 H176" marker-end="url(#ah)"/>
+    <polygon class="dia" points="180,100 225,62 270,100 225,138"/>
+    <text class="l" x="225" y="96" text-anchor="middle" style="font-weight:600">rule</text>
+    <text class="l" x="225" y="112" text-anchor="middle" style="font-weight:600">set?</text>
+    <rect class="n t2" x="305" y="4" width="205" height="80" rx="10"/>
+    <text class="t" x="319" y="34">Fire rules R1–R11</text>
+    <text class="s" x="319" y="58">fire, or bright-core "smoke"</text>
+    <rect class="n t2" x="305" y="116" width="205" height="80" rx="10"/>
+    <text class="t" x="319" y="146">Smoke rules K1–K4</text>
+    <text class="s" x="319" y="170">other smoke tracks</text>
+    <path class="ar" d="M225 62 V44 H301" marker-end="url(#ah)"/>
+    <path class="ar" d="M225 138 V156 H301" marker-end="url(#ah)"/>
+    <rect class="n t2" x="545" y="50" width="185" height="100" rx="10"/>
+    <text class="t" x="559" y="86">Fuzzify</text><text class="s" x="559" y="110">μ for all fuzzy sets</text>
+    <path class="ar" d="M510 44 H527 V90 H541" marker-end="url(#ah)"/>
+    <path class="ar" d="M510 156 H527 V110 H541" marker-end="url(#ah)"/>
+    <rect class="n t2" x="760" y="50" width="200" height="100" rx="10"/>
+    <text class="t" x="774" y="86">Apply rules</text><text class="s" x="774" y="110">min(μ) × weight</text>
+    <path class="ar" d="M730 100 H756" marker-end="url(#ah)"/>
+    <rect class="n t2" x="990" y="50" width="150" height="100" rx="10"/>
+    <text class="t" x="1004" y="86">Defuzzify</text><text class="s" x="1004" y="110">centroid 0–100</text>
+    <path class="ar" d="M960 100 H986" marker-end="url(#ah)"/>
+    <rect class="n out fillout" x="1170" y="40" width="126" height="120" rx="10"/>
+    <text class="t" x="1184" y="64">Level</text>
+    <text class="lo" x="1184" y="90">≤ 35 Safe</text><text class="l" x="1184" y="112" style="fill:#8a6d12; font-weight:600">≤ 70 Suspicious</text>
+    <text class="la" x="1184" y="134">&gt; 70 Danger</text>
+    <path class="ar" d="M1140 100 H1166" marker-end="url(#ah)"/>
+    <path class="ar acc" d="M860 150 V176 H1233 V164" marker-end="url(#ahacc)"/>
+    <rect class="lbg" x="880" y="183" width="300" height="22"/>
+    <text class="la" x="886" y="199">no rule fires → Suspicious</text>
+  </svg>
+  <div class="row" style="align-items:flex-start">
+    <svg class="dg" viewBox="0 0 990 300" width="880" height="267">
+      <text class="tg" x="0" y="14">FROM SCORE TO ALERT</text>
+      <rect class="n t2 fill2" x="0" y="60" width="170" height="80" rx="40"/>
+      <text class="t" x="85" y="98" text-anchor="middle">Safe</text><text class="s" x="85" y="118" text-anchor="middle">no alert</text>
+      <rect class="n out fillout" x="262" y="60" width="200" height="80" rx="40"/>
+      <text class="t" x="362" y="98" text-anchor="middle">Suspicious</text><text class="s" x="362" y="118" text-anchor="middle">photo + reason</text>
+      <rect class="n out fillout" x="554" y="60" width="200" height="80" rx="40" style="stroke:#c0421f; stroke-dasharray:6 4"/>
+      <text class="t" x="654" y="98" text-anchor="middle">Danger pending</text><text class="s" x="654" y="118" text-anchor="middle">still shows Suspicious</text>
+      <rect class="n fillhl" x="830" y="60" width="160" height="80" rx="40" style="stroke:#c0421f"/>
+      <text class="t" x="910" y="96" text-anchor="middle">Danger</text><text class="la" x="910" y="118" text-anchor="middle">latched</text>
+      <path class="ar" d="M170 92 H258" marker-end="url(#ah)"/><text class="l" x="178" y="82">risk &gt; 35</text>
+      <path class="ar" d="M462 92 H550" marker-end="url(#ah)"/><text class="l" x="472" y="82">risk &gt; 70</text>
+      <path class="ar acc" d="M754 92 H826" marker-end="url(#ahacc)"/><text class="la" x="760" y="82">hold 2 s</text>
+      <path class="ar" d="M654 140 C654 186, 400 186, 400 144" marker-end="url(#ah)"/>
+      <text class="l" x="440" y="200">dips before 2 s → restart count</text>
+      <path class="ar" d="M320 140 C320 214, 110 214, 110 144" marker-end="url(#ah)"/>
+      <text class="l" x="110" y="232">60 s without a box</text>
+      <path class="ar ok" d="M910 140 V280 H40 V144" marker-end="url(#ahok)"/>
+      <rect class="lbg" x="330" y="270" width="380" height="22"/>
+      <text class="lo" x="336" y="286">only a person taps "Checked — safe"</text>
+    </svg>
+    <div class="col f1" style="gap:12px">
+      <div class="card hlc" style="padding:14px 18px"><div class="k">Telegram</div><p style="font-size:16px">Danger: photo + buttons, repeats every 30 s until Seen is tapped.</p></div>
+      <div class="card" style="padding:14px 18px"><div class="k">Minimum delay</div><p style="font-size:16px">4 s of data + 2 s hold <span style="white-space:nowrap">≈ <b>6 s</b></span></p></div>
+    </div>
+    <img class="shot" src="assets/tg_day.png" style="height:267px">
+  </div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>9</span></div>
+</section>
+
+<!-- ================= 10 TUNING ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 1 · choosing the detector</div>
+  <h1>Model comparison</h1>
+  <table class="t" style="font-size:17px">
+    <tr><th style="width:21%">Model</th><th>Main block</th><th class="n">Params</th><th class="n">GFLOPs</th><th class="n">CPU / image</th><th class="n">mAP50 colour</th><th class="n">mAP50 grey</th><th class="n">Real IR fire</th><th>Used in</th></tr>
+    <tr class="okr"><td class="b">YOLOv8n</td><td>C2f · DFL</td><td class="n">3.01 M</td><td class="n">8.2</td><td class="n b">23.6 ms</td><td class="n b">0.812</td><td class="n">0.568</td><td class="n">0.159</td><td><span class="pill p-ok">FireWatch</span></td></tr>
+    <tr><td class="b">YOLOv8n night_v2</td><td>+ synthetic / real IR images</td><td class="n">3.01 M</td><td class="n">8.2</td><td class="n">24.0 ms</td><td class="n">0.809</td><td class="n b">0.650</td><td class="n">0.114</td><td>not chosen</td></tr>
+    <tr><td class="b">YOLO26n (T_26n)</td><td>C3k2 · C2PSA</td><td class="n">2.50 M</td><td class="n">5.9</td><td class="n">26.3 ms</td><td class="n">0.657</td><td class="n">0.567</td><td class="n b">0.188</td><td><span class="pill p-blue">v2</span></td></tr>
+    <tr><td class="b muted">YOLOv5s (base of [3])</td><td class="muted">C3 · anchor</td><td class="n muted">7.0 M</td><td class="n muted">≈ 16</td><td class="n muted">—</td><td class="n muted">—</td><td class="n muted">—</td><td class="n muted">—</td><td class="muted">size reference only</td></tr>
+  </table>
+  <div class="row">
+    <div class="card f1 okc" style="padding:14px 18px"><div class="k">Why YOLOv8n</div><p style="font-size:16px">Best on colour images, fastest on CPU; with Tier 2 it catches 14/14 unseen fires.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">night_v2</div><p style="font-size:16px">IR smoke 0.083 → 0.278, red LEDs halved — but on the stove-fire video only 18% of frames show fire (vs 29%).</p></div>
+    <div class="card f1 yel" style="padding:14px 18px"><div class="k">Read with care</div><p style="font-size:16px">Real IR: 1 video, 69 fire boxes. T_26n was trained on other data → compares 2 models, not 2 architectures.</p></div>
+  </div>
+  <p class="small" style="margin:0">Same 6,356-image colour test set (grey version for the grey column); mAP50 on the "clean" set without near-duplicates: 0.759 · 0.759 · 0.714. Real IR fire = fire-class recall at conf 0.25.</p>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>10</span></div>
+</section>
+
+<!-- ================= 11 RESULTS ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Final evaluation · unseen videos, run once</div>
+  <h1>Results on new videos</h1>
+  <div class="row">
+    <div class="card f1"><div class="k">Fire → Danger</div><div class="num ok">14 / 14</div><p style="margin-top:6px">incl. 7 night fires</p></div>
+    <div class="card f1"><div class="k">False Danger, new nuisance</div><div class="num ok">2 / 8</div><p style="margin-top:6px">both are oil lamps</p></div>
+    <div class="card f1"><div class="k">F1, 23 videos</div><div class="num">0.90</div><p style="margin-top:6px">highest</p></div>
+    <div class="card f1 hlc"><div class="k">The cost</div><div class="num acc">18.7 s</div><p style="margin-top:6px">median time to Danger</p></div>
+  </div>
+  <table class="t">
+    <tr><th>Engine (same Tier 0 + YOLO)</th><th class="n">Fire → Danger</th><th class="n">False · 8 new</th><th class="n">False · all 9</th><th class="n">Time to Danger</th><th class="n">F1</th></tr>
+    <tr><td>Simple ratio rule</td><td class="n">12 / 14</td><td class="n">2 / 8</td><td class="n">3 / 9</td><td class="n">6.3 s</td><td class="n">0.83</td></tr>
+    <tr><td>AAIML 2027 track linking</td><td class="n">14 / 14</td><td class="n">4 / 8</td><td class="n">5 / 9</td><td class="n">2.7 s</td><td class="n">0.85</td></tr>
+    <tr class="okr"><td class="b">Tier 2 — our team</td><td class="n b">14 / 14</td><td class="n b">2 / 8</td><td class="n b">3 / 9</td><td class="n">18.7 s</td><td class="n b">0.90</td></tr>
+  </table>
+  <p class="small" style="margin:0">Time counted from clip start. 8 nuisance videos is a small sample: indicative only. <b>Correction 27/10:</b> 2 nuisance videos were not read in the first run → re-run, config unchanged.</p>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>11</span></div>
+</section>
+
+<!-- ================= 12 WHY FUZZY ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Scoring methods compared</div>
+  <h1>Why fuzzy logic</h1>
+  <table class="t">
+    <tr><th>Scoring (same features)</th><th class="n">New fire → Danger</th><th class="n">False · tune batch *</th><th>Explainable?</th></tr>
+    <tr><td>Hard thresholds — same 15 rules</td><td class="n">13 / 14</td><td class="n">2 / 28</td><td>Yes, but 697 times no rule fired</td></tr>
+    <tr class="okr"><td class="b">Fuzzy rules — Tier 2</td><td class="n b">14 / 14</td><td class="n b">2 / 28</td><td>Yes — states rule + values</td></tr>
+    <tr class="hl"><td>Gradient boosting</td><td class="n">10 / 14</td><td class="n">4 / 28</td><td>No — 100 trees</td></tr>
+  </table>
+  <p class="small" style="margin:0">* Gradient boosting and fuzzy rules: cross-validated. Hard thresholds: not cross-validated (optimistic).</p>
+  <div class="row">
+    <div class="card f1"><div class="k">Why ML loses</div><p>10/12 tune fires were filmed on a phone → the model learned "shaking = fire" and misses fires from a fixed camera.</p></div>
+    <div class="card f1 okc"><div class="k">Why fuzzy fits</div><p>Only 40 videos: breakpoints set from general measurements work better, and every alert is explainable.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>12</span></div>
+</section>
+
+<!-- ================= 13 OBJECT CONTEXT (v2) ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Team's second direction · v2</div>
+  <h1>Object context (v2)</h1>
+  <svg class="dg" viewBox="0 0 1296 236" width="1296" height="236">
+    <rect class="n t2" x="0" y="28" width="280" height="180" rx="10"/>
+    <text class="tg" x="14" y="52">FIREWATCH WORKER</text>
+    <text class="s" x="14" y="80">1 · send JPEG frame</text>
+    <text class="s" x="14" y="104">2 · receive level + tracks</text>
+    <text class="s" x="14" y="128">3 · map to 3 levels</text>
+    <text class="s" x="14" y="152">4 · same alerts, history</text>
+    <path class="ar blue" d="M280 92 H556" marker-end="url(#ahb)"/>
+    <text class="l" x="292" y="82" style="fill:#2e7da1">frame · HTTP</text>
+    <path class="ar blue" d="M556 160 H284" marker-end="url(#ahb)"/>
+    <text class="l" x="292" y="184" style="fill:#2e7da1">level, tracks, alerts · JSON</text>
+    <rect class="lane" x="560" y="0" width="736" height="234" rx="14" style="stroke:#b9b4a8; stroke-dasharray:6 4; fill:#f1efe9"/>
+    <text class="tg" x="580" y="24">V2 SERVER · SEPARATE ENV · PACKAGE UNTOUCHED</text>
+    <rect class="n t01" x="580" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="594" y="62">TIER 0</text><text class="t" x="594" y="86">MOG2 gate</text>
+    <text class="s" x="594" y="108">static scene → skip</text>
+    <rect class="n t01" x="760" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="774" y="62">TIER 1</text><text class="t" x="774" y="86">YOLO26n</text>
+    <text class="s" x="774" y="108">threshold 0.03</text><text class="s" x="774" y="127">set in app</text>
+    <rect class="n t2" x="940" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="954" y="62">TIER 2</text><text class="t" x="954" y="86">Track fuzzy</text>
+    <text class="s" x="954" y="108">+ inhibit rules</text>
+    <rect class="n out fillout" x="1120" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="1134" y="62">TIER 3</text><text class="t" x="1134" y="86" style="font-size:14.5px">Object context</text>
+    <text class="s" x="1134" y="108">YOLOE + CLIP</text><text class="s" x="1134" y="127">scan every 1 s</text>
+    <path class="ar" d="M736 104 H756" marker-end="url(#ah)"/><path class="ar" d="M916 104 H936" marker-end="url(#ah)"/>
+    <path class="ar" d="M1096 104 H1116" marker-end="url(#ah)"/>
+    <text class="s" x="580" y="206">Object scan every 1 s instead of 10 s (team default) — set from FireWatch</text>
+  </svg>
+  <div class="row">
+    <div class="card f1 okc"><div class="k">What context gives</div><p>Knows a light sits next to an altar, stove or lamp. Illustration: altar sample stays <b>Safe</b> — Tier 3's own contribution not measured.</p></div>
+    <div class="card f1"><div class="k">Same 23 eval videos</div><p><b>13/14</b> fires · <b>5/8</b> false Danger · F1 <b>0.79</b><br><span class="small">eval fires may overlap videos used to tune v2</span></p></div>
+    <div class="card f1 yel"><div class="k">Next step</div><p>Merge Tier 3 into FireWatch's Tier 2 to cut false alarms.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>13</span></div>
+</section>
+
+<!-- ================= 14 NIGHT ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · infrared camera</div>
+  <h1>Night and infrared</h1>
+  <div class="row">
+    <div class="card f1" style="padding:14px 20px"><div class="k">IR paper fire in app</div><div class="num s">14.9 s</div><p style="margin-top:4px; font-size:16px">to Danger + Telegram</p></div>
+    <div class="card f1 okc" style="padding:14px 20px"><div class="k">Unseen night fires</div><div class="num s ok">7 / 7</div><p style="margin-top:4px; font-size:16px">reach Danger</p></div>
+    <div class="card f1" style="padding:14px 20px"><div class="k">Infrared candles</div><div class="num s ok">0 / 6</div><p style="margin-top:4px; font-size:16px">flagged Danger (tune batch, cross-validated)</p></div>
+  </div>
+  <div class="row" style="align-items:flex-start">
+    <img class="shot" src="assets/ev_ir_paper_danger.jpg" style="width:47%">
+    <div class="col f1" style="gap:12px">
+      <svg class="dg" viewBox="0 0 660 300" style="width:100%; height:auto">
+        <rect class="n t01" x="0" y="0" width="660" height="62" rx="9"/>
+        <text class="t" x="14" y="26" style="font-size:16px">1 · Is the frame infrared?</text>
+        <text class="s" x="14" y="48">channel difference &lt; 3 → grey image = IR</text>
+        <rect class="n t01" x="0" y="80" width="660" height="62" rx="9"/>
+        <text class="t" x="14" y="106" style="font-size:16px">2 · 2 s vote → IR / colour mode</text>
+        <text class="s" x="14" y="128">just switched → skip 1 s</text>
+        <path class="ar" d="M110 142 V172" marker-end="url(#ah)"/>
+        <polygon class="dia" points="50,212 110,176 170,212 110,248"/>
+        <text class="l" x="110" y="217" text-anchor="middle" style="font-weight:600">IR?</text>
+        <rect class="n t2 fill2" x="230" y="160" width="430" height="74" rx="9"/>
+        <text class="lo" x="244" y="186">yes</text>
+        <text class="s" x="282" y="186" style="fill:#10161f">separate H scale for IR</text>
+        <text class="s" x="244" y="212" style="fill:#10161f">"smoke" with bright core ≥ 0.3 → fire rules</text>
+        <rect class="n t2" x="230" y="248" width="430" height="50" rx="9"/>
+        <text class="l" x="244" y="278" style="font-weight:600">no</text>
+        <text class="s" x="290" y="278" style="fill:#10161f">colour scale; trust YOLO class</text>
+        <path class="ar ok" d="M170 212 H200 V197 H226" marker-end="url(#ahok)"/>
+        <path class="ar" d="M110 248 V273 H226" marker-end="url(#ah)"/>
+      </svg>
+      <div class="card yel" style="padding:12px 18px"><p style="color:var(--ink); font-size:16px">Compared night data, grey images, night_v1/v2, paper's models → YOLOv8n + Tier 2 is the best balance.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>14</span></div>
+</section>
+
+<!-- ================= 15 APP ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Product · FireWatch + Telegram</div>
+  <h1>FireWatch app</h1>
+  <svg class="dg" viewBox="0 -16 1296 312" width="1296" height="312">
+    <path class="ar dash" d="M405 52 V8 H1148 V36" marker-end="url(#ah)"/>
+    <rect class="lbg" x="600" y="-2" width="360" height="20"/>
+    <text class="l" x="606" y="13">worker keeps running when the web app restarts</text>
+    <rect class="n out fillout" x="0" y="74" width="190" height="112" rx="10"/>
+    <text class="tg" x="14" y="98">WEB / PHONE</text><text class="t" x="14" y="122">4 tabs</text>
+    <text class="s" x="14" y="144">test · live ·</text><text class="s" x="14" y="163">history · record</text>
+    <path class="ar" d="M190 130 H276" marker-end="url(#ah)" marker-start="url(#ah)"/>
+    <rect class="n t01" x="280" y="52" width="250" height="160" rx="10"/>
+    <text class="tg" x="294" y="76">WEB APP · LOCAL</text><text class="t" x="294" y="100">FastAPI</text>
+    <text class="s" x="294" y="124">reads results, writes commands</text>
+    <text class="s" x="294" y="146">runs no detection</text>
+    <rect class="lane" x="600" y="28" width="330" height="236" rx="12" style="stroke:#b9b4a8; stroke-dasharray:6 4; fill:#f1efe9"/>
+    <text class="tg" x="616" y="50">ON DISK</text>
+    <rect class="n" x="616" y="60" width="298" height="44" rx="7" style="stroke:#d6d2c7"/>
+    <text class="s" x="628" y="87" style="fill:#10161f">SQLite: runs, events</text>
+    <rect class="n" x="616" y="112" width="298" height="44" rx="7" style="stroke:#d6d2c7"/>
+    <text class="s" x="628" y="139" style="fill:#10161f">latest frame → live video</text>
+    <rect class="n" x="616" y="164" width="298" height="44" rx="7" style="stroke:#d6d2c7"/>
+    <text class="s" x="628" y="191" style="fill:#10161f">state: level, reason · 0.5 s</text>
+    <rect class="n" x="616" y="216" width="298" height="40" rx="7" style="stroke:#c0421f"/>
+    <text class="s" x="628" y="241" style="fill:#10161f">commands: stop · change IP · ack</text>
+    <path class="ar" d="M600 110 H534" marker-end="url(#ah)"/><text class="l" x="540" y="102">read</text>
+    <path class="ar acc" d="M530 190 H566 V236 H612" marker-end="url(#ahacc)"/><text class="la" x="536" y="256">write</text>
+    <rect class="n t2" x="1000" y="40" width="296" height="172" rx="10"/>
+    <text class="tg" x="1014" y="64">WORKER · SEPARATE PROCESS</text><text class="t" x="1014" y="88">Detection</text>
+    <text class="s" x="1014" y="112">camera → cascade → write</text><text class="s" x="1014" y="134">sends Telegram + gets buttons</text>
+    <text class="s" x="1014" y="156">password only in env variable</text>
+    <path class="ar" d="M1000 120 H934" marker-end="url(#ah)"/><text class="l" x="940" y="112">write</text>
+    <path class="ar acc" d="M930 236 H966 V196 H996" marker-end="url(#ahacc)"/><text class="la" x="936" y="256">read</text>
+    <rect class="n cap" x="1060" y="232" width="180" height="34" rx="8"/>
+    <text class="t" x="1150" y="255" text-anchor="middle" style="font-size:15px">EZVIZ · RTSP</text>
+    <path class="ar" d="M1150 232 V216" marker-end="url(#ah)"/>
+  </svg>
+  <div class="row" style="align-items:flex-start">
+    <img class="shot" src="assets/app_candle_ir.png" style="height:236px">
+    <img class="shot" src="assets/tg_ir.png" style="height:236px">
+    <div class="col f1" style="gap:12px">
+      <p style="font-size:17px; margin:0"><span class="pill p-bad">Danger</span>&nbsp; photo + buttons, repeats every 30 s</p>
+      <p style="font-size:17px; margin:0"><span class="pill p-mid">Suspicious</span>&nbsp; one photo, at most every 2 min</p>
+      <p style="font-size:17px; margin:0"><span class="pill p-blue">Camera lost</span>&nbsp; always sent</p>
+    </div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>15</span></div>
+</section>
+
+<!-- ================= 16 WHAT WE SOLVE ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Versus 2025 baseline (slide 3)</div>
+  <h1>What we solve</h1>
+  <table class="t" style="font-size:17px">
+    <tr><th style="width:20%">Problem</th><th style="width:27%">2025 baseline</th><th style="width:28%">Ours</th><th>Evidence (unseen videos)</th></tr>
+    <tr><td class="b">Stationary nuisance (candle, incense, lamp)</td><td>Motion filtering of candidates [12], [13]</td><td>Own track + 4 features + fuzzy logic</td><td><b class="ok">2/8</b> false Danger (new nuisance)</td></tr>
+    <tr><td class="b">Small growing fire</td><td>Detector improvements [3], [14]</td><td>Growth per track</td><td><b class="ok">14/14</b> fires → Danger</td></tr>
+    <tr><td class="b">Night fires</td><td>No separate IR step seen (abstracts)</td><td>IR awareness + bright-core rule</td><td><b class="ok">7/7</b> night fires · 0/6 IR candles (tune batch)</td></tr>
+    <tr><td class="b">No reason for alert</td><td>Label / probability [3], [14]</td><td>Written reason: rule + values</td><td>Every Telegram message</td></tr>
+    <tr><td class="b">Evaluation</td><td>Public datasets</td><td>Real EZVIZ videos, eval batch run once</td><td>F1 <b class="ok">0.90</b> on 23 videos</td></tr>
+    <tr><td class="b">Scene context (altar, stove)</td><td>Vision-language model [13]</td><td>Tier 3 object context <span class="pill p-mid">v2 · not merged</span></td><td>1 illustrative sample, not measured</td></tr>
+  </table>
+  <div class="card hlc" style="padding:14px 22px"><p style="color:var(--ink)"><b>Not solved yet:</b> oil lamps still false-alarm (3/3 remaining errors) · median 18.7 s to reach Danger · Tier 3 not merged · baselines not reproduced on team videos · only 8 nuisance videos.</p></div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>16</span></div>
+</section>
+
+
+<!-- ================= 17 END ================= -->
+<section class="slide white" style="gap:0">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT University">
+  <div class="eyebrow" style="margin-top:20px">Summary</div>
+  <h1 style="max-width:1020px; margin-top:10px">Tier 2 is done,<br>holds up on new videos</h1>
+  <div style="margin-top:30px"><div class="row">
+    <div class="card f1 okc"><div class="k">Unseen fires</div><div class="num ok">14 / 14</div><p style="margin-top:6px">incl. 7 night fires</p></div>
+    <div class="card f1 okc"><div class="k">False Danger, new nuisance</div><div class="num ok">2 / 8</div><p style="margin-top:6px">both are oil lamps</p></div>
+    <div class="card f1"><div class="k">F1 · 23 videos</div><div class="num">0.90</div><p style="margin-top:6px">highest</p></div>
+    <div class="card f1"><div class="k">Per frame</div><div class="num">25 ms</div><p style="margin-top:6px">real time</p></div>
+  </div></div>
+  <div class="eyebrow" style="margin-top:auto">Thank you, committee · We are ready for your questions</div>
+  <div class="row" style="margin-top:12px">
+    <div class="card f1" style="background:#f6f5f0"><h3>Nguyễn Bảo Hân</h3><p class="small">SE182364</p></div>
+    <div class="card f1" style="background:#f6f5f0"><h3>Huỳnh Quốc Cường</h3><p class="small">SE183737</p></div>
+    <div class="card f1" style="background:#f6f5f0"><h3>Nguyễn Xuân Hoàng</h3><p class="small">SE183154</p></div>
+  </div>
+</section>
+
+</body>
+</html>

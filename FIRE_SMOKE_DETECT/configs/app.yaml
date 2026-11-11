@@ -1,0 +1,117 @@
+# Cau hinh app bao chay (scripts/run_app.py) - spec: docs/superpowers/specs/2026-10-02-realtime-app-telegram-design.md
+
+app:
+  host: "127.0.0.1"          # chi may nay. Xem tu dien thoai cung wifi: chay run_app.py --lan
+  port: 8000
+  output_dir: "runs/detect/app"   # ket qua moi lan chay + firewatch.db (SQLite)
+  # Thu muc quet video cho tab "Kiem thu video". "." = chi file video o thu muc goc du an.
+  # DEMO_REVIEW2: 13 video chon san cho buoi Review 2 (ban sao, xem DEMO_REVIEW2/HUONG_DAN_HOI_TRUONG.md)
+  video_dirs: ["DEMO_REVIEW2", "DATA/positives", "DATA/hard_negatives", "."]
+
+  # MODEL CO DINH (camera gia dinh): dan duong dan file .pt vao day -> app va worker CHI dung model nay
+  # (o chon model chi con 1 dong). Duong dan tuong doi theo thu muc du an, hoac duong dan tuyet doi.
+  # Sai duong dan -> app bao loi ngay khi mo. De trong "" -> chon trong runs/detect nhu cu (recommended_model).
+  # ⚠️ Duong dan Windows: dung dau / (D:/fpt/...) hoac ngoac DON 'D:\fpt\...' - trong ngoac kep "\f" bi YAML doi thanh ky tu khac.
+  #   vd: "runs/detect/yolov8n_night_v2/weights/best.pt"
+  #       "runs/detect/yolov8n_640_ep50_aug-default-2/weights/best.pt"
+  #       "weights/best(c).pt"
+  model_path: ""
+
+  # Model de xuat (chon san trong app) - chi dung khi model_path de trong.
+  recommended_model: "yolov8n_640_ep50_aug-default-2"
+  recommended_reason: >-
+    Tốt nhất về lửa trên ảnh hồng ngoại thật (recall 0,159) và video lạ (cháy bếp: 29% khung có
+    lửa); night_v1/v2 không thắng (docs/04, Nhận định 13–15). Chưa train với video quay mới theo docs/13.
+
+worker:
+  target_fps: 20             # so khung xu ly moi giay (10 -> 20 ngay 02/10: video muot hon; Tier 2 do
+                             # nhap nhay lua toi 15 Hz can lay mau >= 30 fps - 20 fps do duoc toi 10 Hz)
+  preview_fps: 20            # so lan/giay cap nhat khung xem truc tiep tren trinh duyet (luong MJPEG)
+  width: 640                 # thu nho khung ve chieu rong nay (giu ti le) truoc khi xu ly
+  conf_threshold: 0.25       # nguong tin cay YOLO mac dinh (doi duoc trong app)
+  use_tiny_cnn: true         # nhanh CNN cua Tier 0 (models/edge_gate/...onnx, chay CPU)
+  lost_retry_sec: 60         # mat camera va khong do thay: thu lai sau bao lau
+
+# Tab "Quay video": chi ghi hinh GOC tu camera (khong chay Tier 0/YOLO/Tier 2, khong Telegram, khong luu lich su)
+recorder:
+  default_folder: "DATA/eval/nhieu_moi"   # thu muc mac dinh - phai nam trong DATA/
+  fps: 15                  # = fps cac video danh gia (S6-S8 xu ly 15 khung/giay); kich thuoc theo camera.frame_size
+
+# Bo quyet dinh 3 muc: simple (tam) | tier2 (dac trung thoi gian + logic mo) | assoc (moc so sanh AAIML).
+# 13/10: bat tier2 (nguoi dung yeu cau). Lo tune: bao nham Nguy hiem 2/28 (deu la den dau CAM TAY sat camera),
+# simple 7/28, assoc 8/28 - docs/04 Nhan dinh 21. Lan chay da tao truoc giu nguyen bo quyet dinh da ghi.
+decision:
+  backend: tier2
+  simple:
+    window_sec: 4.0          # cua so truot
+    min_samples: 16          # can it nhat bay nhieu khung trong cua so moi ket luan (0,8 s o 20 fps)
+    suspicious_ratio: 0.3    # Nghi ngo: khung co lua HOAC khoi >= 30%
+    danger_fire_ratio: 0.6   # Nguy hiem: khung co lua >= 60% ...
+    danger_windows: 2        # ... lien tuc 2 cua so (8 giay)
+    release_windows: 2       # ha muc khi dieu kien sai lien tuc 2 cua so
+  # Tier 2 (docs/21_thiet_ke_tier2.md). Gia tri lay tu so do T1b (docs/04, Nhan dinh 18).
+  tier2:
+    tracker:                 # tach vet - lien ket box qua cac khung (theo bai AAIML 2027)
+      iou_match: 0.1         # noi box vao vet neu IoU >= gia tri nay ...
+      center_ratio: 0.5      # ... hoac tam lech < 0.5 x canh lon nhat cua 2 box
+      smooth: 0.6            # vi tri vet = 0.6 box moi + 0.4 vi tri cu (lam muot)
+      confirm_n: 3           # xac nhan vet khi co >= 3 box ...
+      confirm_sec: 1.0       # ... trong 1 giay
+      drop_sec: 3.0          # dong vet sau 3 giay khong thay box
+      keep_sec: 120.0        # giu lich su mau 120 giay gan nhat cua moi vet
+    features:                # 4 dac trung (docs/21 muc 5)
+      window_sec: 4.0        # cua so tinh dac trung
+      min_detected: 3        # can >= 3 khung co box trong cua so moi tinh
+      bright_threshold: 220  # diem anh "sang" = kenh mau lon nhat >= 220 (vung sang de do doi hinh dang)
+      roi_pad: 0.2           # noi box 20% khi lay vung sang
+      scene_growth_sec: 20.0 # tong dien tich lua ca khung so voi 20 s truoc
+      mode_vote_sec: 2.0     # che do camera (mau / hong ngoai) = bo phieu 2 s gan nhat
+      jump_threshold: 25.0   # do sang ca khung nhay > 25 giua 2 khung = "chuyen canh" (doi hong ngoai <-> mau)
+      transition_sec: 1.0    # bo qua 1 s sau chuyen canh khi do hinh dang / anh sang canh
+    fuzzy_config: tier2_fuzzy  # configs/tier2_fuzzy.yaml - ham thuoc + 13 luat
+    # Hong ngoai: YOLO goi nen la 'smoke' (100% vet). Vet smoke co loi sang (ti le diem anh >= 220 trong box)
+    # >= nguong nay -> dung bo luat VUNG LUA. Do 13/10: nen IR 0,62-0,88; khoi cua dam chay trung vi 0,21-0,26.
+    ir_smoke_as_fire_core: 0.3
+    eval_interval_sec: 0.5   # danh gia logic mo moi vet moi 0,5 s (giua 2 lan: giu ket luan cu)
+    danger_confirm_scope: track  # 'track': CUNG vet giu Nguy hiem 2 s | 'frame': trong khung luon co 1 vet Nguy hiem 2 s
+                             # S7: 2 cach cho KET QUA NHU NHAU tren lo tune -> giu 'track' (it thay doi nhat)
+    danger_confirm_sec: 2.0  # vet phai bi danh gia Nguy hiem LIEN TUC >= 2 s moi bao Nguy hiem
+                             # (chong 1 cua so nhieu bi CHOT thanh Nguy hiem vinh vien); trong luc cho = Nghi ngo
+  # Moc so sanh theo bai AAIML 2027 (lien ket theo thoi gian kieu ByteTrack) - backend: assoc
+  assoc:
+    start_conf: 0.4          # h: box du tin cay de tinh vao xac nhan
+    extend_conf: 0.25        # l: box duoc noi vao vet (= nguong YOLO cua app)
+    confirm_n: 3             # n box tin cay >= h trong 1 s -> xac nhan -> bao dong
+    confirm_sec: 1.0
+    hold_sec: 3.0            # H: giu bao dong 3 s sau box cuoi (bai bao: 3 s cho F4/F5)
+  # He thong cua NHOM (goi firesmoke_deploy = pipeline_v2: MOG2 -> YOLO26n -> vet + logic mo -> ngu canh do vat) - backend: v2
+  # Chay o may chu RIENG (moi truong Python rieng), FireWatch day tung khung qua HTTP (decision/v2_remote.py).
+  # Chon trong app: o "He thong" (tab Kiem thu video / Giam sat truc tiep). Khong sua code trong goi cua nhom.
+  v2:
+    url: "http://127.0.0.1:8001"
+    # Gia tri ban dau cua thanh "Nguong tin cay YOLO26n" khi chon v2 (nhom kiem dinh voi 0.03). Thanh truot doi nguong
+    # moi lan chay, co hieu luc ngay (khong khoi dong lai may chu). 0.10 da thu: sot 1/14 dam chay, bao nham khong giam.
+    default_conf: 0.03
+    fps: 15                  # nhip xu ly luc nhom kiem dinh (Tier 0 / Tier 2 cua goi tinh theo fps nay)
+    jpeg_quality: 90
+    timeout: 15              # giay cho 1 khung (lan dau co the cham vi Tier 3)
+    auto_start: true         # chua chay -> tu khoi dong may chu cua goi (nap mo hinh 15-60 s)
+    python: "../.venv_firesmoke_v2/Scripts/python.exe"   # moi truong rieng cua goi (torch cu128 cho RTX 50xx)
+    package_dir: "../firesmoke_deploy"
+    start_timeout: 180
+    # Ghi de cau hinh Tier 3 cua goi (khong sua file trong goi - scripts/v2_server.py tron luc khoi dong may chu).
+    # 19/10 (nguoi dung yeu cau): quet do vat LIEN TUC moi 1 s ca khi canh yen - nhom kiem dinh voi 10 s (trien khai ~10 phut).
+    # Doi gia tri -> lan chay v2 sau tu khoi dong lai may chu. {} = dung nguyen cau hinh nhom.
+    tier3_overrides:
+      timing:
+        refresh_s: 1.0
+    # Ghi de config.yaml cua goi (cung cach: khong sua file trong goi). {} = dung nguyen cau hinh nhom (nguong YOLO 0,03).
+    # 21/10 da thu nguong 0,10 de bot nhay voi diem sang hong ngoai: mat 1 dam chay, bao nham khong giam
+    # (docs/04, Nhan dinh 33) -> quay ve nguong goc theo de xuat, nguoi dung dong y.
+    # Luu y: tier1.conf o day chi la nguong GOC cua may chu (evaluate_system dung). Lan chay tu app / run_pipeline luon
+    # dat nguong theo thanh truot (default_conf o tren) -> doi nguong cho app thi sua default_conf, khong sua o day.
+    settings_overrides: {}
+  # Chot bao dong (decision/latch.py) - ap dung cho moi backend, ke ca Tier 2.
+  latch:
+    danger: true             # Nguy hiem giu den khi bam "Da kiem tra - an toan"
+    suspicious_hold_sec: 60  # Nghi ngo khong chot, nhung chi ha sau 60 s khong thay box nao

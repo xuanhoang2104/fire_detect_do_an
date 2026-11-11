@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review 2 · Early fire and smoke detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1440px 810px; margin: 0; }
+  :root { --ink:#10161f; --ink2:#55606e; --ink3:#7a8390; --acc:#c0421f; --blue:#2e7da1; --ok:#2e7a4f; --bg:#f6f5f0;
+          --line:#e3e0d7; --card:#ffffff; --hl:#fbeae5; --okbg:#e7f2ea; --yel:#e8c25a; --yelbg:#fffaeb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+               font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1440px; height: 810px; padding: 50px 72px 44px; position: relative; overflow: hidden; background: var(--bg);
+           page-break-after: always; break-after: page; display: flex; flex-direction: column; gap: 24px; }
+  .slide.white { background: #fff; }
+  .eyebrow { font-size: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  h1 { font-size: 46px; line-height: 1.12; margin: -8px 0 0; font-weight: 700; letter-spacing: -.01em; }
+  .sub { font-size: 21px; color: var(--ink2); margin-top: -10px; }
+  .row { display: flex; gap: 20px; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .f1 { flex: 1; } .f2 { flex: 2; } .f3 { flex: 3; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
+  .card h3 { margin: 0 0 6px; font-size: 21px; }
+  .card p, .card li { font-size: 17.5px; color: var(--ink2); line-height: 1.45; margin: 0; }
+  .card ul { margin: 4px 0 0; padding-left: 18px; }
+  .card .k { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); margin-bottom: 4px; }
+  .dark { background: var(--ink); color: #f6f5f0; border: none; }
+  .dark p, .dark li { color: #c9ccd2; }
+  .yel { background: var(--yelbg); border: 2px solid var(--yel); }
+  .okc { background: var(--okbg); border-color: #b9d8c3; }
+  .hlc { background: var(--hl); border-color: #efc7bb; }
+  .num { font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .num.s { font-size: 44px; }
+  .acc { color: var(--acc); } .blue { color: var(--blue); } .ok { color: var(--ok); } .muted { color: var(--ink3); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 18px; background: #fff; }
+  table.t th { background: var(--ink); color: #fff; text-align: left; font-weight: 600; padding: 11px 14px; font-size: 16.5px; }
+  table.t td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t tr.hl td { background: var(--hl); }
+  table.t tr.okr td { background: var(--okbg); }
+  table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.t td.b { font-weight: 600; }
+  .pill { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 15px; font-weight: 600; }
+  .p-ok { background: var(--okbg); color: var(--ok); } .p-bad { background: var(--hl); color: var(--acc); }
+  .p-mid { background: var(--yelbg); color: #8a6d12; } .p-blue { background: #e3f0f6; color: var(--blue); }
+  .foot { position: absolute; bottom: 16px; left: 72px; right: 72px; display: flex; justify-content: space-between;
+          font-size: 13px; color: var(--ink3); }
+  .flow { display: flex; align-items: stretch; gap: 10px; }
+  .flow .box { flex: 1; border-radius: 12px; padding: 16px 16px; border: 2px solid; background: #fff; }
+  .flow .box h4 { margin: 0 0 6px; font-size: 19px; }
+  .flow .box p, .flow .box li { margin: 0; font-size: 16px; color: var(--ink2); line-height: 1.4; }
+  .flow .box ul { margin: 2px 0 0; padding-left: 16px; }
+  .flow .arr { align-self: center; font-size: 26px; color: var(--ink2); }
+  .tag { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); margin-bottom: 4px; }
+  img.shot { border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .bar { height: 14px; border-radius: 4px; display: inline-block; vertical-align: middle; }
+  .small { font-size: 15.5px; color: var(--ink2); }
+  /* ---- flow diagrams (inline SVG) ---- */
+  svg.dg { display: block; font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; overflow: visible; }
+  svg.dg .n  { fill: #fff; stroke-width: 2; }
+  svg.dg .cap { stroke: #e0a07f; } svg.dg .t01 { stroke: #8fb7cc; } svg.dg .t2 { stroke: #7fb895; }
+  svg.dg .out { stroke: #e8c25a; } svg.dg .ext { stroke: #b9b4a8; stroke-dasharray: 6 4; }
+  svg.dg .fill2 { fill: #eef6f0; } svg.dg .fill01 { fill: #eef4f8; } svg.dg .fillout { fill: #fffaeb; }
+  svg.dg .fillhl { fill: #fbeae5; } svg.dg .fillgrey { fill: #f1efe9; }
+  svg.dg .dia { fill: #fffaeb; stroke: #e8c25a; stroke-width: 2; }
+  svg.dg .lane { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  svg.dg .ar { fill: none; stroke: #55606e; stroke-width: 2; }
+  svg.dg .ar.dash { stroke-dasharray: 6 5; }
+  svg.dg .ar.ok { stroke: #2e7a4f; } svg.dg .ar.acc { stroke: #c0421f; } svg.dg .ar.blue { stroke: #2e7da1; }
+  svg.dg .tg { font-size: 12px; font-weight: 600; letter-spacing: .1em; fill: #7a8390; }
+  svg.dg .t  { font-size: 17px; font-weight: 600; fill: #10161f; }
+  svg.dg .tb { font-size: 20px; font-weight: 700; fill: #10161f; }
+  svg.dg .s  { font-size: 14px; fill: #55606e; }
+  svg.dg .c  { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; fill: #2e7da1; }
+  svg.dg .l  { font-size: 13px; fill: #55606e; font-weight: 500; }
+  svg.dg .la { font-size: 13px; fill: #c0421f; font-weight: 600; }
+  svg.dg .lo { font-size: 13px; fill: #2e7a4f; font-weight: 600; }
+  svg.dg .lbg { fill: #f6f5f0; }
+  .src { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; color: var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- ================= 1 COVER ================= -->
+<section class="slide white" style="gap:0">
+  <img src="assets/fpt_logo.png" style="position:absolute; right:72px; top:44px; width:190px">
+  <div class="eyebrow" style="margin-top:20px">Capstone project · Review 2 · Progress report</div>
+  <h1 style="font-size:52px; margin-top:14px">Early fire and smoke detection<br>with an indoor camera</h1>
+  <p class="sub" style="margin-top:16px; max-width:900px; font-size:21px">Review 1 promised a temporal confirmation tier and real alerts. Both are now built,
+    running on the home camera, and evaluated on videos the system had never seen.</p>
+  <div class="row" style="margin-top:auto">
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Part 1 · slides 2–5</div><h3>Nguyễn Bảo Hân</h3>
+      <p class="small">Student ID: SE182364</p><p class="small" style="margin-top:6px">Progress, system flow, architecture, data and evaluation protocol</p></div>
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Part 2 · slides 6–11</div><h3>Huỳnh Quốc Cường</h3>
+      <p class="small">Student ID: SE183737</p><p class="small" style="margin-top:6px">Tier 2 design, results on unseen videos, the team's v2 system</p></div>
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Part 3 · slides 12–15</div><h3>Nguyễn Xuân Hoàng</h3>
+      <p class="small">Student ID: SE183154</p><p class="small" style="margin-top:6px">Night-time results, the FireWatch app and alerts, next steps</p></div>
+  </div>
+</section>
+
+<!-- ================= 2 PROGRESS ================= -->
+<section class="slide">
+  <div class="eyebrow">Since Review 1</div>
+  <h1>What Review 1 left open, and what is delivered</h1>
+  <table class="t">
+    <tr><th style="width:24%">Open at Review 1</th><th style="width:50%">Delivered</th><th style="width:26%">Evidence</th></tr>
+    <tr><td class="b">Tier 2 — temporal confirmation</td><td>Features measured first, then tracking + four features + fuzzy inference, tuned on one video batch only</td><td><span class="pill p-ok">Done</span> 14/14 unseen fires</td></tr>
+    <tr><td class="b">Alerts and dashboard</td><td>FireWatch web app (video test, live camera, history, recording) and Telegram alerts with a photo and a written reason</td><td><span class="pill p-ok">Done</span> Real messages, slide 13</td></tr>
+    <tr><td class="b">Night-time detection</td><td>Infrared candles handled inside Tier 2 with a bright-core rule; night fires confirmed over time</td><td><span class="pill p-ok">Done</span> 7/7 infrared fires</td></tr>
+    <tr><td class="b">Evaluation videos</td><td>63 labelled videos, split by video into a tuning batch and an evaluation batch run once</td><td><span class="pill p-ok">Done</span> 40 + 23 videos</td></tr>
+    <tr><td class="b">Annotation audit</td><td>Two members labelled the evaluation videos independently, blind to the system</td><td><span class="pill p-blue">Round 1</span> agreement on alerting 1.00</td></tr>
+  </table>
+  <div class="row">
+    <div class="card f1 okc"><div class="k">Added along the way</div><p>A recording tab for building the dataset, and a second decision engine — the team's v2 system — selectable in the same app.</p></div>
+    <div class="card f1"><div class="k">Privacy unchanged</div><p>All AI runs on the home computer. Only the alert photo leaves the home, and only when the level rises.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>2</span></div>
+</section>
+
+<!-- ================= 3 SYSTEM FLOW ================= -->
+<section class="slide">
+  <div class="eyebrow">System flow</div>
+  <h1>From lens to phone, as it runs today</h1>
+  <div class="flow" style="margin-top:6px">
+    <div class="box" style="border-color:#e0a07f"><div class="tag">Capture</div><h4>EZVIZ CS-H1c</h4><p>RTSP, 1920×1080 → 640 px; 15–20 frames per second processed.</p></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#8fb7cc"><div class="tag">Tier 0</div><h4>Risk gate</h4><p>Four cheap branches decide whether to wake Tier 1.</p></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#8fb7cc"><div class="tag">Tier 1</div><h4>YOLOv8n</h4><p>Fire and smoke boxes, threshold 0.25.</p></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#7fb895; flex:1.4"><div class="tag">Tier 2 · new</div><h4>Temporal confirmation</h4><ul><li>Track each region</li><li>4 features every 0.5 s</li><li>Fuzzy rules → risk 0–100</li><li>Danger only if held 2 s</li></ul></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#e8c25a"><div class="tag">Output · new</div><h4>Latch + alert</h4><p>Danger latched until "Checked, safe". Telegram: photo + reason.</p></div>
+  </div>
+  <div class="row" style="margin-top:4px">
+    <div class="card f1"><div class="k">Alternative engine</div><h3>Team system v2, chosen in the app</h3><p>MOG2 gate → YOLO26n → track fuzzy logic → object context (YOLOE + CLIP). Runs as its own server; FireWatch streams frames to it. Same alerts, same history.</p></div>
+    <div class="card f1"><div class="k">Example reason sent with an alert</div><p style="color:var(--ink); font-size:18px">"Danger 84/100 · fire track: medium (5.1% of frame), shape stable (0.14), growing (×61), scene brightness changing (2.0%) · rule R6"</p></div>
+    <div class="card f1 okc"><div class="k">Real-time on a home computer</div><div class="num ok">25 ms</div><p>per frame with Tier 2 — about 28 frames per second for a 15-frame-per-second camera.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>3</span></div>
+</section>
+
+<!-- ================= 4 ARCHITECTURE ================= -->
+<section class="slide">
+  <div class="eyebrow">Architecture</div>
+  <h1>The three-tier cascade, with Tier 2 filled in</h1>
+  <div class="flow">
+    <div class="box" style="border-color:#e0a07f"><div class="tag">Input</div><h4>IP camera</h4><p>640 px frames. Infrared mode detected automatically per frame.</p></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#8fb7cc"><div class="tag">Tier 0</div><h4>Risk gate</h4><ul><li>Motion</li><li>Fire / smoke colour</li><li>Coarse flicker</li><li>Light CNN</li></ul></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#8fb7cc"><div class="tag">Tier 1</div><h4>Locate</h4><ul><li>YOLOv8n</li><li>Fire / smoke boxes</li></ul></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#7fb895; flex:1.6"><div class="tag">Tier 2</div><h4>Confirm over time</h4><ul><li>Link boxes into tracks</li><li>K size · H shape change · L growth · C scene flicker</li><li>15 fuzzy rules, risk 0–100</li><li>Safe ≤ 35 &lt; Suspicious ≤ 70 &lt; Danger</li></ul></div>
+    <div class="arr">➜</div>
+    <div class="box" style="border-color:#e8c25a"><div class="tag">Output</div><h4>Three levels</h4><p><span class="pill p-ok">Safe</span> ignore<br><span class="pill p-mid">Suspicious</span> photo<br><span class="pill p-bad">Danger</span> latched, repeated</p></div>
+  </div>
+  <div class="row">
+    <div class="card f1"><div class="k">Tier 0 · cheap and recall-first</div><p>Runs on every frame and keeps 100% of the fire boxes — nothing is lost before Tier 1.</p></div>
+    <div class="card f1"><div class="k">Tier 1 · fast localisation</div><p>YOLOv8n: mAP50 0.812 on the colour test set, 19 ms per frame on CPU — chosen over the larger AAIML models after a system-level comparison.</p></div>
+    <div class="card f1 okc"><div class="k">Tier 2 · new since Review 1</div><p>Turns boxes over time into a decision with a reason, and separates altar candles from real fires.</p></div>
+  </div>
+  <div class="card dark"><p style="font-size:17.5px"><b style="color:#fff">Design principle:</b> the early tiers never discard a fire; only Tier 2 decides, and every decision comes with its reason.</p></div>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>4</span></div>
+</section>
+
+<!-- ================= 5 DATA + PROTOCOL ================= -->
+<section class="slide">
+  <div class="eyebrow">Data and evaluation protocol</div>
+  <h1>40 new videos, and an evaluation batch that is run once</h1>
+  <div class="row">
+    <div class="card f1"><div class="k">Tuning batch · 40 videos</div><div class="num s">12 <span class="muted" style="font-size:22px">fires</span> · 28 <span class="muted" style="font-size:22px">nuisance</span></div>
+      <p style="margin-top:10px">Altar candles in colour and infrared, infrared LEDs, oil lamps, incense, red LED, sun through curtains, cooking smoke, steam. Used to design and tune Tier 2.</p></div>
+    <div class="card f1 okc"><div class="k">Evaluation batch · 23 videos</div><div class="num s">14 <span class="muted" style="font-size:22px">fires</span> · 9 <span class="muted" style="font-size:22px">nuisance</span></div>
+      <p style="margin-top:10px">Never used for any decision. Garden fires at night, paper fires in the kitchen, doorway, garden and living room by day and in infrared; oil lamps, red LEDs, a phone flash recorded after the design was frozen.</p></div>
+  </div>
+  <table class="t">
+    <tr><th style="width:34%">Rule</th><th>Why</th></tr>
+    <tr><td class="b">Split by video and session, never by frame</td><td>Neighbouring frames are near-identical; splitting by frame inflates every score</td></tr>
+    <tr><td class="b">Tuning criteria written before each run</td><td>Keep every fire detected, then minimise false Danger, then false Suspicious</td></tr>
+    <tr><td class="b">Evaluation batch run once, no changes after</td><td>The reported numbers are what a new home would see</td></tr>
+    <tr><td class="b">Scored per video, at the alert level</td><td>A household cares whether the phone rang, not how many boxes were drawn</td></tr>
+  </table>
+  <div class="foot"><span>Review 2 · Part 1 · Nguyễn Bảo Hân</span><span>5</span></div>
+</section>
+
+<!-- ================= 6 MEASURE FIRST + FEATURES ================= -->
+<section class="slide">
+  <div class="eyebrow">Tier 2 · designed from measurements</div>
+  <h1>We measured candidate features before writing Tier 2</h1>
+  <div class="row">
+    <table class="t f1">
+      <tr><th>Candidate feature</th><th class="n">AUC fire vs candle</th><th>Kept?</th></tr>
+      <tr class="hl"><td>Flicker frequency 1–15 Hz</td><td class="n">0.57</td><td>No — candles flicker too</td></tr>
+      <tr class="hl"><td>Spread over 4 s</td><td class="n">0.51</td><td>No — boxes jitter</td></tr>
+      <tr class="hl"><td>Persistence</td><td class="n">0.39</td><td>Only to confirm a track</td></tr>
+      <tr class="okr"><td class="b">Box size</td><td class="n b">≈ 1.0</td><td class="b">Yes — main input</td></tr>
+      <tr class="okr"><td class="b">Whole-scene flicker</td><td class="n b">2.0% vs 0.25%</td><td class="b">Yes — large fires</td></tr>
+    </table>
+  </div>
+  <div class="row">
+    <div class="card f1"><div class="num s blue">K</div><h3>Size</h3><p>Median box area, % of frame. Candle 0.3–0.5% · fire 1.6–12%</p></div>
+    <div class="card f1"><div class="num s blue">H</div><h3>Shape change</h3><p>1 − IoU of the bright region; separate scales for colour and infrared</p></div>
+    <div class="card f1"><div class="num s blue">L</div><h3>Growth</h3><p>log₂ of area now vs when the track appeared. Candle ≤ 0.89 · fire 1.4+</p></div>
+    <div class="card f1"><div class="num s blue">C</div><h3>Scene flicker</h3><p>How much the whole room's light oscillates — independent of YOLO</p></div>
+  </div>
+  <div class="card okc"><p style="color:var(--ink)"><b>Infrared insight:</b> at night YOLO calls candles "smoke". A bright-core rule (≥ 30% saturated pixels) sends such tracks to the fire rules, where their stable shape keeps them Safe.</p></div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>6</span></div>
+</section>
+
+<!-- ================= 7 FUZZY ================= -->
+<section class="slide">
+  <div class="eyebrow">Tier 2 · fuzzy inference</div>
+  <h1>Fifteen readable rules turn four numbers into a risk score</h1>
+  <img src="assets/membership_en.png" style="width:100%; border-radius:8px">
+  <div class="row">
+    <table class="t f3">
+      <tr><th style="width:9%">Rule</th><th>If</th><th style="width:16%">Then</th></tr>
+      <tr><td>R1</td><td>small · stable shape · not growing</td><td><span class="pill p-ok">Safe</span></td></tr>
+      <tr><td>R3</td><td>small · growing</td><td><span class="pill p-mid">Suspicious</span></td></tr>
+      <tr><td>R6</td><td>medium · growing</td><td><span class="pill p-bad">Danger</span></td></tr>
+      <tr><td>R8</td><td>large · strong scene flicker</td><td><span class="pill p-bad">Danger</span></td></tr>
+      <tr><td>R10</td><td>large · stable · not growing · calm scene (lamp, sun)</td><td><span class="pill p-mid">Suspicious</span></td></tr>
+    </table>
+    <div class="col f2">
+      <div class="card"><div class="k">Mamdani, written from scratch</div><p>min for AND, max to combine, centroid defuzzification. 11 rules for fire tracks, 4 for smoke.</p></div>
+      <div class="card"><div class="k">Coverage is tested</div><p>A test walks every combination of fuzzy sets, so no situation is left without a rule.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>7</span></div>
+</section>
+
+<!-- ================= 8 ALERT ================= -->
+<section class="slide">
+  <div class="eyebrow">Tier 2 · from score to alert</div>
+  <h1>Danger must hold for 2 seconds, then it is latched</h1>
+  <div class="row" style="align-items:flex-start">
+    <div class="col f2">
+      <div class="card"><div class="k">Three safeguards</div><ul>
+        <li><b>Confirm:</b> a track must score Danger continuously for 2 s; meanwhile it shows Suspicious.</li>
+        <li><b>Latch:</b> Danger stays until a person presses "Checked, safe"; Telegram repeats every 30 s.</li>
+        <li><b>Hold:</b> Suspicious only drops after 60 s with no box at all.</li></ul></div>
+      <div class="card"><div class="k">Explainable by design</div><p>Every alert carries the strongest matching rule and the four measured values, in Vietnamese, in the app and in Telegram.</p></div>
+      <div class="card"><div class="k">Tuned without overfitting</div><p>80 configurations were replayed on the tuning batch with the app's own code; the false-Danger rate held under leave-one-group-out cross-validation (2/28).</p></div>
+    </div>
+    <img class="shot" src="assets/tg_day.png" style="height:560px">
+  </div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>8</span></div>
+</section>
+
+<!-- ================= 9 RESULTS ================= -->
+<section class="slide">
+  <div class="eyebrow">Final evaluation · unseen videos, run once</div>
+  <h1>Tier 2: every fire caught, half the AAIML false alarms</h1>
+  <div class="row">
+    <div class="card f1 okc"><div class="k">Fires reaching Danger</div><div class="num ok">14 / 14</div><p style="margin-top:6px">including 7 at night in infrared</p></div>
+    <div class="card f1 okc"><div class="k">False Danger, new nuisance</div><div class="num ok">2 / 8</div><p style="margin-top:6px">both oil lamps; red LEDs and phone flash stay below Danger</p></div>
+    <div class="card f1"><div class="k">F1 on 23 videos</div><div class="num">0.90</div><p style="margin-top:6px">highest of the engines tested</p></div>
+    <div class="card f1"><div class="k">First alert</div><div class="num">7.5 s</div><p style="margin-top:6px">median Suspicious alert from clip start</p></div>
+  </div>
+  <table class="t">
+    <tr><th>Engine (same Tier 0 + YOLO output)</th><th class="n">Fires → Danger</th><th class="n">False Danger · 8 new</th><th class="n">False Danger · 9 all</th><th class="n">F1</th></tr>
+    <tr><td>Simple ratio rule (before Tier 2)</td><td class="n">12 / 14</td><td class="n">2 / 8</td><td class="n">3 / 9</td><td class="n">0.83</td></tr>
+    <tr><td>Track association from the AAIML 2027 paper</td><td class="n">14 / 14</td><td class="n">4 / 8</td><td class="n">5 / 9</td><td class="n">0.85</td></tr>
+    <tr class="okr"><td class="b">Tier 2 — this project</td><td class="n b">14 / 14</td><td class="n b">2 / 8</td><td class="n b">3 / 9</td><td class="n b">0.90</td></tr>
+  </table>
+  <p style="margin-top:6px;font-size:13px;color:var(--ink3)">Corrected run of 27/10: two nuisance files unread in the first run were re-run with the configuration unchanged; fire results identical.</p>
+  <div class="row">
+    <div class="card f1"><div class="k">Infrared candles</div><p><b class="ok">0 / 6</b> altar candles in infrared raise Danger; <b class="ok">0 / 8</b> in colour (cross-validated on the tuning batch).</p></div>
+    <div class="card f1"><div class="k">Confirmed in the live app</div><p>Kitchen paper fire: Danger at 17 s. Infrared paper fire: Danger at 14 s. Same as the offline evaluation within a second.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>9</span></div>
+</section>
+
+<!-- ================= 10 WHY FUZZY ================= -->
+<section class="slide">
+  <div class="eyebrow">Why fuzzy logic</div>
+  <h1>Same features: fuzzy rules beat hard thresholds and boosted trees</h1>
+  <table class="t">
+    <tr><th>Scoring method on the same features and tracks</th><th class="n">Unseen fires → Danger</th><th class="n">False Danger · tuning batch *</th><th>Explains its alerts?</th></tr>
+    <tr><td>Hard thresholds — same 15 rules, step functions</td><td class="n">13 / 14</td><td class="n">2 / 28</td><td>Partly — 697 moments where no rule fired</td></tr>
+    <tr class="okr"><td class="b">Fuzzy rules — Tier 2</td><td class="n b">14 / 14</td><td class="n b">2 / 28</td><td class="b">Yes — rule and values</td></tr>
+    <tr><td>Gradient boosting learned from the tuning batch</td><td class="n">10 / 14</td><td class="n">4 / 28</td><td>No — 100 trees</td></tr>
+  </table>
+  <p style="margin-top:6px;font-size:13px;color:var(--ink3)">* Boosted trees: leave-one-group-out. Fuzzy rules: 2 / 28 also holds under cross-validation. Hard thresholds: not cross-validated.</p>
+  <div class="row">
+    <div class="card f1"><div class="k">Generalises better</div><p>The learned model picked up a shortcut of the tuning videos (phone shake ≈ fire) and missed fixed-camera fires. Breakpoints set from measured ranges do not.</p></div>
+    <div class="card f1"><div class="k">Smooth boundaries</div><p>Hard thresholds leave gaps where no rule applies; fuzzy membership blends neighbouring rules.</p></div>
+    <div class="card f1 okc"><div class="k">Fits a home product</div><p>Every alert can be explained to the household — and to this committee.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>10</span></div>
+</section>
+
+<!-- ================= 11 V2 ================= -->
+<section class="slide">
+  <div class="eyebrow">A second direction in the team · v2</div>
+  <h1>v2: object context around the fire</h1>
+  <div class="flow">
+    <div class="box" style="border-color:#8fb7cc"><div class="tag">Tier 0</div><h4>MOG2 gate</h4><p>Skips still scenes.</p></div><div class="arr">➜</div>
+    <div class="box" style="border-color:#8fb7cc"><div class="tag">Tier 1</div><h4>YOLO26n</h4><p>2.38 M parameters, low threshold by design.</p></div><div class="arr">➜</div>
+    <div class="box" style="border-color:#7fb895"><div class="tag">Tier 2</div><h4>Track fuzzy logic</h4><p>4 levels; keeps fires that become hidden.</p></div><div class="arr">➜</div>
+    <div class="box" style="border-color:#e8c25a; flex:1.5"><div class="tag">Tier 3</div><h4>Object context</h4><p>YOLOE + models trained on 3D renders, verified by CLIP: "fire on a plastic bag, next to a pot", "inside the altar (allowed flame)". Scanned every second.</p></div>
+  </div>
+  <table class="t">
+    <tr><th>Evaluation batch · Danger only</th><th class="n">Fires → Danger</th><th class="n">False Danger · 8 new</th><th class="n">F1</th></tr>
+    <tr class="okr"><td class="b">Tier 2 (this project)</td><td class="n b">14 / 14</td><td class="n b">2 / 8</td><td class="n b">0.90</td></tr>
+    <tr><td>v2 1.1, object scan every second (as run in FireWatch)</td><td class="n">13 / 14</td><td class="n">5 / 8</td><td class="n">0.79</td></tr>
+  </table>
+  <div class="row">
+    <div class="card f1"><div class="k">Integrated in FireWatch</div><p>Runs in its own server without code changes; reproduces the team's validation exactly (Danger at 18.93 s on the kitchen sample).</p></div>
+    <div class="card f1"><div class="k">Where each design is strong</div><p>Tier 2: fewest false alarms. v2: says <i>where</i> the fire is and grades small fires as Suspicious.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 2 · Huỳnh Quốc Cường</span><span>11</span></div>
+</section>
+
+<!-- ================= 12 NIGHT ================= -->
+<section class="slide">
+  <div class="eyebrow">Night and infrared</div>
+  <h1>At night the system still catches every fire</h1>
+  <div class="row">
+    <div class="card f1 okc"><div class="k">Unseen infrared fires</div><div class="num ok">7 / 7</div><p style="margin-top:6px">4 garden fires + 3 indoor paper fires reach Danger. Tier 2 needs a few good boxes over seconds, not every frame.</p></div>
+    <div class="card f1 okc"><div class="k">Infrared altar candles</div><div class="num ok">0 / 6</div><p style="margin-top:6px">raise Danger, thanks to the bright-core rule and the infrared shape scale.</p></div>
+    <div class="card f1"><div class="k">Infrared paper fire, live app</div><div class="num">14 s</div><p style="margin-top:6px">from clip start to Danger and a Telegram alert.</p></div>
+  </div>
+  <div class="row" style="align-items:flex-start">
+    <img class="shot" src="assets/ev_ir_paper_danger.jpg" style="width:47%">
+    <div class="col f1">
+      <div class="card"><div class="k">How infrared is handled</div><ul>
+        <li>Camera mode detected per frame; colour and infrared get their own shape-change scale.</li>
+        <li>Saturated white flames: judged by shape change, not brightness.</li>
+        <li>Candles called "smoke" by YOLO: routed to the fire rules by their bright core.</li></ul></div>
+      <div class="card"><div class="k">Detector options compared</div><p>Night datasets, pseudo-infrared training and the AAIML models were tested at system level; YOLOv8n + Tier 2 gave the best balance.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>12</span></div>
+</section>
+
+<!-- ================= 13 APP + TELEGRAM ================= -->
+<section class="slide">
+  <div class="eyebrow">The product · FireWatch + Telegram</div>
+  <h1>One local app for testing, monitoring and alerting</h1>
+  <div class="row" style="align-items:flex-start">
+    <div class="col" style="width:52%">
+      <img class="shot" src="assets/app_candle_ir.png" style="width:100%">
+      <p class="small" style="margin:0">Infrared altar candle: YOLO boxes "smoke 0.53"; Tier 2 sees a steady bright core and keeps the scene Safe.</p>
+      <div class="row">
+        <div class="card f1"><div class="k">Video test</div><p>Full system on any clip, with history.</p></div>
+        <div class="card f1"><div class="k">Live</div><p>Auto-finds the camera; "camera lost" alert.</p></div>
+        <div class="card f1"><div class="k">Recording</div><p>Raw video for the dataset.</p></div>
+      </div>
+    </div>
+    <img class="shot" src="assets/tg_ir.png" style="height:600px">
+    <div class="col f1">
+      <div class="card"><div class="k">Alert behaviour</div><ul>
+        <li>Suspicious: one photo, at most every 2 minutes.</li>
+        <li>Danger: repeated every 30 s until "Seen".</li>
+        <li>Mute can never silence Danger or "camera lost".</li>
+        <li>Only the household's chat is answered.</li></ul></div>
+      <div class="card okc"><div class="k">Engine choice</div><p>Tier 2 or the team's v2, per run.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>13</span></div>
+</section>
+
+<!-- ================= 14 NEXT STEPS ================= -->
+<section class="slide">
+  <div class="eyebrow">Next steps to the final defence</div>
+  <h1>Four steps to complete the evaluation and the product</h1>
+  <div class="row">
+    <div class="card f1"><div class="k">1 · Live latency</div><h3>Ignition to phone</h3><p>Time a tray fire on the live camera with a stopwatch; processing is already 25 ms per frame.</p></div>
+    <div class="card f1"><div class="k">2 · Annotation round 2</div><h3>Sharper Danger boundary</h3><p>Annotators agree fully on alerting; round 2 refines Suspicious vs Danger with three annotators.</p></div>
+    <div class="card f1"><div class="k">3 · Night data</div><h3>Real infrared frames</h3><p>Label infrared frames from the team's camera to strengthen the detector at night.</p></div>
+    <div class="card f1"><div class="k">4 · Combine directions</div><h3>Tier 2 + object context</h3><p>Bring v2's "allowed flame" context (altar, lamp) into Tier 2, and let installers declare fixed lights per camera.</p></div>
+  </div>
+  <div class="card yel"><p style="color:var(--ink); font-size:18px"><b>Then:</b> the final report and defence slides, written from the experiment log of 34 dated findings.</p></div>
+  <div class="foot"><span>Review 2 · Part 3 · Nguyễn Xuân Hoàng</span><span>14</span></div>
+</section>
+
+<!-- ================= 15 SUMMARY + THANKS ================= -->
+<section class="slide white">
+  <img src="assets/fpt_logo.png" style="position:absolute; right:72px; top:44px; width:170px">
+  <div class="eyebrow">Summary</div>
+  <h1 style="max-width:1050px">Tier 2 is built and holds up on videos it has never seen</h1>
+  <p class="sub">A camera in the home, AI on a local computer, a written reason with every alert</p>
+  <div class="row">
+    <div class="card f1 okc"><div class="k">Unseen fires caught</div><div class="num ok">14 / 14</div><p style="margin-top:6px">including 7 in infrared</p></div>
+    <div class="card f1 okc"><div class="k">False Danger, new nuisance</div><div class="num ok">2 / 8</div><p style="margin-top:6px">AAIML method 4 / 8</p></div>
+    <div class="card f1"><div class="k">F1, 23 unseen videos</div><div class="num">0.90</div><p style="margin-top:6px">best of the engines tested</p></div>
+    <div class="card f1"><div class="k">Per frame</div><div class="num">25 ms</div><p style="margin-top:6px">real-time on a home computer</p></div>
+  </div>
+  <div style="margin-top:auto">
+    <div class="eyebrow" style="margin-bottom:10px">Thank you for listening · we are glad to answer the committee's questions</div>
+    <div class="row">
+      <div class="card f1" style="background:#f6f5f0"><h3>Nguyễn Bảo Hân</h3><p class="small">SE182364</p></div>
+      <div class="card f1" style="background:#f6f5f0"><h3>Huỳnh Quốc Cường</h3><p class="small">SE183737</p></div>
+      <div class="card f1" style="background:#f6f5f0"><h3>Nguyễn Xuân Hoàng</h3><p class="small">SE183154</p></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

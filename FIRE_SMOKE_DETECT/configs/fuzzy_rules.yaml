@@ -1,0 +1,111 @@
+# He mo: hang thanh vien + luat suy dien (Buoc 8 / GD3-W6)
+#
+# ⚠️ FILE NAY LA BAI TAP THIET KE CUA BAN, khong phai file cau hinh chep vao la xong.
+# Duoi day chi la VI DU TOI THIEU cho biet CU PHAP ma code cua ban se doc.
+# Nhiem vu cua ban: thiet ke lai toan bo cho dung voi so lieu THAT do duoc o Buoc 7.
+#
+# ---------------------------------------------------------------------------
+# TRINH TU THIET KE (lam theo thu tu nay, dung ngoi doan so):
+#
+# 1. Chay Buoc 7 tren video that, ghi lai 3 dac trung cho tung loai nguon:
+#
+#    Nguon              flicker_hz    spread_rate   persistence
+#    lua that           ?             ?             ?
+#    nhang ban tho      ?             ?             ?
+#    den LED do         ?             ?             ?
+#    nang qua rem       ?             ?             ?
+#    khoi bep           ?             ?             ?
+#
+# 2. Nhin bang so lieu tren, quyet dinh nguong cho "low / medium / high" cua tung bien.
+#    Vi du: neu lua that do duoc 6-12 Hz con nhang < 1 Hz, thi "high" cua flicker nen bat dau tu dau?
+#
+# 3. Viet luat: moi luat tra loi 1 tinh huong cu the. Bat dau tu cac tinh huong RO RANG nhat
+#    (lua that dang lan / nhang ban tho), sau do moi xu ly cac truong hop lung chung.
+#
+# 4. Chay tests/test_fuzzy.py de kiem tra. Chua dung thi sua HAM THANH VIEN hoac THEM LUAT,
+#    dung sua decision_thresholds de "ep" ket qua ra dung.
+# ---------------------------------------------------------------------------
+#
+# CU PHAP HAM THANH VIEN:
+#   trimf  (tam giac):  params [a, b, c]     -> do thuoc = 0 tai a, = 1 tai b, = 0 tai c
+#   trapmf (hinh thang): params [a, b, c, d] -> do thuoc = 0 tai a, = 1 tu b den c, = 0 tai d
+
+variables:
+  input:
+    # --- VI DU CU PHAP: ban thiet ke lai cac nguong nay theo so lieu that ---
+    flicker_freq_hz:
+      range: [0, 20]
+      terms:
+        low:    { type: trapmf, params: [0, 0, 1, 3] }
+        medium: { type: trimf,  params: [2, 5, 9] }
+        high:   { type: trapmf, params: [7, 10, 20, 20] }
+
+    # TODO: thiet ke spread_rate (toc do lan rong, da chuan hoa 0-1)
+    spread_rate:
+      range: [0, 1]
+      terms:
+        low:    { type: trapmf, params: [0, 0, 0.1, 0.25] }
+        high:   { type: trapmf, params: [0.15, 0.4, 1, 1] }
+        # TODO: co can them term "medium" khong? Vi sao?
+
+    # TODO: thiet ke persistence (ti le khung hinh co phat hien trong cua so, 0-1)
+    persistence:
+      range: [0, 1]
+      terms:
+        low:  { type: trapmf, params: [0, 0, 0.2, 0.4] }
+        high: { type: trapmf, params: [0.3, 0.6, 1, 1] }
+
+    # TODO: co nen dua confidence cua YOLO vao he mo khong? Neu co thi thiet ke o day.
+    # Suy nghi: confidence cao nhung khong nhap nhay, khong lan rong -> nen ket luan gi?
+
+  output:
+    risk_level:
+      range: [0, 100]
+      terms:
+        safe:       { type: trapmf, params: [0, 0, 15, 35] }
+        suspicious: { type: trimf,  params: [25, 50, 75] }
+        danger:     { type: trapmf, params: [65, 85, 100, 100] }
+
+# --- VI DU 3 LUAT TOI THIEU. Ban phai viet day du bo luat cua rieng minh. ---
+# Goi y so luong: 3 bien x 2-3 term = kha nhieu to hop, nhung khong can viet het.
+# Chi can phu duoc cac vung quan trong + 1 luat mac dinh cho phan con lai.
+rules:
+  - if: { flicker_freq_hz: high, spread_rate: high, persistence: high }
+    then: danger
+    weight: 1.0
+
+  # Dac trung nhang ban tho / den LED: chay lien tuc (persistence cao)
+  # nhung khong nhap nhay va khong lan rong
+  - if: { flicker_freq_hz: low, spread_rate: low, persistence: high }
+    then: safe
+    weight: 1.0
+
+  - if: { flicker_freq_hz: low, spread_rate: low, persistence: low }
+    then: safe
+    weight: 1.0
+
+  # --- Bo sung 13/10/2026 (Tier 2 - S4) de bo luat thiet ke ban dau chay duoc tests/test_fuzzy.py.
+  # File nay GIU LAI LAM MOC SO SANH: so do T1 (docs/04, Nhan dinh 16) cho thay 3 dac trung nay KHONG tach
+  # duoc lua voi nen ban tho. He mo Tier 2 dang dung: configs/tier2_fuzzy.yaml.
+  - if: { flicker_freq_hz: medium, spread_rate: low }
+    then: suspicious
+    weight: 1.0
+  - if: { flicker_freq_hz: high, spread_rate: low }
+    then: suspicious          # nhap nhay manh nhung chua lan rong: lua vua bung hoac phan chieu
+    weight: 1.0
+  - if: { flicker_freq_hz: low, spread_rate: high }
+    then: suspicious          # lan rong nhung it nhap nhay: khoi day len, hoi nuoc
+    weight: 1.0
+  - if: { flicker_freq_hz: medium, spread_rate: high }
+    then: danger
+    weight: 1.0
+
+# Cach giai mo: bien tap mo dau ra thanh 1 con so.
+# centroid = trong tam (pho bien nhat). Cac lua chon khac: bisector, mom, som, lom
+defuzzification: centroid
+
+# Sau khi giai mo duoc diem 0-100, quy ve 3 nhan roi rac.
+# ⚠️ Day KHONG phai cho de tinh chinh cho ra ket qua dung — hay sua ham thanh vien/luat truoc.
+decision_thresholds:
+  safe_max: 35        # <= 35     -> safe
+  suspicious_max: 70  # <= 70     -> suspicious ; > 70 -> danger

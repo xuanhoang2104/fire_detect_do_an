@@ -1,0 +1,79 @@
+# Tham so cua ca 3 tang. Day la NOI DUY NHAT chua cac con so nguong —
+# code doc tu day, khong duoc hard-code so trong file .py.
+# Nho vay khi tuning (Buoc 5) ban chi sua file nay, khong dong vao code.
+#
+# ⚠️ Cac gia tri duoi day chi la DIEM XUAT PHAT de code chay duoc.
+# Ban phai tu tuning lai bang du lieu that (Buoc 5) va ghi ket qua vao docs/04_experiment_log.md.
+
+# ============ TIER 0: Risk Gate (Buoc 3-5) ============
+# Muc tieu: recall ~0.99. Chap nhan bao nham nhieu, KHONG duoc bo sot.
+tier0_edge_gate:
+  frame_diff:
+    threshold: 25                  # chenh lech pixel (0-255) de coi la "co thay doi"
+    min_changed_area_ratio: 0.01   # ti le dien tich thay doi toi thieu de coi la "co chuyen dong"
+
+  color_mask:
+    # Nguong luat mau lua trong khong gian YCbCr (tham khao Chen et al.)
+    fire:
+      y_min: 150
+      cb_max: 100
+      cr_min: 150
+    # Khoi: mau xam/trang -> do bao hoa thap, do sang trung binh (dung HSV)
+    smoke:
+      v_min: 80
+      v_max: 220
+      saturation_max: 60
+    fire_area_ratio_threshold: 0.01
+    smoke_area_ratio_threshold: 0.02
+
+  coarse_flicker:
+    window_frames: 15
+    min_freq_hz: 1
+    max_freq_hz: 15
+
+  tiny_cnn:
+    input_size: [96, 96]
+    # Giu FP32, KHONG dung INT8: quantize (dynamic/dynamic+per-channel/static) lam
+    # MobileNetV3-Small mat gan het do chinh xac (recall tut con ~0.005) va con lam
+    # CA HAI model CHAM HON, khong chi model nay - xem docs/11_bao_cao_ky_thuat_buoc4_5.md
+    # muc 3.5 va docs/04_experiment_log.md (bang "Quantize INT8 - Buoc 5").
+    weights_path: "models/edge_gate/tiny_cnn_mobilenet_fp32.onnx"
+    decision_threshold: 0.35       # dat THAP de uu tien recall
+
+  gate_decision:
+    min_branches_triggered: 1      # can bao nhieu nhanh kich hoat thi danh thuc Tier 1
+    target_recall: 0.99            # muc tieu khi tuning o Buoc 5
+    max_wakeups_per_hour: 12       # rang buoc: khong duoc danh thuc Tier 1 qua nhieu
+
+# ============ TIER 1: YOLO (Buoc 6) ============
+tier1_yolo:
+  model_variant: yolov8n           # ban tu chon n hay s, ghi ly do vao docs/03_model_selection.md
+  weights_path: "models/yolo/best.pt"
+  imgsz: 640
+  conf_threshold: 0.25             # dat thap vi da co Tier 2 loc lai
+  iou_threshold: 0.45
+  min_consecutive_frames: 2        # can may khung hinh lien tiep co phat hien (chong nhieu 1 khung)
+
+# ============ TIER 2: Temporal + Fuzzy (Buoc 7-8) ============
+tier2_temporal_fuzzy:
+  window_sec: 4.0                  # do dai cua so truot de tinh dac trung thoi gian
+  min_samples: 8                   # so mau toi thieu trong cua so moi du de tinh
+  flicker:
+    min_hz: 1
+    max_hz: 15
+  fuzzy_config: "configs/fuzzy_rules.yaml"
+
+# ============ Hanh dong theo cap do (Buoc 9) ============
+alerting:
+  suspicious:
+    zalo_notify: true
+    actuators: []
+    cooldown_sec: 120
+  danger:
+    zalo_notify: true
+    actuators: [buzzer, gas_valve_cutoff]
+    cooldown_sec: 30
+
+logging:
+  log_dir: "logs"
+  measure_latency: true            # ghi timestamp moi tang de do do tre end-to-end (Buoc 9)

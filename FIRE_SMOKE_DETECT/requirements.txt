@@ -1,0 +1,41 @@
+# Cai dat: pip install -r requirements.txt
+
+# --- Xu ly anh / video (Tier 0, camera) ---
+numpy>=1.26
+opencv-python>=4.9
+pyyaml>=6.0
+
+# --- Tier 1: YOLO ---
+ultralytics>=8.2
+torch>=2.2
+torchvision>=0.17
+
+# --- Tier 0: CNN nhe + quantize INT8 ---
+onnx>=1.16
+onnxruntime>=1.17
+
+# --- Tier 2: fuzzy + FFT ---
+scikit-fuzzy>=0.5
+scipy>=1.12
+
+# --- So sanh doi chung fuzzy vs gradient boosted tree (GD3-W6) ---
+scikit-learn>=1.4
+lightgbm>=4.3
+
+# --- Dashboard local (GD4-W7) ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+
+# --- Goi Zalo OA API ---
+requests>=2.31
+
+# --- Phan tich ket qua, ve bieu do cho bao cao ---
+pandas>=2.2
+matplotlib>=3.8
+
+# --- Theo doi thi nghiem (train_tiny_cnn.py, --wandb mac dinh bat) ---
+wandb>=0.16
+python-dotenv>=1.0   # doc API key tu file .env (khong commit len git)
+
+# --- Test ---
+pytest>=8.0

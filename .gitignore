@@ -1,0 +1,24 @@
+# Whitelist: only the project code and the review documents are tracked.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/FIRE_SMOKE_DETECT/
+!/bao_cao_cb_tier_2.pdf
+!/review 1.pptx
+!/review1.1.pdf
+!/review1.1_EN.pdf
+!/00 Bảng Mô Tả Dataset (Dataset Metadata).xlsx
+
+# FIRE_SMOKE_DETECT: data and outputs (its own .gitignore also drops .venv, .env, *.local.yaml, videos, weights).
+# Weights are added on purpose with `git add -f` (runs/detect/<model>/weights, models/, weights/, F(C)/).
+/FIRE_SMOKE_DETECT/DATA/
+/FIRE_SMOKE_DETECT/runs/
+/FIRE_SMOKE_DETECT/wandb/
+/FIRE_SMOKE_DETECT/logs/
+/FIRE_SMOKE_DETECT/Claude outputs/
+/FIRE_SMOKE_DETECT/.pytest_cache/
+/FIRE_SMOKE_DETECT/F(C)/**/*.png
+
+# Office lock files
+~$*
