@@ -415,3 +415,16 @@ def test_worker_runs_with_tier2_decider_and_records_reason(tmp_path):
     assert any("vệt #" in e["note"] for e in events)
     status = json.loads((tmp_path / "_live" / "status.json").read_text(encoding="utf-8"))
     assert status["state"] == "done" and "reason" in status
+
+
+def test_overlay_colors_follow_ui_palette():
+    from firesmoke.app.worker import BOX_COLORS, LEVEL_COLORS, LEVEL_TEXT_COLORS
+    from firesmoke.decision.base import Level
+    bgr = lambda h: (int(h[5:7], 16), int(h[3:5], 16), int(h[1:3], 16))
+    assert LEVEL_COLORS[Level.SAFE] == bgr("#0F766E")
+    assert LEVEL_COLORS[Level.SUSPICIOUS] == bgr("#F2A900")
+    assert LEVEL_COLORS[Level.DANGER] == bgr("#B42318")
+    assert LEVEL_COLORS[None] == bgr("#5D6570")
+    assert LEVEL_TEXT_COLORS[Level.SUSPICIOUS] == (33, 29, 26)        # chu dam #1A1D21 tren vang
+    assert LEVEL_TEXT_COLORS[Level.DANGER] == (255, 255, 255)
+    assert BOX_COLORS["smoke"] == (224, 224, 224)                     # khong trung mau brand #94C7DC

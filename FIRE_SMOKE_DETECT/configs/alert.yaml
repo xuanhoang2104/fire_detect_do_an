@@ -66,5 +66,5 @@ telegram:
   chat_id_env: TELEGRAM_CHAT_ID
   suspicious_cooldown_sec: 120   # Nghi ngo: toi thieu 2 phut moi gui 1 anh
   danger_repeat_sec: 30          # Nguy hiem: nhac lai moi 30 s toi khi bam "Da xem"
-  notify_video_tests: true      # kiem thu video KHONG gui Telegram (chi giam sat truc tiep)
+  notify_video_tests: true      # kiem thu video CUNG gui Telegram (de demo); dat false de chi gui khi giam sat truc tiep
   retry_backoff_sec: [2, 5, 15]

@@ -36,9 +36,12 @@ from firesmoke.decision.base import Level
 
 logger = logging.getLogger(__name__)
 
-LEVEL_COLORS = {None: (120, 120, 120), Level.SAFE: (80, 160, 60),
-                Level.SUSPICIOUS: (0, 190, 240), Level.DANGER: (40, 40, 220)}
-BOX_COLORS = {"fire": (40, 40, 230), "smoke": (230, 170, 40)}
+# BGR. Cung bang mau voi giao dien web (web/ui/src/alert/levels.ts)
+LEVEL_COLORS = {None: (112, 101, 93), Level.SAFE: (110, 118, 15),
+                Level.SUSPICIOUS: (0, 169, 242), Level.DANGER: (24, 35, 180)}
+LEVEL_TEXT_COLORS = {None: (255, 255, 255), Level.SAFE: (255, 255, 255),
+                     Level.SUSPICIOUS: (33, 29, 26), Level.DANGER: (255, 255, 255)}
+BOX_COLORS = {"fire": (40, 40, 230), "smoke": (224, 224, 224)}
 
 
 @dataclass
@@ -168,7 +171,7 @@ def draw(frame: np.ndarray, result: CascadeResult, t_rel: float, fps: float) -> 
     cv2.rectangle(out, (0, 0), (out.shape[1], 22), LEVEL_COLORS[level], -1)
     m, s = divmod(int(t_rel), 60)
     text = f"{label}  t={m:02d}:{s:02d}  {fps:4.1f} fps  {'YOLO' if result.gate_triggered else 'gate'}"
-    cv2.putText(out, text, (6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA)
+    cv2.putText(out, text, (6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, LEVEL_TEXT_COLORS[level], 1, cv2.LINE_AA)
     return out
 
 
