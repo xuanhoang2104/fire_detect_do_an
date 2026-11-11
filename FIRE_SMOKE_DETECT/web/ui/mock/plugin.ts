@@ -3,6 +3,7 @@
  * screenshotted without the backend. Lives in configureServer, so it never reaches the build.
  *   GET /__mock/scenario?name=<key of SCENARIOS>   switch the /api/status scenario
  *   GET /__mock/offline?on=1|0                     make /api/status answer 503
+ * POST /api/runs {kind:"video"} switches to "video_running"; POST /api/runs/40/stop then back to "idle".
  */
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -61,7 +62,14 @@ export function mockApi(): Plugin {
         }
 
         if (req.method === "POST") {
-          console.log(`[mock] POST ${p} ${await readBody(req)}`);
+          const raw = await readBody(req);
+          console.log(`[mock] POST ${p} ${raw}`);
+          // A video test plays out: start → video_running (run #40), stop → idle, so the result panel shows.
+          if (p === "/api/runs" && raw.includes('"kind":"video"')) {
+            scenario = "video_running";
+            return send(res, 200, SCENARIOS.video_running.active);
+          }
+          if (p === "/api/runs/40/stop" && scenario === "video_running") scenario = "idle";
           return send(res, 200, { ok: true });
         }
 

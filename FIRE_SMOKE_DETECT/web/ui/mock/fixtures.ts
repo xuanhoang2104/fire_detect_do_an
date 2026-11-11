@@ -57,6 +57,19 @@ export const SCENARIOS: Record<string, StatusResponse> = {
     status: status({ run_id: 41, state: "error", message: "Không mở được camera 192.168.1.64",
       heartbeat: NOW - 30, heartbeat_age: 30, stale: false }),
   },
+  // Video test #40 a third of the way through (GET /api/runs/40 is its finished result).
+  video_running: {
+    active: run(40, {
+      kind: "video", source: "DATA/eval/fire/kitchen_fire_01.mp4", out_dir: "runs/detect/app/40_video",
+      started_at: NOW - 31,
+    }),
+    status: status({
+      run_id: 40, kind: "video", t: 31.0, duration: 95.0, progress: 0.326, frames: 933, fps: 30.1,
+      yolo_ratio: 0.224, mean_latency_ms: 21.4, level: "suspicious", observed: "suspicious",
+      reason: "Khói nhẹ 3/5 khung", fire_ratio: 0.08, smoke_ratio: 0.35, max_level: "suspicious", events: 2,
+      camera_ip: null, telegram: null,
+    }),
+  },
   v2_danger_unlatched: {
     active: { ...ACTIVE, model: "nhom_v2 (T_26n)", decider: "v2", conf: 0.03 },
     status: status({

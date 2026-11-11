@@ -75,7 +75,7 @@ export function LiveStage({ live, ip, runId, videoRunning }: Props) {
   );
 }
 
-const NOTICE = "flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 md:px-5 md:py-4";
+export const NOTICE = "flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 md:px-5 md:py-4";
 
 /** No session yet: what this block will show. */
 export function IdleNotice({ loading }: { loading: boolean }) {
