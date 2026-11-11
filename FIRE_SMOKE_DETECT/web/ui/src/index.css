@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --color-ground: var(--ground); --color-surface: var(--surface); --color-sunken: var(--sunken);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
+  --color-brand: var(--brand); --color-brand-ink: var(--brand-ink);
+  --color-brand-strong: var(--brand-strong); --color-brand-soft: var(--brand-soft);
+  --color-safe: var(--safe); --color-safe-soft: var(--safe-soft);
+  --color-warn: var(--warn); --color-warn-ink: var(--warn-ink); --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger); --color-danger-soft: var(--danger-soft);
+  --color-danger-solid: var(--danger-solid);
+  --color-neutral: var(--neutral);
+}
+
+:root {
+  color-scheme: light;
+  --ground: #F4F7F9; --surface: #FFFFFF; --sunken: #EAF0F3; --ink: #1A1D21; --muted: #4E5A63; --line: #D5DEE3;
+  --brand: #94C7DC; --brand-ink: #1A1D21; --brand-strong: #2F6F8A; --brand-soft: #E8F3F8;
+  --safe: #0F766E; --safe-soft: #E6F4EC;
+  --warn: #F2A900; --warn-ink: #8A5A00; --warn-soft: #FFF4D6;
+  --danger: #B42318; --danger-soft: #FDE7E5;
+  /* Solid "Nguy hiểm" block background in both themes, always with white text. */
+  --danger-solid: #B42318;
+  --neutral: #5D6570;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0F1417; --surface: #161D21; --sunken: #11181B; --ink: #E6ECEF; --muted: #9AA7AF; --line: #27323A;
+  --brand: #94C7DC; --brand-ink: #0F1A24; --brand-strong: #94C7DC; --brand-soft: #16262E;
+  --safe: #4CC38A; --safe-soft: #12261D;
+  --warn: #F5B83D; --warn-ink: #F5B83D; --warn-soft: #2C2412;
+  /* --danger is for text/borders only; solid blocks use --danger-solid. */
+  --danger: #FF6B5E; --danger-soft: #331A17;
+  --danger-solid: #B42318;
+  --neutral: #9AA3AD;
+}
+body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); }
+.tnum { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
