@@ -2,10 +2,11 @@ import { Volume2, VolumeX, WifiOff } from "lucide-react";
 import type { StatusResponse } from "../api/types";
 import { LevelPill } from "../alert/LevelPill";
 import { displayLevels } from "../alert/levels";
+import type { AlarmControl } from "../hooks/useAlarm";
 import type { Theme } from "../hooks/useTheme";
 import { ThemeButton } from "./Sidebar";
 
-export interface Alarm { enabled: boolean; enable(): void; mute(): void }
+export type Alarm = AlarmControl;
 
 interface Props {
   statusResp: StatusResponse | null;
@@ -36,15 +37,29 @@ function SoundButton({ alarm, alarmActive }: { alarm: Alarm; alarmActive: boolea
         onClick={alarm.enable}
         className={alarmActive ? `${BTN} bg-brand font-medium text-brand-ink hover:brightness-95` : SECONDARY}
       >
-        <VolumeX size={16} aria-hidden="true" />
+        <Volume2 size={16} aria-hidden="true" />
         Bật âm báo
       </button>
     );
   }
-  return (
-    <button type="button" onClick={alarm.mute} className={alarmActive ? `${SECONDARY} font-medium` : `${SECONDARY} text-muted`}>
+  if (!alarmActive) {
+    return (
+      <button type="button" onClick={alarm.mute} className={`${SECONDARY} text-muted`}>
+        <VolumeX size={16} aria-hidden="true" />
+        Tắt âm báo
+      </button>
+    );
+  }
+  // "Tắt tiếng" silences this episode only; the next danger rings again.
+  return alarm.silenced ? (
+    <button type="button" onClick={alarm.enable} className={`${SECONDARY} font-medium`}>
       <Volume2 size={16} aria-hidden="true" />
-      {alarmActive ? "Tắt tiếng" : "Tắt âm báo"}
+      Bật lại tiếng
+    </button>
+  ) : (
+    <button type="button" onClick={alarm.silence} className={`${SECONDARY} font-medium`}>
+      <VolumeX size={16} aria-hidden="true" />
+      Tắt tiếng
     </button>
   );
 }
@@ -75,7 +90,8 @@ export function StatusBar({ statusResp, offline, alarm, alarmActive, theme, setT
         </div>
         {active && (
           <div className="flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted md:w-auto md:flex-1 md:flex-nowrap">
-            <span className="flex min-w-0 items-center gap-1.5">
+            {/* Grows and shrinks from its content width: the source truncates, Telegram wraps below when short of room. */}
+            <span className="flex min-w-0 flex-auto items-center gap-1.5">
               <span className="tnum font-medium text-ink">#{active.id}</span>
               <span aria-hidden="true">·</span>
               <span className="whitespace-nowrap">{KIND[active.kind]}</span>

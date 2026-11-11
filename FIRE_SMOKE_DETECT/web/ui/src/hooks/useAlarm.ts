@@ -27,13 +27,30 @@ function remember(on: boolean) {
 }
 
 /**
- * Danger alarm: a two-tone beep (880/660 Hz, 0.4 s each) looping while `active` and `enabled`.
+ * Danger alarm: a two-tone beep (880/660 Hz, 0.4 s each) looping while `active` and `enabled`,
+ * unless the current episode was silenced.
  * Browsers only allow audio after a user gesture, so `enable()` must run inside a click handler.
  * localStorage["fw.sound"] remembers the wish only: when it is "1" the first click anywhere enables sound.
  */
-export function useAlarm(active: boolean): { enabled: boolean; enable(): void; mute(): void } {
+export interface AlarmControl {
+  /** Sound is wanted (persisted wish, unlocked by a click). */
+  enabled: boolean;
+  /** The current alarm episode was silenced; the next episode rings again. */
+  silenced: boolean;
+  enable(): void;
+  /** Silence this episode only: keeps `enabled` and localStorage["fw.sound"]. */
+  silence(): void;
+  /** Turn alarm sound off for good (persisted). */
+  mute(): void;
+}
+
+export function useAlarm(active: boolean): AlarmControl {
   const [enabled, setEnabled] = useState(false);
+  const [silenced, setSilenced] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
+
+  // An episode ends when the alarm condition clears; the next one must be audible again.
+  if (!active && silenced) setSilenced(false);
 
   const enable = useCallback(() => {
     const Ctor = audioCtor();
@@ -46,8 +63,11 @@ export function useAlarm(active: boolean): { enabled: boolean; enable(): void; m
       }
     }
     setEnabled(true);
+    setSilenced(false);
     remember(true);
   }, []);
+
+  const silence = useCallback(() => setSilenced(true), []);
 
   const mute = useCallback(() => {
     setEnabled(false);
@@ -63,7 +83,7 @@ export function useAlarm(active: boolean): { enabled: boolean; enable(): void; m
 
   useEffect(() => {
     const ctx = ctxRef.current;
-    if (!active || !enabled || !ctx) return;
+    if (!active || !enabled || silenced || !ctx) return;
     const gain = ctx.createGain();
     gain.gain.value = 0.12;
     gain.connect(ctx.destination);
@@ -87,7 +107,7 @@ export function useAlarm(active: boolean): { enabled: boolean; enable(): void; m
       osc.disconnect();
       gain.disconnect();
     };
-  }, [active, enabled]);
+  }, [active, enabled, silenced]);
 
   useEffect(
     () => () => {
@@ -97,5 +117,5 @@ export function useAlarm(active: boolean): { enabled: boolean; enable(): void; m
     [],
   );
 
-  return { enabled, enable, mute };
+  return { enabled, silenced, enable, silence, mute };
 }

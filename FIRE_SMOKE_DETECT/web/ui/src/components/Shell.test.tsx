@@ -4,7 +4,9 @@ import type { StatusResponse } from "../api/types";
 import { Shell } from "./Shell";
 import type { Alarm } from "./StatusBar";
 
-const alarm = (o: Partial<Alarm> = {}): Alarm => ({ enabled: false, enable: vi.fn(), mute: vi.fn(), ...o });
+const alarm = (o: Partial<Alarm> = {}): Alarm => ({
+  enabled: false, silenced: false, enable: vi.fn(), silence: vi.fn(), mute: vi.fn(), ...o,
+});
 
 function renderShell(statusResp: StatusResponse | null, o: { offline?: boolean; alarm?: Alarm; alarmActive?: boolean } = {}) {
   return render(
@@ -85,6 +87,19 @@ describe("StatusBar", () => {
     const b = alarm({ enabled: true });
     renderShell(SCENARIOS.danger, { alarm: b, alarmActive: true });
     fireEvent.click(screen.getByRole("button", { name: "Tắt tiếng" }));
+    expect(b.silence).toHaveBeenCalled();
+    expect(b.mute).not.toHaveBeenCalled(); // silencing an episode must not turn the alarm off for good
+  });
+
+  it("offers to resume a silenced episode, and a global off when nothing rings", () => {
+    const a = alarm({ enabled: true, silenced: true });
+    const { unmount } = renderShell(SCENARIOS.danger, { alarm: a, alarmActive: true });
+    fireEvent.click(screen.getByRole("button", { name: "Bật lại tiếng" }));
+    expect(a.enable).toHaveBeenCalled();
+    unmount();
+    const b = alarm({ enabled: true });
+    renderShell(SCENARIOS.safe, { alarm: b, alarmActive: false });
+    fireEvent.click(screen.getByRole("button", { name: "Tắt âm báo" }));
     expect(b.mute).toHaveBeenCalled();
   });
 });

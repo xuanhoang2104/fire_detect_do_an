@@ -68,6 +68,36 @@ describe("useAlarm", () => {
     expect(localStorage.getItem("fw.sound")).toBe("0");
   });
 
+  it("silencing one episode keeps sound enabled; the next episode rings again", () => {
+    const { result, rerender } = renderHook(({ active }) => useAlarm(active), { initialProps: { active: true } });
+    act(() => result.current.enable());
+    expect(oscs).toHaveLength(1);
+
+    act(() => result.current.silence());
+    expect(oscs[0].stop).toHaveBeenCalled();
+    expect(result.current.silenced).toBe(true);
+    expect(result.current.enabled).toBe(true);
+    expect(localStorage.getItem("fw.sound")).toBe("1");
+
+    rerender({ active: true }); // same episode: still silent
+    expect(oscs).toHaveLength(1);
+
+    rerender({ active: false }); // episode over
+    expect(result.current.silenced).toBe(false);
+    rerender({ active: true }); // new danger
+    expect(oscs).toHaveLength(2);
+    expect(oscs[1].start).toHaveBeenCalled();
+  });
+
+  it("enable() during a silenced episode makes it ring again", () => {
+    const { result } = renderHook(() => useAlarm(true));
+    act(() => result.current.enable());
+    act(() => result.current.silence());
+    act(() => result.current.enable());
+    expect(result.current.silenced).toBe(false);
+    expect(oscs).toHaveLength(2);
+  });
+
   it("a remembered wish turns sound on at the first click anywhere", () => {
     localStorage.setItem("fw.sound", "1");
     const { result } = renderHook(() => useAlarm(false));
