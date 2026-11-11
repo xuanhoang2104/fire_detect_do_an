@@ -185,7 +185,7 @@ class V2Decider:
         self.cid = camera_id or f"firewatch_{uuid.uuid4().hex[:8]}"
         self.own_detections: list[Detection] = []
         self.own_awake = False
-        self._prev: Level | None = None
+        self._prev: Level = Level.SAFE
         self._ready = transport is not None
 
     # ---- giao dien Decider
@@ -268,7 +268,7 @@ class V2Decider:
         self._call("POST", f"/v1/cameras/{self.cid}/xac_nhan")
 
     def reset(self) -> None:
-        self._prev = None
+        self._prev = Level.SAFE
         if self._ready:
             try:
                 self._call("POST", f"/v1/cameras/{self.cid}/reset")

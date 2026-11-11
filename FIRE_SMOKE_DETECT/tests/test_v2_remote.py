@@ -45,7 +45,8 @@ def test_maps_four_levels_to_three_and_reports_change():
     d, srv = _dec([_res(0, 0), _res(1, 1), _res(2, 2), _res(3, 3)])
     levels = [d.update(t, [], FRAME) for t in (0.0, 0.1, 0.2, 0.3)]
     assert [x.level for x in levels] == [Level.SAFE, Level.SAFE, Level.SUSPICIOUS, Level.DANGER]   # theo_doi = im lang
-    assert [x.changed for x in levels] == [True, False, True, True]
+    # khung dau An toan khong phai thay doi (giong LatchingDecider)
+    assert [x.changed for x in levels] == [False, False, True, True]
     assert srv.calls[0] == ("GET", "/firewatch/tier1_conf", {}, False)    # hoi nguong hien tai truoc
     assert srv.calls[1] == ("POST", "/firewatch/tier1_conf", {}, False)   # khong chon nguong -> nguong goc cua may chu
     method, path, params, has_file = srv.calls[2]
