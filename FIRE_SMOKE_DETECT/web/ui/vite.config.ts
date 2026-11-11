@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { mockApi } from "./mock/plugin";
+import { mockApi } from "./mock/plugin.ts";
 
 // Build into the folder FastAPI serves; base /app/ so asset paths resolve absolutely.
 export default defineConfig(({ mode }) => ({
