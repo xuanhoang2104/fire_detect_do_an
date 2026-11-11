@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import { errorMsg, type Msg } from "../components/InlineMessage";
 
-/** A worker that ignores the stop gets a "Buộc dừng" offer after this long. */
+/** A worker that ignores the stop (e.g. stuck connecting to the camera) gets a "Buộc dừng" offer after this long. */
 const FORCE_AFTER_MS = 15000;
 
 /**
  * Stop (after a confirm), then "Buộc dừng" if the run is still there 15 s later, for the running session
- * `runId`. Same behaviour as LiveView: one force-stop timer, which dies with its run and on unmount.
+ * `runId` (LiveView and VideoTestView). One force-stop timer, which dies with its run and on unmount.
  */
 export function useStopControl(runId: number | null, refreshStatus: () => void, say: (m: Msg) => void) {
   const [busy, setBusy] = useState<"stop" | "force" | null>(null);

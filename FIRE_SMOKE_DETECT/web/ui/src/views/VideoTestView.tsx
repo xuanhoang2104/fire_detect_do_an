@@ -21,7 +21,7 @@ const MSG_KIND: Record<RunState, Msg["kind"]> = { running: "info", done: "ok", s
 const START_GUARD_POLLS = 3;
 
 /** Kiểm thử video: pick a source, run it through the detector, watch levels live, then read the result. */
-export function VideoTestView({ statusResp, offline, refreshStatus }: ViewProps) {
+export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRun = null }: ViewProps) {
   const active = statusResp?.active ?? null;
   const videoRun = active?.kind === "video" ? active : null;
   const liveRun = active?.kind === "live" ? active : null;
@@ -39,28 +39,26 @@ export function VideoTestView({ statusResp, offline, refreshStatus }: ViewProps)
   const [runMsg, setRunMsg] = useState<Msg | null>(null);
   const [acking, setAcking] = useState(false);
   const [ackMsg, setAckMsg] = useState<Msg | null>(null);
-  /** The video run that just ended: its result replaces the viewer until the next start. */
-  const [resultRun, setResultRun] = useState<number | null>(null);
+  // The last ended video test (tracked by App, so it survives a tab switch) is shown until the next Start.
+  const [hiddenResult, setHiddenResult] = useState<number | null>(null);
   // A started run not yet reported by /api/status: Start stays disabled so a second submit cannot 409.
-  // runId is null when the answer had no id (the dev mock): then any run showing up ends the guard.
-  const [startGuard, setStartGuard] = useState<{ runId: number | null; polls: number } | null>(null);
+  const [startGuard, setStartGuard] = useState<{ runId: number; polls: number } | null>(null);
   const ctl = useStopControl(videoId, refreshStatus, setRunMsg);
 
   // Per-run state follows the running video test (adjusted while rendering, not in an effect).
   const [seenVideo, setSeenVideo] = useState(videoId);
   if (seenVideo !== videoId) {
     setSeenVideo(videoId);
-    setResultRun(videoId == null ? seenVideo : null);
-    const ours = startGuard && (startGuard.runId == null || startGuard.runId === videoId);
-    if (videoId != null && !ours) setRunMsg(null);
+    // A test we did not start here: the last run's end message no longer applies.
+    if (videoId != null && startGuard?.runId !== videoId) setRunMsg(null);
     setAckMsg(null);
   }
   const [seenResp, setSeenResp] = useState(statusResp);
   if (seenResp !== statusResp) {
     setSeenResp(statusResp);
     if (startGuard) {
-      const shown = active != null && (startGuard.runId == null || active.id === startGuard.runId);
-      setStartGuard(shown || startGuard.polls + 1 >= START_GUARD_POLLS ? null : { ...startGuard, polls: startGuard.polls + 1 });
+      const done = active?.id === startGuard.runId || startGuard.polls + 1 >= START_GUARD_POLLS;
+      setStartGuard(done ? null : { ...startGuard, polls: startGuard.polls + 1 });
     }
   }
   const ackable = canAck(vs);
@@ -87,14 +85,13 @@ export function VideoTestView({ statusResp, offline, refreshStatus }: ViewProps)
     setStarting(true);
     setRunMsg(null);
     try {
-      const run = await api<Partial<Run> | null>("/api/runs", {
+      const run = await api<Run>("/api/runs", {
         method: "POST",
         body: { kind: "video", source, model: form.model, conf: form.conf, engine: form.engine },
       });
-      const id = typeof run?.id === "number" ? run.id : null;
-      setStartGuard({ runId: id, polls: 0 });
-      setResultRun(null);
-      setRunMsg({ kind: "info", text: id != null ? `Đã bắt đầu lần chạy #${id}. Đang nạp model…` : "Đã bắt đầu kiểm thử. Đang nạp model…" });
+      setStartGuard({ runId: run.id, polls: 0 });
+      setHiddenResult(endedVideoRun);
+      setRunMsg({ kind: "info", text: `Đã bắt đầu lần chạy #${run.id}. Đang nạp model…` });
       refreshStatus();
     } catch (err) {
       setRunMsg(errorMsg(err));
@@ -117,7 +114,8 @@ export function VideoTestView({ statusResp, offline, refreshStatus }: ViewProps)
     }
   };
 
-  const showResult = resultRun != null && videoRun == null;
+  const resultRun = endedVideoRun !== hiddenResult && videoRun == null ? endedVideoRun : null;
+  const showResult = resultRun != null;
   const edit = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
     setSourceErr(null);

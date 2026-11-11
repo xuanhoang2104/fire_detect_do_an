@@ -7,7 +7,8 @@ import { RunResult } from "../components/RunResult";
 import { Skeleton } from "../components/Skeleton";
 
 /** POST /api/runs/:id/open plays the file on the server's own screen; the backend refuses (403) other machines. */
-export const canOpenLocally = (hostname: string) => hostname === "localhost" || hostname === "127.0.0.1";
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+export const canOpenLocally = (hostname: string) => LOCAL_HOSTS.includes(hostname);
 
 interface Props {
   runId: number;

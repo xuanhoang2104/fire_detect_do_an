@@ -5,4 +5,6 @@ export interface ViewProps {
   statusResp: StatusResponse | null;
   offline: boolean;
   refreshStatus: () => void;
+  /** The video test that last ended (useEndedVideoRun); only the Video test view reads it. */
+  endedVideoRun?: number | null;
 }

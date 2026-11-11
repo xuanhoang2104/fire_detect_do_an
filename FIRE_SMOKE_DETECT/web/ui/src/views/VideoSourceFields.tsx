@@ -11,7 +11,7 @@ export type SourceMode = "list" | "path";
 
 const MODES: { id: SourceMode; label: string }[] = [
   { id: "list", label: "Chọn từ danh sách" },
-  { id: "path", label: "Nhập đường dẫn / RTSP" },
+  { id: "path", label: "Đường dẫn / RTSP" },
 ];
 
 interface Props {

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { SCENARIOS, models, runDetail, videos } from "../../mock/fixtures";
 import { api, ApiError } from "../api/client";
 import type { StatusResponse } from "../api/types";
+import { useEndedVideoRun } from "../hooks/useEndedVideoRun";
 import { canOpenLocally } from "./VideoResult";
 import { VideoTestView } from "./VideoTestView";
 
@@ -16,7 +17,7 @@ type Handler = (init: Init) => unknown;
 
 const keyOf = (path: string, init: Init = {}) => `${init.method ?? (init.body === undefined ? "GET" : "POST")} ${path}`;
 
-/** Route api() calls by "METHOD path"; unknown POSTs answer {ok:true} (as the mock server), unknown GETs 404. */
+/** Route api() calls by "METHOD path"; a video start answers run #40 (as the mock server), other POSTs {ok:true}, unknown GETs 404. */
 function route(over: Record<string, Handler> = {}) {
   apiMock.mockImplementation(async (path: string, init: Init = {}) => {
     const key = keyOf(path, init);
@@ -24,6 +25,7 @@ function route(over: Record<string, Handler> = {}) {
     if (key === "GET /api/models") return models;
     if (key === "GET /api/videos") return videos;
     if (key === "GET /api/runs/40") return runDetail;
+    if (key === "POST /api/runs") return SCENARIOS.video_running.active;
     if (key.startsWith("POST ")) return { ok: true };
     throw new ApiError("Not Found", 404);
   });
@@ -31,12 +33,22 @@ function route(over: Record<string, Handler> = {}) {
 
 const calls = (key: string) => apiMock.mock.calls.filter(([p, i]) => keyOf(p, i as Init | undefined) === key);
 
+interface HarnessProps { s: StatusResponse | null; refresh: () => void; offline: boolean; shown: boolean }
+
+/** As App: the ended video run is tracked next to the poll, outside the view (which unmounts on a tab switch). */
+function Harness({ s, refresh, offline, shown }: HarnessProps) {
+  const ended = useEndedVideoRun(s);
+  return shown ? <VideoTestView statusResp={s} offline={offline} refreshStatus={refresh} endedVideoRun={ended} /> : null;
+}
+
 function view(statusResp: StatusResponse | null, refresh = vi.fn(), offline = false) {
-  const utils = render(<VideoTestView statusResp={statusResp} offline={offline} refreshStatus={refresh} />);
+  const el = (s: StatusResponse | null, shown = true) => <Harness s={s} refresh={refresh} offline={offline} shown={shown} />;
+  const utils = render(el(statusResp));
   return {
     ...utils,
     refresh,
-    update: (s: StatusResponse | null) => utils.rerender(<VideoTestView statusResp={s} offline={offline} refreshStatus={refresh} />),
+    /** New poll result; `shown: false` = the user is on another tab. */
+    update: (s: StatusResponse | null, shown = true) => utils.rerender(el(s, shown)),
   };
 }
 
@@ -44,7 +56,7 @@ const RUN = "Chạy kiểm thử";
 const ACK = "Đã kiểm tra — an toàn";
 const RUNNING = SCENARIOS.video_running;
 const LIST = "Chọn từ danh sách";
-const PATH = "Nhập đường dẫn / RTSP";
+const PATH = "Đường dẫn / RTSP";
 
 async function ready() {
   await waitFor(() => expect(screen.getByLabelText("Model")).toHaveValue("yolo11n_fire_v3"));
@@ -84,8 +96,8 @@ describe("VideoTestView — source", () => {
       body: { kind: "video", source: "D:\\video\\bep.mp4", model: "yolo11n_fire_v3", conf: 0.25, engine: "" },
     });
 
-    // The mock answers {ok:true} without an id: the button frees up after a few polls without the run.
-    await screen.findByText("Đã bắt đầu kiểm thử. Đang nạp model…");
+    // Run #40 never shows up: the button frees up after a few polls without it.
+    await screen.findByText("Đã bắt đầu lần chạy #40. Đang nạp model…");
     for (let i = 0; i < 3; i++) update({ ...SCENARIOS.idle });
     fireEvent.click(screen.getByRole("radio", { name: LIST }));
     expect(screen.getByLabelText("Video trong dự án")).toHaveValue("DATA/eval/fire/warehouse_fire.mp4");
@@ -251,6 +263,17 @@ describe("VideoTestView — result", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  it("a run that ends while the user is on another tab still shows its result on return", async () => {
+    const { update } = view(RUNNING);
+    update(RUNNING, false); // switch tab: the view unmounts
+    update(SCENARIOS.idle, false); // the run ends meanwhile
+    expect(calls("GET /api/runs/40")).toHaveLength(0);
+    update(SCENARIOS.idle, true); // back to Kiểm thử video
+    const result = await screen.findByRole("region", { name: "Kết quả lần chạy #40" });
+    expect(await within(result).findByRole("heading", { name: "Theo từng phút" })).toBeInTheDocument();
+    expect(await screen.findByText("Lần chạy #40: Xong")).toBeInTheDocument();
+  });
+
   it("an open error is shown verbatim", async () => {
     route({
       "POST /api/runs/40/open": () => {
@@ -316,6 +339,7 @@ describe("VideoTestView — result", () => {
   it("the open button is for this machine only", () => {
     expect(canOpenLocally("localhost")).toBe(true);
     expect(canOpenLocally("127.0.0.1")).toBe(true);
+    expect(canOpenLocally("[::1]")).toBe(true);
     expect(canOpenLocally("192.168.1.20")).toBe(false);
     expect(canOpenLocally("firewatch.local")).toBe(false);
   });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Play, Square } from "lucide-react";
 import { api } from "../api/client";
 import type { Run, RunDetail, RunState } from "../api/types";
@@ -13,10 +13,9 @@ import { DetectionSection } from "./DetectionSection";
 import { LiveEvents } from "./LiveEvents";
 import { IdleNotice, LiveStage, VideoRunNotice } from "./LiveStage";
 import type { ViewProps } from "./types";
+import { useStopControl } from "./useStopControl";
 
 const STATUS_TEXT: Record<RunState, string> = { running: "Đang chạy", done: "Xong", stopped: "Đã dừng", error: "Lỗi" };
-/** A worker stuck (e.g. connecting to the camera) gets a "Buộc dừng" offer after this long. */
-const FORCE_AFTER_MS = 15000;
 /** Status updates to wait for a just-started run to appear before Start is usable again. */
 const START_GUARD_POLLS = 3;
 
@@ -33,18 +32,15 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
 
   const [ip, setIp] = useState("");
   const [form, setForm] = useState<EngineModelValue>({ engine: "", model: "", conf: 0.25 });
-  const [busy, setBusy] = useState<"start" | "stop" | "force" | null>(null);
+  const [starting, setStarting] = useState(false);
   const [runMsg, setRunMsg] = useState<Msg | null>(null);
   const [acking, setAcking] = useState(false);
   const [ackMsg, setAckMsg] = useState<Msg | null>(null);
-  const [confirmStop, setConfirmStop] = useState(false);
-  const [stopSent, setStopSent] = useState<number | null>(null);
-  const [forceFor, setForceFor] = useState<number | null>(null);
   const [endedRun, setEndedRun] = useState<number | null>(null);
   // A started run not yet reported by /api/status: Start stays disabled so a second submit cannot 409.
   const [startGuard, setStartGuard] = useState<{ runId: number; polls: number } | null>(null);
-  const stopTimer = useRef<{ runId: number; timer: ReturnType<typeof setTimeout> } | null>(null);
-  const liveIdRef = useRef(liveId);
+  // Stop / Buộc dừng (one force-stop timer per session), shared with the Video test view.
+  const ctl = useStopControl(liveId, refreshStatus, setRunMsg);
 
   // Per-session state follows the running live session (adjusted while rendering, not in an effect).
   const [seenLive, setSeenLive] = useState(liveId);
@@ -53,10 +49,7 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
     if (seenLive != null) setEndedRun(seenLive);
     // A session we did not start here: the last session's end message no longer applies.
     if (liveId != null && startGuard?.runId !== liveId) setRunMsg(null);
-    setStopSent(null);
-    setForceFor(null);
     setAckMsg(null);
-    setConfirmStop(false);
   }
   const [seenResp, setSeenResp] = useState(statusResp);
   if (seenResp !== statusResp) {
@@ -73,19 +66,6 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
     if (ackable) setAckMsg(null);
   }
 
-  // The single force-stop timer dies with the session it was armed for, and on unmount.
-  useEffect(() => {
-    liveIdRef.current = liveId;
-    if (stopTimer.current && stopTimer.current.runId !== liveId) {
-      clearTimeout(stopTimer.current.timer);
-      stopTimer.current = null;
-    }
-  }, [liveId]);
-  useEffect(() => () => {
-    if (stopTimer.current) clearTimeout(stopTimer.current.timer);
-    stopTimer.current = null;
-  }, []);
-
   // Say how the session that was on screen ended (as the old UI did).
   useEffect(() => {
     if (endedRun == null) return;
@@ -101,8 +81,8 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
 
   const start = async (e: FormEvent) => {
     e.preventDefault();
-    if (active || busy || startGuard) return;
-    setBusy("start");
+    if (active || starting || startGuard) return;
+    setStarting(true);
     setRunMsg(null);
     try {
       const run = await api<Run>("/api/runs", {
@@ -115,47 +95,7 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
     } catch (err) {
       setRunMsg(errorMsg(err));
     } finally {
-      setBusy(null);
-    }
-  };
-
-  const stop = async () => {
-    if (liveId == null) return;
-    const runId = liveId;
-    setBusy("stop");
-    try {
-      await api(`/api/runs/${runId}/stop`, { method: "POST" });
-      setStopSent(runId);
-      setRunMsg({ kind: "info", text: "Đang dừng… (worker ghi nốt kết quả)" });
-      if (stopTimer.current) clearTimeout(stopTimer.current.timer);
-      stopTimer.current = null;
-      if (liveIdRef.current === runId) {
-        const timer = setTimeout(() => {
-          stopTimer.current = null;
-          setForceFor(runId);
-        }, FORCE_AFTER_MS);
-        stopTimer.current = { runId, timer };
-      }
-      refreshStatus();
-    } catch (err) {
-      setRunMsg(errorMsg(err));
-    } finally {
-      setBusy(null);
-      setConfirmStop(false);
-    }
-  };
-
-  const forceStop = async () => {
-    if (liveId == null) return;
-    setBusy("force");
-    try {
-      await api(`/api/runs/${liveId}/stop?force=true`, { method: "POST" });
-      setForceFor(null);
-      refreshStatus();
-    } catch (err) {
-      setRunMsg(errorMsg(err));
-    } finally {
-      setBusy(null);
+      setStarting(false);
     }
   };
 
@@ -173,8 +113,6 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
     }
   };
 
-  const stopping = stopSent != null && stopSent === liveId;
-  const showForce = forceFor != null && forceFor === liveId;
   const eventsRun = liveId ?? endedRun;
 
   return (
@@ -211,26 +149,26 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setConfirmStop(true)}
-                  disabled={stopping || busy !== null}
+                  onClick={() => ctl.setConfirm(true)}
+                  disabled={ctl.stopping || ctl.busy !== null}
                   className={`${BTN_DANGER} flex-1`}
                 >
                   <Square size={16} aria-hidden="true" />
-                  {stopping ? "Đang dừng…" : "Dừng"}
+                  {ctl.stopping ? "Đang dừng…" : "Dừng"}
                 </button>
-                {showForce && (
-                  <button type="button" onClick={forceStop} disabled={busy !== null} className={`${BTN_DANGER} flex-1`}>
-                    {busy === "force" ? "Đang gửi…" : "Buộc dừng"}
+                {ctl.showForce && (
+                  <button type="button" onClick={ctl.forceStop} disabled={ctl.busy !== null} className={`${BTN_DANGER} flex-1`}>
+                    {ctl.busy === "force" ? "Đang gửi…" : "Buộc dừng"}
                   </button>
                 )}
               </div>
             ) : (
-              <button type="submit" disabled={!!videoRun || busy === "start" || startGuard !== null} className={`${BTN_PRIMARY} w-full`}>
+              <button type="submit" disabled={!!videoRun || starting || startGuard !== null} className={`${BTN_PRIMARY} w-full`}>
                 <Play size={16} aria-hidden="true" />
-                {busy === "start" ? "Đang bắt đầu…" : "Bắt đầu giám sát"}
+                {starting ? "Đang bắt đầu…" : "Bắt đầu giám sát"}
               </button>
             )}
-            {showForce && (
+            {ctl.showForce && (
               <p className="text-xs text-muted">Tiến trình chưa dừng sau 15 giây. Buộc dừng có thể làm hỏng video kết quả.</p>
             )}
             <InlineMessage msg={runMsg} />
@@ -248,13 +186,13 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
       </div>
 
       <ConfirmDialog
-        open={confirmStop}
+        open={ctl.confirm}
         title="Dừng giám sát?"
         confirmLabel="Dừng"
         tone="danger"
-        busy={busy === "stop"}
-        onConfirm={stop}
-        onClose={() => setConfirmStop(false)}
+        busy={ctl.busy === "stop"}
+        onConfirm={ctl.stop}
+        onClose={() => ctl.setConfirm(false)}
       >
         {`Phiên #${liveId ?? ""} sẽ dừng và lưu kết quả. Camera không còn được theo dõi cho tới khi bạn bắt đầu lại.`}
       </ConfirmDialog>
