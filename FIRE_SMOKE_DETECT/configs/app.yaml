@@ -114,4 +114,4 @@ decision:
   # Chot bao dong (decision/latch.py) - ap dung cho moi backend, ke ca Tier 2.
   latch:
     danger: true             # Nguy hiem giu den khi bam "Da kiem tra - an toan"
-    suspicious_hold_sec: 60  # Nghi ngo khong chot, nhung chi ha sau 60 s khong thay box nao
+    suspicious_hold_sec: 60  # Nghi ngo khong chot, nhung chi ha sau 60 s ke tu lan cuoi bo quyet dinh ben trong con danh gia nghi ngo

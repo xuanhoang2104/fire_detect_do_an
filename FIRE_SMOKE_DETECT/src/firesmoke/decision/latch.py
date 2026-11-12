@@ -10,7 +10,7 @@ Boc NGOAI bo quyet dinh (simple bay gio, Tier 2 sau nay) -> doi bo quyet dinh kh
     Nguy hiem : chot tu luc bo ben trong bao Nguy hiem, ke ca khi sau do khong thay gi / mat hinh.
                 ack() (nut "Da kiem tra - an toan") bo chot; neu van con lua -> bao lai ngay.
     Nghi ngo  : KHONG chot (den LED do, nang... dang bi bao nham, chot se ket canh bao nham cho toi khi
-                co Tier 2) nhung giu them toi khi `suspicious_hold_sec` giay khong thay box nao ma bo ben trong con nghi ngo.
+                co Tier 2) nhung giu them `suspicious_hold_sec` giay ke tu lan cuoi bo ben trong con danh gia nghi ngo.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ class LatchingDecider:
         if self._latched and observed is not Level.DANGER:
             reason = "Đang chốt Nguy hiểm, chờ người xác nhận an toàn" + (f" (hiện tại: {reason})" if reason else "")
         elif level is Level.SUSPICIOUS and (observed is None or observed < Level.SUSPICIOUS):
-            reason = f"Giữ Nghi ngờ {self.suspicious_hold_sec:g} s sau lần cuối thấy lửa/khói"
+            reason = f"Giữ Nghi ngờ {self.suspicious_hold_sec:g} s kể từ lần cuối bộ quyết định còn nghi ngờ"
         return Decision(
             level=level,
             fire_ratio=inner.fire_ratio if inner else 0.0,
