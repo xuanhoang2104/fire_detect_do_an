@@ -28,3 +28,17 @@ export const CARD = "rounded-2xl bg-surface shadow-card";
 
 /** Title of a section inside a card. */
 export const SECTION_TITLE = "text-lg leading-7 font-semibold text-ink";
+
+/** A settings form in the right-hand column: card, scrolling body, then FORM_FOOTER. */
+export const FORM_CARD = `${CARD} flex min-w-0 flex-col`;
+export const FORM_BODY = "flex flex-col gap-6 p-4 md:p-6";
+/**
+ * The form's action bar, pinned to the bottom of the viewport while any of the form is on screen (above the phone
+ * nav), so the main button never scrolls away. A hairline and a short fade above it: fields passing behind fade out
+ * instead of being sliced through mid-line.
+ */
+export const FORM_FOOTER =
+  "sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 rounded-b-2xl border-t border-line bg-surface p-4 md:bottom-0 md:px-6 before:pointer-events-none before:absolute before:inset-x-0 before:-top-8 before:h-8 before:bg-linear-to-t before:from-surface before:to-transparent before:content-['']";
+
+/** Chips drawn over a video picture (state, IP, elapsed time). */
+export const OVERLAY_CHIP = "inline-flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-sm font-medium text-white";

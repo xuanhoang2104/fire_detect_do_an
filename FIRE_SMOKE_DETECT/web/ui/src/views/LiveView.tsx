@@ -8,11 +8,12 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import type { EngineModelValue } from "../components/EngineModelFields";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
 import { PageHeader } from "../components/PageHeader";
-import { BTN_DANGER_LG, BTN_PRIMARY_LG, CARD } from "../components/ui";
+import { RunStats } from "../components/RunStats";
+import { BTN_DANGER_LG, BTN_PRIMARY_LG, FORM_BODY, FORM_CARD, FORM_FOOTER } from "../components/ui";
 import { CameraPanel } from "./CameraPanel";
 import { DetectionSection } from "./DetectionSection";
 import { LiveEvents } from "./LiveEvents";
-import { IdleNotice, LiveStage, LiveStats, VideoRunNotice } from "./LiveStage";
+import { IdleNotice, LiveStage, VideoRunNotice } from "./LiveStage";
 import type { ViewProps } from "./types";
 import { useStopControl } from "./useStopControl";
 
@@ -23,7 +24,7 @@ const START_GUARD_POLLS = 3;
 /**
  * Giám sát trực tiếp. From lg up: the four headline figures across the top, then level banner, camera card and
  * events on the left, settings on the right. Phones: banner first (DOM order),
- * then figures, picture, settings, events. The settings' action row is pinned to the bottom of the viewport.
+ * then figures, picture, settings, events. The settings' action bar stays pinned in view.
  */
 export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
   const active = statusResp?.active ?? null;
@@ -137,7 +138,7 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
           )}
           <InlineMessage msg={ackMsg} className="[&:not(:empty)]:mt-2" />
         </div>
-        <LiveStats live={live} className="lg:col-span-2 lg:row-start-1" />
+        <RunStats st={live} label="Số liệu phiên" className="lg:col-span-2 lg:row-start-1" />
         <LiveStage
           live={live}
           ip={ip}
@@ -151,16 +152,15 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
           noValidate
           autoComplete="off"
           aria-label="Cấu hình giám sát"
-          className={`${CARD} flex min-w-0 flex-col lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:self-start`}
+          className={`${FORM_CARD} lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:self-start`}
         >
-          <div className="flex flex-col gap-6 p-4 md:p-6">
+          <div className={FORM_BODY}>
             <CameraPanel ip={ip} setIp={setIp} liveRunId={liveId} refreshStatus={refreshStatus} />
             <div className="border-t border-line pt-6">
               <DetectionSection idPrefix="live" value={form} onChange={setForm} disabled={!!active} />
             </div>
           </div>
-          {/* Pinned: while any of the form is on screen its action row stays in view (above the phone nav). */}
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex flex-col gap-3 rounded-b-2xl border-t border-line bg-surface p-4 md:bottom-0 md:px-6 md:py-5">
+          <div className={FORM_FOOTER}>
             {liveRun ? (
               <div className="flex flex-wrap gap-2">
                 <button

@@ -83,7 +83,7 @@ export function StatusBar({ statusResp, offline, alarm, alarmActive, theme, setT
             {displayLevels(status, { offline }).map((k) => <LevelPill key={k} level={k} />)}
           </span>
         ) : (
-          <span className="text-sm text-muted">
+          <span className="min-w-0 flex-1 text-sm text-muted md:flex-none">
             {statusResp ? "Không có phiên nào đang chạy" : offline ? "Chưa có dữ liệu trạng thái" : "Đang tải trạng thái…"}
           </span>
         )}

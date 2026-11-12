@@ -1,14 +1,11 @@
-import { ArrowRight, CameraOff, Cctv, Clapperboard, Cpu, Gauge, Images, Timer } from "lucide-react";
+import { ArrowRight, CameraOff, Cctv, Clapperboard } from "lucide-react";
 import type { Status } from "../api/types";
 import { Readout } from "../components/Readout";
 import { Skeleton } from "../components/Skeleton";
-import { StatCard } from "../components/StatCard";
 import { tabHref } from "../components/nav";
-import { BTN_SECONDARY, CARD } from "../components/ui";
+import { BTN_SECONDARY, CARD, OVERLAY_CHIP as CHIP } from "../components/ui";
 import { Viewer } from "../components/Viewer";
-import { fmtNum, fmtPct, fmtT } from "../format";
-
-const CHIP = "inline-flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-sm font-medium text-white";
+import { fmtT } from "../format";
 
 /** Worker phase while not yet (or no longer) streaming normally. */
 const PHASE: Record<string, string> = { starting: "Đang khởi động", connecting: "Đang kết nối" };
@@ -34,18 +31,6 @@ function Overlay({ live, ip }: { live: Status; ip: string }) {
       <span className={`${CHIP} tnum`}>{live.camera_ip ?? (ip.trim() || "–")}</span>
       {live.t != null && <span className={`${CHIP} tnum`}>{fmtT(live.t)}</span>}
     </>
-  );
-}
-
-/** The four headline figures of the running live session ("–" while none runs). */
-export function LiveStats({ live, className = "" }: { live: Status | null; className?: string }) {
-  return (
-    <section aria-label="Số liệu phiên" className={`grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 ${className}`}>
-      <StatCard icon={Gauge} label="Tốc độ" value={fmtNum(live?.fps)} unit={live ? "fps" : undefined} />
-      <StatCard icon={Cpu} label="Khung chạy YOLO" value={fmtPct(live?.yolo_ratio)} />
-      <StatCard icon={Timer} label="Độ trễ TB" value={fmtNum(live?.mean_latency_ms)} unit={live ? "ms" : undefined} />
-      <StatCard icon={Images} label="Sự kiện" value={live ? live.events ?? 0 : "–"} />
-    </section>
   );
 }
 

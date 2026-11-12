@@ -10,7 +10,9 @@ const pairs: [string, string, number][] = [
   ["#1A1D21", "#F4F9FB", 4.5], ["#4E5A63", "#F4F9FB", 4.5], ["#2F6F8A", "#F4F9FB", 4.5], ["#5D6570", "#F4F9FB", 4.5],
   ["#1A1D21", "#C4E0EC", 4.5], // sidebar ink on hover (white 45% over #94C7DC)
   ["#1A1D21", "#FFFFFF", 4.5], ["#2F6F8A", "#E8F3F8", 4.5], ["#4E5A63", "#EAF0F3", 4.5],
-  // Dark: sidebar #16262E with brand accents, brand pill for the current item.
+  // Dark: steel-blue sidebar #1F4252 (text, brand icons, focus ring = sidebar ink), hover = brand 12% over it
+  // (#2D5263), brand pill for the current item; #16262E stays the dark brand-soft (stat icon tiles).
+  ["#E6ECEF", "#1F4252", 4.5], ["#94C7DC", "#1F4252", 4.5], ["#E6ECEF", "#2D5263", 4.5], ["#94C7DC", "#2D5263", 4.5],
   ["#E6ECEF", "#16262E", 4.5], ["#94C7DC", "#16262E", 4.5], ["#0F1A24", "#94C7DC", 4.5], ["#E6ECEF", "#0F1417", 4.5],
 ];
 test.each(pairs)("%s on %s >= %d:1", (fg, bg, min) => expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(min));
