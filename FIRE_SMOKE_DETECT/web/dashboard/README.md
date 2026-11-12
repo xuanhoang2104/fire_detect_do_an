@@ -1,5 +1,7 @@
 # web/dashboard/ — giao diện giám sát cục bộ (Bước 9)
 
+> **LỖI THỜI.** Tài liệu này mô tả các endpoint không tồn tại (`/api/alerts`, `/api/latency`, `/api/actuators/reset`...). Giao diện hiện tại là React ở `web/ui/` — xem `web/ui/README.md`. Nội dung bên dưới giữ lại để tham khảo lịch sử.
+
 ⚠️ **Giữ đơn giản.** Dashboard không phải trọng tâm đồ án. Một file `index.html`
 gọi vài API là đủ. Thời gian dành cho Bước 10 (đánh giá) sẽ có lợi cho điểm số hơn nhiều.
 

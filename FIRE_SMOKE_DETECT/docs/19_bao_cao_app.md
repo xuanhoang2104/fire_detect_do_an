@@ -62,7 +62,7 @@ tên" để bên đọc không bao giờ thấy file ghi dở.
 | `app/store.py` | SQLite: `runs`, `events`, `minute_stats` | Chế độ WAL: worker ghi, web đọc cùng lúc |
 | `app/catalog.py` | Liệt kê model (`runs/detect/*/weights/best.pt` + số đo từ `runs/eval/summary.json`) và video | Model đề xuất đứng đầu |
 | `app/worker.py` | Vòng xử lý 1 lần chạy (video / trực tiếp), ghi kết quả, đọc lệnh | Phiên trực tiếp cắt video theo giờ |
-| `server/api.py` + `server/static/` | REST API + giao diện HTML/CSS/JS thuần | Không tải gì từ internet |
+| `server/api.py` + `server/static/` | REST API + giao diện (mới: React build sẵn ở `static/app`, mục 11; cũ: HTML/CSS/JS thuần ở `/legacy`) | Không tải gì từ internet |
 | `configs/app.yaml` | Model đề xuất + lý do, thư mục video, ngưỡng bộ quyết định | Mọi ngưỡng nằm ở đây |
 
 ### Thay đổi so với khung code cũ
@@ -272,3 +272,20 @@ máy chủ**: đang có camera khác chạy ngưỡng khác thì lần chạy m�
 từ launcher cũ (trạng thái thiếu `firewatch_api` = 2) tự khởi động lại; chỉ tắt tiến trình có dòng lệnh `v2_server.py` (PID cũ có
 thể đã cấp cho tiến trình khác). Kiểm trên máy chủ thật (30 khung `den_cay_hong_ngoai2`): 0.10 → 0 box, 0.03 → 3 box. Nhắc lại
 Nhận định 33: 0.10 trên lô đánh giá sót 1/14 đám cháy và không giảm báo nhầm.
+
+## 11. Giao diện mới (React) — cập nhật 12/11/2026
+
+Giao diện đã được thiết kế lại (mã nguồn `web/ui/`, hướng dẫn dev/mock/build ở `web/ui/README.md`; spec
+`docs/superpowers/specs/2026-11-11-ui-redesign-design.md`). Bản build nằm ở `src/firesmoke/server/static/app`, phục vụ tại `/`;
+máy demo không cần Node. Giao diện cũ vẫn truy cập được ở **`/legacy`** để so sánh / dự phòng.
+
+- **Bố cục:** thanh bên trái (máy tính) / thanh dưới (điện thoại) với 4 tab: **Giám sát trực tiếp**, **Kiểm thử video**,
+  **Lịch sử**, **Quay video** (hàng trong bảng có nút `#id` mở chi tiết, bàn phím dùng được). Sáng / tối theo hệ thống, đổi tay được.
+- **Banner cảnh báo:** luôn hiện mức cao nhất đang có (An toàn / Nghi ngờ / Nguy hiểm), mỗi mức có màu + biểu tượng + chữ (không chỉ
+  dựa vào màu). Nguy hiểm đã **chốt** vẫn hiện sau khi hết thấy lửa, kèm ghi chú chờ người xác nhận và nút
+  **"Đã kiểm tra — an toàn"**. **Mất camera hiện cùng lúc** với mức chính (không che Nguy hiểm đang chốt).
+- **Chuông báo:** phát khi vào Nguy hiểm (trình duyệt cần một lần bấm trước đó mới cho phát tiếng); nút tắt / bật tiếng.
+- **Tiêu đề tab + favicon** đổi theo mức hiện tại, nên thấy cảnh báo cả khi đang ở tab trình duyệt khác.
+- **Mất kết nối máy chủ / bộ xử lý không phản hồi (stale):** banner riêng, giữ nguyên mức cuối cùng đã biết thay vì báo "An toàn" giả.
+- Màu mức cảnh báo và nhãn chỉ định nghĩa ở một nơi (`web/ui/src/alert/levels.ts` + biến màu trong `src/index.css`);
+  màu vẽ lên video ở `app/worker.py` (`LEVEL_COLORS`) phải khớp tay.
