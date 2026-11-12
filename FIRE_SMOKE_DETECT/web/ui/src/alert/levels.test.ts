@@ -1,11 +1,12 @@
 import type { Status } from "../api/types";
-import { displayLevels, levelLabel, canAck, isLatchedNote } from "./levels";
+import { displayLevels, levelLabel, levelStyle, canAck, isLatchedNote } from "./levels";
 const st = (o: object) => ({ run_id: 1, kind: "live", state: "running", ...o }) as Status;
 
 test("labels", () => {
   expect(levelLabel("safe")).toBe("An toàn");
   expect(levelLabel(null)).toBe("Chưa kết luận");
   expect(levelLabel("weird")).toBe("Chưa kết luận");
+  expect(levelStyle("stale").label).toBe("Dữ liệu cũ");
 });
 test("danger latched and camera lost are both shown, danger first", () => {
   expect(displayLevels(st({ level: "danger", latched: true, state: "camera_lost" }), { offline: false }))

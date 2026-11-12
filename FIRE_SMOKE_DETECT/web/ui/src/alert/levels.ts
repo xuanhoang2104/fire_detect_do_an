@@ -14,7 +14,7 @@ const STYLES: Record<LevelKey, LevelStyle> = {
   pending:     { key: "pending", label: "Chưa kết luận", icon: Loader, tone: "neutral", solid: false, dashed: false },
   camera_lost: { key: "camera_lost", label: "Mất camera", icon: CameraOff, tone: "neutral", solid: false, dashed: true },
   offline:     { key: "offline", label: "Mất kết nối máy chủ", icon: WifiOff, tone: "neutral", solid: false, dashed: true },
-  stale:       { key: "stale", label: "Bộ xử lý không phản hồi", icon: Clock3, tone: "neutral", solid: false, dashed: true },
+  stale:       { key: "stale", label: "Dữ liệu cũ", icon: Clock3, tone: "neutral", solid: false, dashed: true },
 };
 
 export const levelStyle = (k: LevelKey): LevelStyle => STYLES[k];
