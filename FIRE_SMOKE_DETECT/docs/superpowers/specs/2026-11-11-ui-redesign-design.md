@@ -133,7 +133,9 @@ Người dùng thấy bản đầu nhìn giống UI cũ (bố cục, nền xám-
 lớp hình thức (logic, API, màu/nhãn mức cảnh báo **giữ nguyên**):
 
 - **Sidebar tô đặc `#94C7DC`**, chữ/icon `#1A1D21`; mục đang chọn = viên trắng bo tròn; logo biểu tượng trắng.
-  Theme tối: sidebar `#16262E`, nhấn `#94C7DC`.
+  Theme tối: sidebar xanh thép `#1F4252` (người dùng chốt sau bản thử; `#16262E` quá gần nền), mục chọn = viên `#94C7DC`.
+- Nút Bắt đầu/Dừng nằm trong **thanh chân riêng** ghim đáy thẻ cấu hình (đường kẻ + vệt mờ ngắn); trên điện thoại banner
+  mức đứng trước 4 thẻ chỉ số, máy tính thì thẻ chỉ số trước.
 - Nền nội dung trắng ánh xanh (`#F4F9FB`); thẻ trắng bo 16px, bóng mềm, không viền (bóng **hoặc** viền).
 - Header mỗi trang: tiêu đề 28px + dòng mô tả; thanh trạng thái gộp vào header.
 - Hàng **4 thẻ chỉ số lớn** (FPS, % YOLO, độ trễ, sự kiện) ở tab Giám sát và Kiểm thử; số ~32px `tabular-nums`.
