@@ -184,10 +184,10 @@ describe("VideoTestView — running", () => {
     expect(bar).toHaveAttribute("aria-valuenow", "33");
     expect(screen.getByText("33%")).toBeInTheDocument();
     const r = screen.getByRole("region", { name: "Số liệu lần chạy" });
-    for (const t of ["00:31 / 01:35", "30.1 fps", "22%", "21.4 ms", "2"]) {
-      expect(within(r).getByText(t)).toBeInTheDocument();
-    }
-    expect(within(r).getByText("Nghi ngờ")).toBeInTheDocument();
+    for (const t of ["30.1 fps", "22%", "21.4 ms", "Sự kiện2"]) expect(r).toHaveTextContent(t);
+    const d = screen.getByRole("region", { name: "Chi tiết lần chạy" });
+    expect(within(d).getByText("00:31 / 01:35")).toBeInTheDocument();
+    expect(within(d).getByText("Nghi ngờ")).toBeInTheDocument();
     expect(await screen.findByLabelText("Video trong dự án")).toBeDisabled();
     expect(screen.getByRole("radio", { name: PATH })).toBeDisabled();
   });
@@ -195,7 +195,7 @@ describe("VideoTestView — running", () => {
   it("without a duration (RTSP) there is no progress bar", () => {
     view({ ...RUNNING, status: { ...RUNNING.status!, progress: null, duration: null } });
     expect(screen.queryByRole("progressbar")).toBeNull();
-    expect(within(screen.getByRole("region", { name: "Số liệu lần chạy" })).getByText("00:31 / –")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Chi tiết lần chạy" })).getByText("00:31 / –")).toBeInTheDocument();
   });
 
   it("a danger offers the ack button, which posts ack and refreshes", async () => {

@@ -5,7 +5,7 @@ import type { VideoItem, VideosResponse } from "../api/types";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { Skeleton } from "../components/Skeleton";
-import { BTN_SECONDARY, FIELD, LABEL } from "../components/ui";
+import { BTN_SECONDARY, FIELD, LABEL, SECTION_TITLE } from "../components/ui";
 
 export type SourceMode = "list" | "path";
 
@@ -148,17 +148,17 @@ export function VideoSourceFields({ mode, onMode, picked, onPick, path, onPath, 
 
   return (
     <section aria-labelledby="video-source-h" className="flex flex-col gap-3">
-      <h2 id="video-source-h" className="text-base font-semibold text-ink">Nguồn video</h2>
+      <h2 id="video-source-h" className={SECTION_TITLE}>Nguồn video</h2>
       <fieldset disabled={disabled} className="min-w-0">
         <legend className="sr-only">Cách chọn nguồn</legend>
-        <div className="grid grid-cols-2 gap-0.5 rounded-md border border-line bg-sunken p-0.5">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
           {MODES.map((m) => {
             const on = mode === m.id;
             return (
               <label
                 key={m.id}
-                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-[5px] px-2 py-1 text-center text-sm leading-tight font-medium transition-colors duration-150 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-strong md:min-h-8 ${
-                  on ? "bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
+                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-1.5 py-1 text-center text-sm leading-tight font-medium whitespace-nowrap transition-colors duration-150 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-strong md:min-h-10 ${
+                  on ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink"
                 }`}
               >
                 <input

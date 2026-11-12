@@ -5,9 +5,9 @@ import { isLatchedNote } from "../alert/levels";
 import { Readout } from "../components/Readout";
 import { Skeleton } from "../components/Skeleton";
 import { tabHref } from "../components/nav";
-import { BTN_SECONDARY } from "../components/ui";
+import { BTN_SECONDARY, CARD } from "../components/ui";
 import { Viewer } from "../components/Viewer";
-import { fmtNum, fmtPct, fmtT } from "../format";
+import { fmtT } from "../format";
 import { NOTICE } from "./LiveStage";
 
 function CurrentLevel({ st }: { st: Status }) {
@@ -52,10 +52,10 @@ interface Props {
   liveRunning: boolean;
 }
 
-/** The processed frames (with boxes) of the running test, its progress and measured values. */
+/** The processed frames (with boxes) of the running test in one card; progress, level and position along its foot. */
 export function VideoStage({ st, runId, liveRunning }: Props) {
   return (
-    <>
+    <div className={`${CARD} flex flex-col p-2`}>
       <Viewer
         src={runId != null ? `/api/stream.mjpg?run=${runId}` : null}
         label="Khung hình đang xử lý"
@@ -64,21 +64,18 @@ export function VideoStage({ st, runId, liveRunning }: Props) {
             ? "Khung hình chỉ hiện khi đang kiểm thử video."
             : "Chọn video rồi bấm “Chạy kiểm thử”. Khung hình kèm vùng phát hiện sẽ hiện ở đây."
         }
+        frameClass="rounded-xl"
       />
       {st && (
-        <section aria-label="Số liệu lần chạy" className="flex flex-col gap-4 rounded-lg border border-line bg-surface px-4 py-3 md:py-4">
+        <section aria-label="Chi tiết lần chạy" className="flex flex-col gap-3 px-3 pt-3 pb-2">
           {st.progress != null && <Progress value={st.progress} />}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
             <Readout label="Mức hiện tại" value={<CurrentLevel st={st} />} />
             <Readout label="Thời điểm" value={`${fmtT(st.t)} / ${fmtT(st.duration)}`} />
-            <Readout label="Tốc độ" value={`${fmtNum(st.fps)} fps`} />
-            <Readout label="Khung chạy YOLO" value={fmtPct(st.yolo_ratio)} />
-            <Readout label="Độ trễ TB" value={`${fmtNum(st.mean_latency_ms)} ms`} />
-            <Readout label="Sự kiện" value={st.events ?? 0} />
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }
 

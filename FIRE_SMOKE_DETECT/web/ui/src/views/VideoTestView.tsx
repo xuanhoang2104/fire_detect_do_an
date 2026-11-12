@@ -7,7 +7,9 @@ import { canAck } from "../alert/levels";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import type { EngineModelValue } from "../components/EngineModelFields";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
-import { BTN_DANGER, BTN_PRIMARY } from "../components/ui";
+import { PageHeader } from "../components/PageHeader";
+import { RunStats } from "../components/RunStats";
+import { BTN_DANGER_LG, BTN_PRIMARY_LG, FORM_BODY, FORM_CARD, FORM_FOOTER } from "../components/ui";
 import { DetectionSection } from "./DetectionSection";
 import type { ViewProps } from "./types";
 import { VideoResult } from "./VideoResult";
@@ -19,8 +21,14 @@ const STATUS_TEXT: Record<RunState, string> = { running: "Đang chạy", done: "
 const MSG_KIND: Record<RunState, Msg["kind"]> = { running: "info", done: "ok", stopped: "info", error: "error" };
 /** Status updates to wait for a just-started run to appear before Start is usable again. */
 const START_GUARD_POLLS = 3;
+/** Literal class names (Tailwind only generates what it can read). */
+const ROW_START: Record<number, string> = { 1: "lg:row-start-1", 2: "lg:row-start-2", 3: "lg:row-start-3" };
 
-/** Kiểm thử video: pick a source, run it through the detector, watch levels live, then read the result. */
+/**
+ * Kiểm thử video: pick a source, run it through the detector, watch levels live, then read the result.
+ * Same frame as Giám sát trực tiếp: while a test runs its four headline figures lead (from lg up; after the banner
+ * on phones), the stage or result on the left, settings with a pinned action bar on the right.
+ */
 export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRun = null }: ViewProps) {
   const active = statusResp?.active ?? null;
   const videoRun = active?.kind === "video" ? active : null;
@@ -116,29 +124,38 @@ export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRu
 
   const resultRun = endedVideoRun !== hiddenResult && videoRun == null ? endedVideoRun : null;
   const showResult = resultRun != null;
+  const showNotice = !!(liveRun || videoRun || offline || !showResult);
+  // From lg up: grid rows taken only by what is on screen (the figures row exists only while a test runs); the form
+  // runs to the last (1fr) row, which takes up its extra height.
+  const noticeRow = vs ? 2 : 1;
+  const stageRow = noticeRow + (showNotice ? 1 : 0);
   const edit = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
     setSourceErr(null);
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-[22px] leading-7 font-semibold">Kiểm thử video</h1>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4">
-          {/* With a result on screen and nothing running, the result's own heading leads the column. */}
-          {(liveRun || videoRun || offline || !showResult) && (
-            <div>
-              {liveRun ? (
-                <LiveRunNotice runId={liveRun.id} />
-              ) : videoRun || offline ? (
-                <AlertBanner status={vs} offline={offline} onAck={ack} acking={acking} />
-              ) : (
-                <VideoIdleNotice loading={!statusResp} />
-              )}
-              <InlineMessage msg={ackMsg} className="[&:not(:empty)]:mt-2" />
-            </div>
-          )}
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Kiểm thử video"
+        description="Chạy một video hoặc luồng RTSP qua bộ phát hiện, theo dõi mức cảnh báo rồi xem kết quả."
+      />
+      <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr]">
+        {/* With a result on screen and nothing running, the result's own heading leads the column. */}
+        {showNotice && (
+          <div className={`min-w-0 lg:col-start-1 ${ROW_START[noticeRow]}`}>
+            {liveRun ? (
+              <LiveRunNotice runId={liveRun.id} />
+            ) : videoRun || offline ? (
+              <AlertBanner status={vs} offline={offline} onAck={ack} acking={acking} />
+            ) : (
+              <VideoIdleNotice loading={!statusResp} />
+            )}
+            <InlineMessage msg={ackMsg} className="[&:not(:empty)]:mt-2" />
+          </div>
+        )}
+        {vs && <RunStats st={vs} label="Số liệu lần chạy" className="lg:col-span-2 lg:row-start-1" />}
+        <div className={`min-w-0 lg:col-start-1 lg:self-start ${ROW_START[stageRow]}`}>
           {showResult ? (
             <VideoResult key={resultRun} runId={resultRun} onLoaded={onResult} />
           ) : (
@@ -151,42 +168,44 @@ export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRu
           noValidate
           autoComplete="off"
           aria-label="Cấu hình kiểm thử"
-          className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-4 md:p-5"
+          className={`${FORM_CARD} lg:col-start-2 lg:row-end-[-1] lg:self-start ${ROW_START[noticeRow]}`}
         >
-          <VideoSourceFields
-            mode={mode}
-            onMode={edit(setMode)}
-            picked={picked}
-            onPick={edit(setPicked)}
-            path={path}
-            onPath={edit(setPath)}
-            error={sourceErr}
-            disabled={!!active}
-          />
-          <div className="border-t border-line pt-5">
-            <DetectionSection idPrefix="video" value={form} onChange={setForm} disabled={!!active} />
+          <div className={FORM_BODY}>
+            <VideoSourceFields
+              mode={mode}
+              onMode={edit(setMode)}
+              picked={picked}
+              onPick={edit(setPicked)}
+              path={path}
+              onPath={edit(setPath)}
+              error={sourceErr}
+              disabled={!!active}
+            />
+            <div className="border-t border-line pt-6">
+              <DetectionSection idPrefix="video" value={form} onChange={setForm} disabled={!!active} />
+            </div>
           </div>
-          <div className="flex flex-col gap-3 border-t border-line pt-5">
+          <div className={FORM_FOOTER}>
             {videoRun ? (
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => ctl.setConfirm(true)}
                   disabled={ctl.stopping || ctl.busy !== null}
-                  className={`${BTN_DANGER} flex-1`}
+                  className={`${BTN_DANGER_LG} flex-1`}
                 >
-                  <Square size={16} aria-hidden="true" />
+                  <Square size={18} aria-hidden="true" />
                   {ctl.stopping ? "Đang dừng…" : "Dừng"}
                 </button>
                 {ctl.showForce && (
-                  <button type="button" onClick={ctl.forceStop} disabled={ctl.busy !== null} className={`${BTN_DANGER} flex-1`}>
+                  <button type="button" onClick={ctl.forceStop} disabled={ctl.busy !== null} className={`${BTN_DANGER_LG} flex-1`}>
                     {ctl.busy === "force" ? "Đang gửi…" : "Buộc dừng"}
                   </button>
                 )}
               </div>
             ) : (
-              <button type="submit" disabled={!!liveRun || starting || startGuard !== null} className={`${BTN_PRIMARY} w-full`}>
-                <Play size={16} aria-hidden="true" />
+              <button type="submit" disabled={!!liveRun || starting || startGuard !== null} className={`${BTN_PRIMARY_LG} w-full`}>
+                <Play size={18} aria-hidden="true" />
                 {starting ? "Đang bắt đầu…" : "Chạy kiểm thử"}
               </button>
             )}
