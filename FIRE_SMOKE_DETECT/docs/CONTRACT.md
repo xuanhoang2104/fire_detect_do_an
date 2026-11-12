@@ -49,6 +49,7 @@ Decision(level, ..., reason: str)       # level: An toàn / Nghi ngờ / Nguy hi
 |---|---|---|---|
 | 13/10 | A → B | Khi thử camera thật (B1) lưu video thô các lần thử vào `DATA/` để A dùng làm lô tune/eval | chờ |
 | 13/10 | B → A | Khi S7 xong báo để B đổi `backend: tier2` và thử S9 | chờ |
+| 12/11 | B → A | **Thông báo (vùng chung, đã sửa trên nhánh `feature/ui-redesign`):** `decision/latch.py` — giữ Nghi ngờ 60 s giờ tính từ lần cuối có box mà bộ bên trong **không** kết luận An toàn (`_last_alarm`), không còn từ box bất kỳ; trước đó đèn LED bị YOLO bắt box mỗi < 60 s làm Nghi ngờ kẹt mãi dù Tier 2 nói An toàn (test `test_suspicious_hold_not_refreshed_by_boxes_inner_judged_safe`). `clear_for_sec`, chữ ký `Decider`/`Decision` không đổi. `configs/app.yaml`: chỉ sửa comment. Chi tiết: `docs/04` mục "App FireWatch — giao diện mới + sửa logic cảnh báo". | báo A |
 
 ## 5. Bàn giao
 Cuối mỗi phiên, mỗi chat ghi 3 dòng ở đây: đã làm gì · file đã đổi · còn dang dở.

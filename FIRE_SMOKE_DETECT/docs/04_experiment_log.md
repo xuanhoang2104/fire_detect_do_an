@@ -989,3 +989,32 @@ không đổi: 0,38 / 1,00):
   #63 dùng `yolov8n_night_v1-2`) đều dùng **model YOLO khác** model đã đánh giá; lần chạy với `yolov8n_640_ep50_aug-default-2` (#62)
   ra **An toàn**, khớp offline. Cả 4 lần xử lý 906 khung / 60,3 s = 15 khung/giây (video 15 fps, bước `round(15/20)` = 1) → khác biệt
   do model, **không** do `worker.target_fps`. (Sửa lại một kết luận sai ghi trước đó cùng ngày.)
+
+---
+
+## App FireWatch — giao diện mới + sửa logic cảnh báo (Chat B, 12/11/2026)
+
+Nhánh `feature/ui-redesign` (tách từ `Hoang`). Spec: `docs/superpowers/specs/2026-11-11-ui-redesign-design.md`.
+
+**Đã đổi**
+- Giao diện viết lại bằng React + TypeScript + Tailwind (`web/ui/`), bản build commit ở `src/firesmoke/server/static/app/`
+  (phục vụ ở `/`; giao diện cũ ở `/legacy`). Màu brand `#94C7DC` không dùng cho mức cảnh báo; mức có icon + chữ, ≥ 4,5:1.
+- B1 `decision/latch.py` (vùng chung — đã báo A trong `CONTRACT.md` mục 4): giữ Nghi ngờ không còn bị kéo dài bởi box mà
+  bộ bên trong kết luận An toàn.
+- B3 `decision/v2_remote.py`: khung đầu An toàn không tính là "đổi mức" (bớt 1 sự kiện "safe" thừa mỗi lần chạy).
+- B4 `app/worker.py`: lệnh điều khiển xếp hàng `control-*.json` thay cho 1 file `control.json` (ack + stop gần nhau không mất lệnh).
+- B5 `server/api.py`: `/api/status` thêm `heartbeat_age`, `stale` (> 3 s, trừ lúc đang kết nối/dò camera).
+- B8 `app/worker.py`: màu dải mức/box trên khung video theo bảng màu mới; box khói `#E0E0E0` (không trùng brand).
+- `tests/conftest.py`: bỏ qua 2 script demo (`test_gate_edgegate.py`, `test_edge_gate_color_mask.py`) chạy webcam/cửa sổ lúc
+  import → trước đây làm pytest treo.
+
+**Số đo**
+| | Trước | Sau |
+|---|---|---|
+| pytest (`.venv`) | treo (không ra kết quả) → 295 passed sau khi bỏ 2 script demo | **310 passed**, 1 warning, ~17 s |
+| Test giao diện (vitest) | không có | **182 passed** |
+| Lần chạy thật #124 (`DATA/positives/real_fire/14_burn_trash.mp4`, FireWatch tier2, Telegram tắt) | — | ~40 s, mức cao nhất **Nguy hiểm**, 2 sự kiện, hiện đúng ở Lịch sử |
+
+**Còn dang dở / lưu ý**
+- Engine v2 khi kiểm thử video: nhãn "Dữ liệu cũ" có thể hiện 15–60 s lúc máy chủ v2 nạp model (chưa có khung đầu).
+- `alert/manager.py` vẫn là khung `NotImplementedError`; Telegram chưa báo khi hạ Nghi ngờ → An toàn.
