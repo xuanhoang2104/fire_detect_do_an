@@ -111,7 +111,7 @@ class TelegramAlerter:
 
     Worker goi on_level / on_ack / camera_lost / camera_back (khong chan - chi xep hang doi).
     get_status / get_snapshot: doc trang thai va khung moi nhat (status.json, latest.jpg).
-    send_control: gui lenh cho worker qua control.json (giong web app) - an toan giua cac luong.
+    send_control: gui lenh cho worker qua hang doi control-*.json (giong web app) - an toan giua cac luong.
     is_allowed_ip: kiem tra IP cho /camera (chi mang LAN hien tai, nhu web app).
     """
 

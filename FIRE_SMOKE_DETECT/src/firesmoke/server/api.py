@@ -274,7 +274,7 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
 
     @app.post("/api/runs/{run_id}/stop")
     def api_stop(run_id: int, force: bool = False):
-        """Dung gon qua control.json (worker ghi xong ket qua). force=true: giet tien trinh
+        """Dung gon qua hang doi control-*.json (worker ghi xong ket qua). force=true: giet tien trinh
         (khi worker treo, vd dang ket noi camera) - video ket qua co the hong."""
         run = store.get_run(run_id)
         if run is None:
