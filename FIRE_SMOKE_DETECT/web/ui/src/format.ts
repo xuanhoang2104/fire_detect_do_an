@@ -16,3 +16,10 @@ export const fmtPct = (x: number | null | undefined, digits = 0): string =>
 
 export const fmtNum = (x: number | null | undefined, digits = 1): string =>
   x == null ? "–" : x.toFixed(digits);
+
+/** Epoch seconds → local "dd/MM HH:mm"; null → "–". */
+export function fmtDateTime(ts: number | null | undefined): string {
+  if (ts == null) return "–";
+  const d = new Date(ts * 1000);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

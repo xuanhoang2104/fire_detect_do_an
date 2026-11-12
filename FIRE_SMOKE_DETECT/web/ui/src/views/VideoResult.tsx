@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { api } from "../api/client";
 import type { RunDetail } from "../api/types";
 import { ErrorState } from "../components/ErrorState";
@@ -13,12 +13,19 @@ export const canOpenLocally = (hostname: string) => LOCAL_HOSTS.includes(hostnam
 interface Props {
   runId: number;
   /** Called with each loaded detail, so the view can say how the run ended. Keep it stable (useCallback). */
-  onLoaded: (detail: RunDetail) => void;
+  onLoaded?: (detail: RunDetail) => void;
+  /** Panel heading; defaults to "Kết quả lần chạy #id". */
+  title?: string;
+  /** A line under the heading (Lịch sử: state and full source). */
+  meta?: ReactNode;
+  /** A change reloads the detail in place (Lịch sử: the run's row changed while it ran). */
+  reloadKey?: string;
   className?: string;
 }
 
-/** Result of a finished video test: summary, per-minute chart, event snapshots, and the annotated video. */
-export function VideoResult({ runId, onLoaded, className = "" }: Props) {
+/** Result of a finished run (video test, or a run picked in Lịch sử): summary, per-minute chart, event snapshots, the annotated video. */
+export function VideoResult({ runId, onLoaded, title, meta, reloadKey, className = "" }: Props) {
+  const headingId = useId();
   const [detail, setDetail] = useState<RunDetail | null>(null);
   const [error, setError] = useState<{ runId: number; message: string } | null>(null);
   const [retry, setRetry] = useState(0);
@@ -31,13 +38,13 @@ export function VideoResult({ runId, onLoaded, className = "" }: Props) {
       .then((d) => {
         setDetail(d);
         setError(null);
-        onLoaded(d);
+        onLoaded?.(d);
       })
       .catch((e: unknown) => {
         if (!ctrl.signal.aborted) setError({ runId, message: e instanceof Error ? e.message : String(e) });
       });
     return () => ctrl.abort();
-  }, [runId, retry, onLoaded]);
+  }, [runId, retry, onLoaded, reloadKey]);
 
   const mine = detail?.run.id === runId ? detail : null;
   const failed = error?.runId === runId ? error.message : null;
@@ -57,8 +64,11 @@ export function VideoResult({ runId, onLoaded, className = "" }: Props) {
   const canOpen = !!mine?.video && canOpenLocally(location.hostname);
 
   return (
-    <section aria-labelledby="video-result-h" className={`rounded-lg border border-line bg-surface p-4 md:p-5 ${className}`}>
-      <h2 id="video-result-h" className="mb-4 text-base font-semibold text-ink">{`Kết quả lần chạy #${runId}`}</h2>
+    <section aria-labelledby={headingId} className={`rounded-lg border border-line bg-surface p-4 md:p-5 ${className}`}>
+      <div className="mb-4">
+        <h2 id={headingId} className="text-base font-semibold text-ink">{title ?? `Kết quả lần chạy #${runId}`}</h2>
+        {meta && <div className="mt-1">{meta}</div>}
+      </div>
       {failed ? (
         <ErrorState
           message={failed}
