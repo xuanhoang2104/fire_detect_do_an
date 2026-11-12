@@ -10,7 +10,10 @@ interface Props {
   unit?: string;
 }
 
-/** One headline figure: brand-tinted icon and label, then a large tabular number. Never an alert colour. */
+/**
+ * One headline figure: brand-tinted icon and label, then a large tabular number. Never an alert colour.
+ * The number sits at the card's foot, so a two-line label does not misalign the figures of a row.
+ */
 export function StatCard({ icon: Icon, label, value, unit }: Props) {
   return (
     <div className={`${CARD} flex min-w-0 flex-col gap-3 p-4 md:p-5`}>
@@ -20,7 +23,7 @@ export function StatCard({ icon: Icon, label, value, unit }: Props) {
         </span>
         <p className="min-w-0 text-sm leading-snug font-medium text-muted">{label}</p>
       </div>
-      <p className="tnum truncate text-[28px] leading-9 font-semibold text-ink md:text-[32px] md:leading-10">
+      <p className="tnum mt-auto truncate text-[28px] leading-9 font-semibold text-ink md:text-[32px] md:leading-10">
         {value}
         {unit && <span className="text-base font-medium text-muted"> {unit}</span>}
       </p>

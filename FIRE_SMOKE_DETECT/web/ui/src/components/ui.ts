@@ -31,7 +31,8 @@ export const SECTION_TITLE = "text-lg leading-7 font-semibold text-ink";
 
 /** A settings form in the right-hand column: card, scrolling body, then FORM_FOOTER. */
 export const FORM_CARD = `${CARD} flex min-w-0 flex-col`;
-export const FORM_BODY = "flex flex-col gap-6 p-4 md:p-6";
+/** Bottom padding clears the footer's 32px fade, so nothing sits under it when the footer is in its own place. */
+export const FORM_BODY = "flex flex-col gap-6 px-4 pt-4 pb-10 md:px-6 md:pt-6 md:pb-12";
 /**
  * The form's action bar, pinned to the bottom of the viewport while any of the form is on screen (above the phone
  * nav), so the main button never scrolls away. A hairline and a short fade above it: fields passing behind fade out

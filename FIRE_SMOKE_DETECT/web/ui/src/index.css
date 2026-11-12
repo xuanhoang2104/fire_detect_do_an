@@ -55,6 +55,12 @@
 }
 /* Clip (not hidden): a stray wide element never scrolls the page sideways, and sticky still works. */
 html, body { overflow-x: clip; }
+/*
+ * Focus never lands under sticky chrome (WCAG 2.4.11): keep scrolled-to elements clear of the status line (up to
+ * ~100px on phones), the pinned form footer (~80px + 32px fade) and, on phones, the 64px bottom nav.
+ */
+html { scroll-padding-top: 7.5rem; scroll-padding-bottom: 12rem; }
+@media (min-width: 48rem) { html { scroll-padding-top: 6rem; scroll-padding-bottom: 8rem; } }
 body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); }
 @layer base {
   /* --focus-ring lets a coloured region (the brand sidebar) swap in a ring that keeps 3:1 against it. */
