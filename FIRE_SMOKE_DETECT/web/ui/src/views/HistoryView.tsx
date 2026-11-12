@@ -4,7 +4,8 @@ import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { InlineMessage } from "../components/InlineMessage";
 import { Skeleton } from "../components/Skeleton";
-import { BTN_SECONDARY, FIELD } from "../components/ui";
+import { PageHeader } from "../components/PageHeader";
+import { BTN_SECONDARY, CARD, FIELD } from "../components/ui";
 import { RunCards } from "./RunCards";
 import { RunStatus } from "./RunStatus";
 import { RunTable } from "./RunTable";
@@ -17,7 +18,7 @@ import { VideoResult } from "./VideoResult";
 
 const FILTER = "flex min-w-0 flex-1 flex-col gap-1 text-sm text-muted sm:flex-none sm:flex-row sm:items-center sm:gap-2";
 
-/** Lịch sử: every run (newest first), sortable and filterable; a picked run's full result beside it. */
+/** Lịch sử: every run (newest first), sortable and filterable, in one card; a picked run's full result below it. */
 export function HistoryView({ statusResp }: ViewProps) {
   const { runs, error, reload } = useRunList(!!statusResp?.active);
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
@@ -46,9 +47,10 @@ export function HistoryView({ statusResp }: ViewProps) {
     setLevel("all");
   };
 
+  // Table and cards run edge to edge in the card; the other states get the card's padding.
   let list;
   if (!runs) {
-    list = error ? <ErrorState message={error} onRetry={reload} /> : <Skeleton rows={6} />;
+    list = <div className="p-4 md:p-6">{error ? <ErrorState message={error} onRetry={reload} /> : <Skeleton rows={6} />}</div>;
   } else if (!runs.length) {
     list = (
       <EmptyState
@@ -90,39 +92,44 @@ export function HistoryView({ statusResp }: ViewProps) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className={`flex flex-col gap-4 ${selected != null ? "max-md:hidden" : ""}`}>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 className="text-[22px] leading-7 font-semibold">Lịch sử</h1>
+    <div className="flex flex-col gap-6">
+      <div className={`flex flex-col gap-6 ${selected != null ? "max-md:hidden" : ""}`}>
+        <PageHeader
+          title="Lịch sử"
+          description="Mọi lần kiểm thử video và giám sát trực tiếp, mới nhất trước. Chọn một dòng để xem kết quả."
+          aside={
+            runs && runs.length > 0 && (
+              <p className="tnum text-sm text-muted">
+                {filtered ? `${shown.length} / ${total}` : total}
+              </p>
+            )
+          }
+        />
+        <div className={`${CARD} overflow-hidden`}>
           {runs && runs.length > 0 && (
-            <p className="tnum text-sm text-muted">
-              {filtered ? `${shown.length} / ${total}` : total}
-            </p>
+            <div role="group" aria-label="Bộ lọc" className="flex flex-wrap gap-3 border-b border-line p-4 md:px-6">
+              <label className={FILTER}>
+                Loại
+                <select value={kind} onChange={(e) => setKind(e.target.value as KindFilter)} className={`${FIELD} sm:w-36`}>
+                  <option value="all">Tất cả</option>
+                  <option value="video">Video</option>
+                  <option value="live">Trực tiếp</option>
+                </select>
+              </label>
+              <label className={FILTER}>
+                Mức cao nhất
+                <select value={level} onChange={(e) => setLevel(e.target.value as LevelFilter)} className={`${FIELD} sm:w-36`}>
+                  <option value="all">Tất cả</option>
+                  <option value="safe">An toàn</option>
+                  <option value="suspicious">Nghi ngờ</option>
+                  <option value="danger">Nguy hiểm</option>
+                </select>
+              </label>
+            </div>
           )}
+          {runs && error && <InlineMessage msg={{ kind: "error", text: error }} className="px-4 pt-4 md:px-6" />}
+          {list}
         </div>
-        {runs && runs.length > 0 && (
-          <div role="group" aria-label="Bộ lọc" className="flex flex-wrap gap-3">
-            <label className={FILTER}>
-              Loại
-              <select value={kind} onChange={(e) => setKind(e.target.value as KindFilter)} className={`${FIELD} sm:w-36`}>
-                <option value="all">Tất cả</option>
-                <option value="video">Video</option>
-                <option value="live">Trực tiếp</option>
-              </select>
-            </label>
-            <label className={FILTER}>
-              Mức cao nhất
-              <select value={level} onChange={(e) => setLevel(e.target.value as LevelFilter)} className={`${FIELD} sm:w-36`}>
-                <option value="all">Tất cả</option>
-                <option value="safe">An toàn</option>
-                <option value="suspicious">Nghi ngờ</option>
-                <option value="danger">Nguy hiểm</option>
-              </select>
-            </label>
-          </div>
-        )}
-        {runs && error && <InlineMessage msg={{ kind: "error", text: error }} />}
-        {list}
       </div>
 
       {selected != null && (

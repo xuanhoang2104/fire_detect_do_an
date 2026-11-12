@@ -13,7 +13,7 @@ interface Props {
 /** Runs below md: one compact card per run, in the table's order. */
 export function RunCards({ runs, selected, onSelect }: Props) {
   return (
-    <ul aria-label="Các lần chạy" className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+    <ul aria-label="Các lần chạy" className="divide-y divide-line">
       {runs.map((r) => (
         <li key={r.id}>
           <button

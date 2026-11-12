@@ -45,7 +45,7 @@ export function RunResult({ detail, onOpenVideo }: Props) {
       </div>
 
       {s.error && (
-        <p role="alert" className="flex items-start gap-2 rounded-md bg-sunken px-3 py-2.5 text-sm text-ink">
+        <p role="alert" className="flex items-start gap-2 rounded-lg bg-sunken px-3 py-2.5 text-sm text-ink">
           <OctagonX size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span className="break-words">{s.error}</span>
         </p>

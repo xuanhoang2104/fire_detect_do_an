@@ -5,6 +5,7 @@ import { ErrorState } from "../components/ErrorState";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
 import { RunResult } from "../components/RunResult";
 import { Skeleton } from "../components/Skeleton";
+import { CARD, SECTION_TITLE } from "../components/ui";
 
 /** POST /api/runs/:id/open plays the file on the server's own screen; the backend refuses (403) other machines. */
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
@@ -64,9 +65,9 @@ export function VideoResult({ runId, onLoaded, title, meta, reloadKey, className
   const canOpen = !!mine?.video && canOpenLocally(location.hostname);
 
   return (
-    <section aria-labelledby={headingId} className={`rounded-lg border border-line bg-surface p-4 md:p-5 ${className}`}>
+    <section aria-labelledby={headingId} className={`${CARD} p-4 md:p-6 ${className}`}>
       <div className="mb-4">
-        <h2 id={headingId} className="text-base font-semibold text-ink">{title ?? `Kết quả lần chạy #${runId}`}</h2>
+        <h2 id={headingId} className={SECTION_TITLE}>{title ?? `Kết quả lần chạy #${runId}`}</h2>
         {meta && <div className="mt-1">{meta}</div>}
       </div>
       {failed ? (

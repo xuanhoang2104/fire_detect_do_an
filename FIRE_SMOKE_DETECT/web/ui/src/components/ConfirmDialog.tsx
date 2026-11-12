@@ -55,7 +55,7 @@ function OpenDialog({ title, onClose, children, footer, size = "sm" }: DialogPro
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`m-auto max-h-[min(88dvh,48rem)] w-[calc(100%-2rem)] rounded-lg border border-line bg-surface p-0 text-ink shadow-lg transition-[opacity,transform] duration-200 ease-out backdrop:bg-black/50 starting:translate-y-1 starting:opacity-0 ${
+      className={`m-auto max-h-[min(88dvh,48rem)] w-[calc(100%-2rem)] rounded-2xl bg-surface p-0 text-ink shadow-card transition-[opacity,transform] duration-200 ease-out backdrop:bg-black/50 starting:translate-y-1 starting:opacity-0 ${
         size === "lg" ? "max-w-4xl" : "max-w-md"
       }`}
     >

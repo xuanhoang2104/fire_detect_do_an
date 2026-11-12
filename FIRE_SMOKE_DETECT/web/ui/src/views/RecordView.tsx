@@ -3,7 +3,8 @@ import { OctagonX, Square, Video } from "lucide-react";
 import { api } from "../api/client";
 import type { CameraInfo, RecordResponse, RecordStatus } from "../api/types";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
-import { BTN_DANGER, BTN_PRIMARY, FIELD, LABEL } from "../components/ui";
+import { PageHeader } from "../components/PageHeader";
+import { BTN_DANGER_LG, BTN_PRIMARY_LG, FIELD, FORM_BODY, FORM_CARD, FORM_FOOTER, LABEL } from "../components/ui";
 import { usePoll } from "../hooks/usePoll";
 import { RecordFiles, RecordPreview } from "./RecordStage";
 import type { ViewProps } from "./types";
@@ -117,67 +118,67 @@ export function RecordView({ refreshStatus }: ViewProps) {
   const locked = recording || pending;
 
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-[22px] leading-7 font-semibold">Quay video</h1>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
-          <RecordPreview st={st} />
-        </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Quay video" description="Ghi hình gốc từ camera vào một thư mục trong DATA/ để làm dữ liệu thử." />
+      <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
+        <RecordPreview st={st} className="min-w-0 lg:col-start-1 lg:row-start-1" />
 
         <form
           onSubmit={start}
           noValidate
           autoComplete="off"
           aria-label="Cấu hình quay"
-          className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 md:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className={`${FORM_CARD} lg:col-start-2 lg:row-span-2 lg:row-start-1`}
         >
-          <p className="text-sm text-muted">
-            Chỉ ghi hình gốc từ camera vào thư mục: <strong className="font-semibold text-ink">không</strong> chạy phát
-            hiện lửa, không gửi Telegram, không lưu vào Lịch sử.
-          </p>
-          <div>
-            <label htmlFor="rec-ip" className={LABEL}>Địa chỉ IP camera</label>
-            <input id="rec-ip" type="text" inputMode="decimal" placeholder="192.168.1.11" value={ip}
-              onChange={(e) => setIp(e.target.value)} disabled={locked} className={`${FIELD} tnum`} />
+          <div className={FORM_BODY}>
+            <p className="text-sm text-muted">
+              Chỉ ghi hình gốc từ camera vào thư mục: <strong className="font-semibold text-ink">không</strong> chạy phát
+              hiện lửa, không gửi Telegram, không lưu vào Lịch sử.
+            </p>
+            <div>
+              <label htmlFor="rec-ip" className={LABEL}>Địa chỉ IP camera</label>
+              <input id="rec-ip" type="text" inputMode="decimal" placeholder="192.168.1.11" value={ip}
+                onChange={(e) => setIp(e.target.value)} disabled={locked} className={`${FIELD} tnum`} />
+            </div>
+            <div>
+              <label htmlFor="rec-folder" className={LABEL}>
+                Thư mục lưu (trong <code className="font-mono text-[13px]">DATA/</code>)
+              </label>
+              <input id="rec-folder" type="text" value={folder} onChange={(e) => setFolder(e.target.value)}
+                onBlur={() => setListFolder(folder.trim())} disabled={locked} className={`${FIELD} font-mono text-[13px]`} />
+            </div>
+            <div>
+              <label htmlFor="rec-label" className={LABEL}>Tên cảnh (đầu tên file)</label>
+              <input id="rec-label" type="text" placeholder="den_dau_dat_yen_IR" maxLength={60} value={label}
+                onChange={(e) => setLabel(e.target.value)} disabled={locked} className={FIELD} />
+            </div>
+            <div>
+              <label htmlFor="rec-seconds" className={LABEL}>Thời lượng (giây, 0 = đến khi bấm Dừng)</label>
+              <input id="rec-seconds" type="number" min={0} max={MAX_SECONDS} step={10} value={seconds}
+                aria-invalid={secondsErr ? true : undefined} aria-describedby={secondsErr ? "rec-seconds-err" : undefined}
+                onChange={(e) => {
+                  setSeconds(e.target.value);
+                  setSecondsErr(false);
+                }}
+                disabled={locked} className={`${FIELD} tnum`} />
+              {/* A form error: ink + icon, never the Danger red (that colour means fire). */}
+              {secondsErr && (
+                <p id="rec-seconds-err" className="mt-1.5 flex gap-1.5 text-xs font-medium text-ink">
+                  <OctagonX size={14} aria-hidden="true" className="mt-px shrink-0" />
+                  {SECONDS_ERR}
+                </p>
+              )}
+            </div>
           </div>
-          <div>
-            <label htmlFor="rec-folder" className={LABEL}>
-              Thư mục lưu (trong <code className="font-mono text-[13px]">DATA/</code>)
-            </label>
-            <input id="rec-folder" type="text" value={folder} onChange={(e) => setFolder(e.target.value)}
-              onBlur={() => setListFolder(folder.trim())} disabled={locked} className={`${FIELD} font-mono text-[13px]`} />
-          </div>
-          <div>
-            <label htmlFor="rec-label" className={LABEL}>Tên cảnh (đầu tên file)</label>
-            <input id="rec-label" type="text" placeholder="den_dau_dat_yen_IR" maxLength={60} value={label}
-              onChange={(e) => setLabel(e.target.value)} disabled={locked} className={FIELD} />
-          </div>
-          <div>
-            <label htmlFor="rec-seconds" className={LABEL}>Thời lượng (giây, 0 = đến khi bấm Dừng)</label>
-            <input id="rec-seconds" type="number" min={0} max={MAX_SECONDS} step={10} value={seconds}
-              aria-invalid={secondsErr ? true : undefined} aria-describedby={secondsErr ? "rec-seconds-err" : undefined}
-              onChange={(e) => {
-                setSeconds(e.target.value);
-                setSecondsErr(false);
-              }}
-              disabled={locked} className={`${FIELD} tnum`} />
-            {/* A form error: ink + icon, never the Danger red (that colour means fire). */}
-            {secondsErr && (
-              <p id="rec-seconds-err" className="mt-1.5 flex gap-1.5 text-xs font-medium text-ink">
-                <OctagonX size={14} aria-hidden="true" className="mt-px shrink-0" />
-                {SECONDS_ERR}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-3 border-t border-line pt-4">
+          <div className={FORM_FOOTER}>
             {recording ? (
-              <button type="button" onClick={stop} disabled={busy !== null} className={`${BTN_DANGER} w-full`}>
-                <Square size={16} aria-hidden="true" />
+              <button type="button" onClick={stop} disabled={busy !== null} className={`${BTN_DANGER_LG} w-full`}>
+                <Square size={18} aria-hidden="true" />
                 {busy === "stop" ? "Đang dừng…" : "Dừng quay"}
               </button>
             ) : (
-              <button type="submit" disabled={busy !== null || pending} className={`${BTN_PRIMARY} w-full`}>
-                <Video size={16} aria-hidden="true" />
+              <button type="submit" disabled={busy !== null || pending} className={`${BTN_PRIMARY_LG} w-full`}>
+                <Video size={18} aria-hidden="true" />
                 {busy === "start" ? "Đang bắt đầu…" : "Bắt đầu quay"}
               </button>
             )}

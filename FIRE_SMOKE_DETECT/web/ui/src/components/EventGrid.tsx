@@ -59,12 +59,12 @@ export function EventGrid({ events, relDir }: Props) {
                   type="button"
                   onClick={() => setOpen(e)}
                   aria-label={`Xem ảnh lớn lúc ${t}`}
-                  className="block aspect-video w-full overflow-hidden rounded-md border border-line bg-sunken transition-opacity duration-150 hover:opacity-90"
+                  className="block aspect-video w-full overflow-hidden rounded-lg bg-sunken transition-opacity duration-150 hover:opacity-90"
                 >
                   <img src={url} alt={`Ảnh lúc ${t}`} loading="lazy" className="size-full object-cover" />
                 </button>
               ) : (
-                <div className="flex aspect-video w-full items-center justify-center rounded-md border border-line bg-sunken text-muted">
+                <div className="flex aspect-video w-full items-center justify-center rounded-lg bg-sunken text-muted">
                   <ImageOff size={18} aria-hidden="true" />
                   <span className="sr-only">Không có ảnh</span>
                 </div>

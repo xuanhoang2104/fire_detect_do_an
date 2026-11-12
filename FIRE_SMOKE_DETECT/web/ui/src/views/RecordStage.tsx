@@ -4,10 +4,9 @@ import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { Readout } from "../components/Readout";
 import { Skeleton } from "../components/Skeleton";
+import { CARD, OVERLAY_CHIP as CHIP, SECTION_TITLE } from "../components/ui";
 import { Viewer } from "../components/Viewer";
 import { fmtDateTime, fmtNum, fmtT } from "../format";
-
-const CHIP = "inline-flex h-7 items-center gap-1.5 rounded-md bg-black/65 px-2 text-xs font-medium text-white";
 
 /** Recording is a state, not an alarm: brand dot + text, never the Nguy hiểm red. */
 function RecState({ recording }: { recording: boolean }) {
@@ -24,11 +23,11 @@ function RecState({ recording }: { recording: boolean }) {
   );
 }
 
-/** Preview of the camera while recording (`?t=` = that recording's start), then the recorder's figures. */
-export function RecordPreview({ st }: { st: RecordStatus | null }) {
+/** Preview of the camera while recording (`?t=` = that recording's start) in one card; the recorder's figures at its foot. */
+export function RecordPreview({ st, className = "" }: { st: RecordStatus | null; className?: string }) {
   const live = !!st?.recording && st.started_at != null;
   return (
-    <>
+    <div className={`${CARD} flex flex-col p-2 ${className}`}>
       <Viewer
         src={live ? `/api/record/stream.mjpg?t=${st.started_at}` : null}
         label="Hình camera đang quay"
@@ -44,11 +43,12 @@ export function RecordPreview({ st }: { st: RecordStatus | null }) {
             </>
           ) : undefined
         }
+        frameClass="rounded-xl"
       />
       {st?.file && (
         <section
           aria-label="Số liệu quay"
-          className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 sm:grid-cols-[auto_minmax(0,2fr)_repeat(3,auto)] sm:gap-x-6"
+          className="grid grid-cols-2 gap-x-4 gap-y-3 px-3 pt-3 pb-2 sm:grid-cols-[auto_minmax(0,2fr)_repeat(3,auto)] sm:gap-x-6"
         >
           <Readout label="Trạng thái" value={<RecState recording={st.recording} />} />
           <div className="col-span-2 min-w-0 sm:col-span-1">
@@ -59,7 +59,7 @@ export function RecordPreview({ st }: { st: RecordStatus | null }) {
           <Readout label="Tốc độ" value={`${fmtNum(st.fps)} fps`} />
         </section>
       )}
-    </>
+    </div>
   );
 }
 
@@ -103,8 +103,8 @@ export function RecordFiles({ data, error, onRetry, className = "" }: FilesProps
     );
   }
   return (
-    <section aria-labelledby="rec-files-h" className={`rounded-lg border border-line bg-surface p-4 md:p-5 ${className}`}>
-      <h2 id="rec-files-h" className="mb-3 text-base font-semibold text-ink">
+    <section aria-labelledby="rec-files-h" className={`${CARD} p-4 md:p-6 ${className}`}>
+      <h2 id="rec-files-h" className={`mb-3 ${SECTION_TITLE}`}>
         Video trong thư mục <span className="font-mono text-sm font-normal break-all text-muted">{folder}</span>
       </h2>
       {body}

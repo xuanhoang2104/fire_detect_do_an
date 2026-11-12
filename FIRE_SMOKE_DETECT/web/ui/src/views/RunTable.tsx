@@ -28,14 +28,14 @@ interface Props {
 
 const TD = "px-2 py-2.5 align-middle";
 
-/** Runs from md up: sortable headers (aria-sort), rows chosen by click, or by the id button (keyboard). Scrolls inside its own frame. */
+/** Runs from md up: sortable headers (aria-sort), rows chosen by click, or by the id button (keyboard). Scrolls inside the list card. */
 export function RunTable({ runs, sort, onSort, selected, onSelect }: Props) {
   const toggle = (key: SortKey) =>
     onSort(sort.key === key ? { key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key, dir: firstDir(key) });
 
   return (
-    <div className="max-h-[min(60vh,34rem)] overflow-auto rounded-lg border border-line bg-surface">
-      <table aria-label="Các lần chạy" className="w-full border-separate border-spacing-0 text-[13px]">
+    <div className="max-h-[min(60vh,34rem)] overflow-auto">
+      <table aria-label="Các lần chạy" className="w-full border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
             {COLS.map((c) => {
@@ -51,7 +51,7 @@ export function RunTable({ runs, sort, onSort, selected, onSelect }: Props) {
                   <button
                     type="button"
                     onClick={() => toggle(c.key)}
-                    className={`flex h-10 w-full items-center gap-0.5 px-2 hover:bg-sunken focus-visible:-outline-offset-2 ${
+                    className={`flex h-11 w-full items-center gap-0.5 px-2 hover:bg-sunken focus-visible:-outline-offset-2 ${
                       c.num ? "justify-end" : "justify-start"
                     } ${on ? "text-ink" : "text-muted"}`}
                   >
