@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Square, Video } from "lucide-react";
+import { OctagonX, Square, Video } from "lucide-react";
 import { api } from "../api/client";
 import type { CameraInfo, RecordResponse, RecordStatus } from "../api/types";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
@@ -7,6 +7,17 @@ import { BTN_DANGER, BTN_PRIMARY, FIELD, LABEL } from "../components/ui";
 import { usePoll } from "../hooks/usePoll";
 import { RecordFiles, RecordPreview } from "./RecordStage";
 import type { ViewProps } from "./types";
+
+const MAX_SECONDS = 3600; // the backend's own limit (pydantic le=3600, which would answer in English)
+const SECONDS_ERR = "Thời lượng phải từ 0 đến 3600 giây.";
+
+/** Duration field → seconds, or null when outside 0–3600 ("" = 0 = until Dừng). */
+function parseSeconds(v: string): number | null {
+  const t = v.trim();
+  if (!t) return 0;
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 && n <= MAX_SECONDS ? n : null;
+}
 
 /**
  * Quay video: raw camera footage into a folder under DATA/ (no detection, no Telegram, not in Lịch sử).
@@ -19,6 +30,7 @@ export function RecordView({ refreshStatus }: ViewProps) {
   const [listFolder, setListFolder] = useState("");
   const [label, setLabel] = useState("");
   const [seconds, setSeconds] = useState("120");
+  const [secondsErr, setSecondsErr] = useState(false);
   const [busy, setBusy] = useState<"start" | "stop" | null>(null);
   const [msg, setMsg] = useState<Msg | null>(null);
   // started_at of the recording we follow; its end ("recording" false with this start) is reported once.
@@ -64,12 +76,17 @@ export function RecordView({ refreshStatus }: ViewProps) {
   const start = async (e: FormEvent) => {
     e.preventDefault();
     if (recording || pending || busy) return;
+    const secs = parseSeconds(seconds);
+    if (secs == null) {
+      setSecondsErr(true);
+      return;
+    }
     setBusy("start");
     setMsg(null);
     try {
       const r = await api<{ ok: boolean; file: string; status: RecordStatus }>("/api/record/start", {
         method: "POST",
-        body: { ip: ip.trim(), folder: folder.trim(), label: label.trim(), seconds: Number(seconds) || 0 },
+        body: { ip: ip.trim(), folder: folder.trim(), label: label.trim(), seconds: secs },
       });
       setWatch(r.status?.started_at ?? null);
       setMsg({ kind: "info", text: `Đang kết nối camera và quay vào ${r.file}…` });
@@ -137,8 +154,20 @@ export function RecordView({ refreshStatus }: ViewProps) {
           </div>
           <div>
             <label htmlFor="rec-seconds" className={LABEL}>Thời lượng (giây, 0 = đến khi bấm Dừng)</label>
-            <input id="rec-seconds" type="number" min={0} max={3600} step={10} value={seconds}
-              onChange={(e) => setSeconds(e.target.value)} disabled={locked} className={`${FIELD} tnum`} />
+            <input id="rec-seconds" type="number" min={0} max={MAX_SECONDS} step={10} value={seconds}
+              aria-invalid={secondsErr ? true : undefined} aria-describedby={secondsErr ? "rec-seconds-err" : undefined}
+              onChange={(e) => {
+                setSeconds(e.target.value);
+                setSecondsErr(false);
+              }}
+              disabled={locked} className={`${FIELD} tnum`} />
+            {/* A form error: ink + icon, never the Danger red (that colour means fire). */}
+            {secondsErr && (
+              <p id="rec-seconds-err" className="mt-1.5 flex gap-1.5 text-xs font-medium text-ink">
+                <OctagonX size={14} aria-hidden="true" className="mt-px shrink-0" />
+                {SECONDS_ERR}
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-3 border-t border-line pt-4">
             {recording ? (
