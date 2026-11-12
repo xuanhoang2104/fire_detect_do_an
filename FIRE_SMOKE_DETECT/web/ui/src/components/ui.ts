@@ -1,6 +1,6 @@
 /** Shared control classes for the views: 36px tall from md up, 44px touch targets on phones. */
 const BTN =
-  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55 md:h-9";
+  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-150 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-55 md:h-9";
 
 export const BTN_PRIMARY = `${BTN} bg-brand text-brand-ink hover:brightness-95`;
 export const BTN_SECONDARY = `${BTN} border border-line bg-surface text-ink hover:bg-sunken`;

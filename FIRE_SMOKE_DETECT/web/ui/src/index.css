@@ -36,6 +36,8 @@
   --danger-solid: #B42318;
   --neutral: #9AA3AD;
 }
+/* Clip (not hidden): a stray wide element never scrolls the page sideways, and sticky still works. */
+html, body { overflow-x: clip; }
 body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); }
 @layer base {
   :focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }

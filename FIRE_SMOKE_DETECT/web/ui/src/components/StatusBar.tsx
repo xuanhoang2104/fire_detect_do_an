@@ -25,7 +25,7 @@ function telegramText(v: string | null | undefined): string | null {
   return v === "on" ? "Telegram: bật" : "Telegram: lỗi gửi";
 }
 
-const BTN = "inline-flex h-11 shrink-0 items-center gap-2 rounded-md px-3 text-sm md:h-9";
+const BTN = "inline-flex h-11 shrink-0 items-center gap-2 rounded-md px-3 text-sm active:brightness-90 md:h-9";
 const SECONDARY = `${BTN} border border-line bg-surface text-ink hover:bg-sunken`;
 
 function SoundButton({ alarm, alarmActive }: { alarm: Alarm; alarmActive: boolean }) {
