@@ -71,7 +71,7 @@ export function AlertBanner({ status, offline, onAck, acking }: Props) {
           type="button"
           onClick={onAck}
           disabled={acking}
-          className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold max-sm:w-full disabled:cursor-not-allowed disabled:opacity-55 ${
+          className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold active:brightness-90 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-55 ${
             s.solid
               ? "bg-white text-danger-solid hover:bg-white/90 focus-visible:outline-white"
               : "bg-brand text-brand-ink hover:brightness-95"
