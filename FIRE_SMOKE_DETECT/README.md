@@ -131,7 +131,7 @@ Phần ghép các tầng nằm trong `src/firesmoke/cascade/pipeline.py`, hàm `
 ```
 Trình duyệt / điện thoại ──HTTP (REST + MJPEG, poll 1 s)──►  scripts/run_app.py → FastAPI (127.0.0.1:8000)
                                                                │ đọc: SQLite, _live/latest.jpg, _live/status.json
-                                                               │ ghi: _live/control.json (stop / set_ip / ack)
+                                                               │ ghi: _live/control-*.json (hàng đợi stop / set_ip / ack)
                                                                ▼ spawn qua "launcher" (tách khỏi cây tiến trình)
                                               scripts/run_pipeline.py --run-id N   (WORKER, tiến trình riêng)
                                               RtspClient → CascadePipeline → Recorder → Telegram (2 thread nền)
@@ -507,8 +507,9 @@ Giao diện chung (`docs/CONTRACT.md`): `Decider.update(timestamp, detections, f
 **Worker** (`app/worker.py`, chạy bằng `scripts/run_pipeline.py`):
 - **Một luồng đồng bộ duy nhất**: đọc khung → thu về rộng 640 (giữ tỉ lệ) → `process_frame` → vẽ box và ghi mp4 →
   ghi sự kiện, ảnh, SQLite → `latest.jpg` cho MJPEG → `status.json` mỗi 0,5 s.
-- **Kênh lệnh qua file:** lệnh `stop`, `set_ip`, `ack` được truyền qua `control.json`, ghi nguyên tử bằng `os.replace`
-  và tự thử lại khi gặp khoá file trên Windows. Worker kiểm tra lệnh mỗi 0,5 s.
+- **Kênh lệnh qua file:** mỗi lệnh `stop`, `set_ip`, `ack` là một file `control-<thời điểm ns>-<luồng>.json` (hàng đợi,
+  lệnh sau không ghi đè lệnh trước), ghi nguyên tử bằng `os.replace` và tự thử lại khi gặp khoá file trên Windows.
+  Worker kiểm tra mỗi 0,5 s, lấy lệnh cũ nhất của lần chạy hiện tại rồi xoá; lệnh của lần chạy cũ bị bỏ.
 - **Phiên giám sát trực tiếp:** khi mất camera, worker ghi sự kiện `camera_lost`, gửi Telegram "MẤT CAMERA", rồi tự dò
   camera trên mạng. Nếu thấy camera ở IP mới thì tự chuyển sang IP đó; nếu không thấy thì thử lại sau 60 s.
   Video kết quả được cắt thành file theo từng giờ.
@@ -871,7 +872,7 @@ Không cần GPU, camera hay mạng: các test dùng detector giả, server v2 g
 | T4 | `notify_video_tests: true` trái với chính chú thích cùng dòng và `docs/19` | `configs/alert.yaml` | Khi kiểm thử video cũng gửi Telegram thật, có thể làm người nhà nhận báo Nguy hiểm giả. Cần xác nhận ý định |
 | T5 | `_scene_max_growth` chỉ tăng, dùng chung cho mọi vệt lửa | `temporal/features.py` (`reset`, `observe`, `compute`) | Đánh giá theo video không lộ lỗi này, nhưng khi giám sát 24/7, một lần box nhảy hoặc đèn bật sẽ đẩy `lon_len` của mọi vệt về sau lên cao mãi (dễ kích hoạt R3/R6/R9). Nên cho giá trị này suy giảm theo thời gian, hoặc reset khi cảnh trống |
 | T6 | Worker chỉ có một luồng đồng bộ, không có luồng đọc khung riêng | `app/worker.py`, `camera/rtsp_client.py` | Khi xử lý chậm (ví dụ Tier 3 của v2 ~0,6 s), bộ đệm FFmpeg tích lại rồi xả ra khung cũ; lệnh `stop` cũng bị trễ |
-| T7 | Kênh lệnh `control.json` chỉ có 1 ô | `worker.write_control` | Hai lệnh đến sát nhau thì lệnh sau ghi đè lệnh trước mà không báo |
+| T7 | ~~Kênh lệnh `control.json` chỉ có 1 ô~~ (đã sửa) | `worker.write_control` | Đã chuyển sang hàng đợi `control-*.json`: mỗi lệnh một file, hai lệnh đến sát nhau không còn ghi đè nhau |
 | T8 | Không phát hiện worker treo | `status.json.heartbeat` được ghi nhưng không ai đọc | Không có watchdog, không tự khởi động lại sau khi mất điện; worker bị kill thì không có tin "ngừng giám sát" |
 | T9 | Lỗi server v2 bị hiểu là "mất camera" | `v2_remote.update` → `worker._run_live` | `ConnectionError` từ HTTP rơi vào nhánh xử lý mất camera. Kill theo PID trong file trạng thái có thể giết nhầm tiến trình khi PID bị tái sử dụng |
 | T10 | Lệch phân bố train/suy luận của CNN Tier 0 | `train_tiny_cnn.py` vs `edge_gate/gate.py` | Train trên crop bbox, nhưng suy luận trên **cả khung** (~640×360 trong app) bóp méo về 96×96. Recall 0,987 đo trên crop không đại diện cho recall trên khung thật |

@@ -38,7 +38,7 @@ Trình duyệt ──HTTP──► run_app.py (FastAPI, server/api.py)
                         │ → vẽ box → annotated.mp4, events/*.jpg, SQLite
                         ▼
           runs/detect/app/_live/  latest.jpg, status.json  ◄── server đọc
-                                  control.json             ◄── server ghi (dừng / đổi IP)
+                                  control-*.json           ◄── server ghi (hàng đợi lệnh: dừng / đổi IP / xác nhận)
 ```
 
 **Vì sao 2 tiến trình:** hệ thống an toàn không được để giao diện lỗi kéo sập phần giám sát.
@@ -127,7 +127,7 @@ Chạy **trong worker** (web app chết vẫn báo được); gửi ở luồng 
 ```
 runs/detect/app/
 ├── firewatch.db                       SQLite (runs, events, minute_stats)
-├── _live/                             latest.jpg, status.json, control.json (giao tiếp)
+├── _live/                             latest.jpg, status.json, control-*.json (giao tiếp, hàng đợi lệnh)
 └── 20261002_151228_experiment6_cat_vung1/
     ├── annotated.mp4                  video đã vẽ box + thanh mức (phiên trực tiếp: video/<giờ>.mp4)
     ├── events/0004_000124s_danger.jpg ảnh lúc mức thay đổi
