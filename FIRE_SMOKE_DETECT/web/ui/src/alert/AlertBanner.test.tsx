@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { SCENARIOS } from "../../mock/fixtures";
 import { AlertBanner } from "./AlertBanner";
 
-const ACK = "Đã kiểm tra, an toàn";
+const ACK = "Đã kiểm tra — an toàn";
 const noop = () => {};
 
 describe("AlertBanner", () => {

@@ -45,7 +45,7 @@ function view(statusResp: StatusResponse | null, refresh = vi.fn(), offline = fa
 }
 
 const START = "Bắt đầu giám sát";
-const ACK = "Đã kiểm tra, an toàn";
+const ACK = "Đã kiểm tra — an toàn";
 
 beforeEach(() => {
   apiMock.mockReset();

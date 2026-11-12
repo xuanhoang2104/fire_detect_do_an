@@ -78,7 +78,7 @@ export function AlertBanner({ status, offline, onAck, acking }: Props) {
           }`}
         >
           <ShieldCheck size={18} aria-hidden="true" />
-          {acking ? "Đang gửi…" : "Đã kiểm tra, an toàn"}
+          {acking ? "Đang gửi…" : "Đã kiểm tra — an toàn"}
         </button>
       )}
     </section>

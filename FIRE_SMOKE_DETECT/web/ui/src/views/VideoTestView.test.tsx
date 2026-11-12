@@ -53,7 +53,7 @@ function view(statusResp: StatusResponse | null, refresh = vi.fn(), offline = fa
 }
 
 const RUN = "Chạy kiểm thử";
-const ACK = "Đã kiểm tra, an toàn";
+const ACK = "Đã kiểm tra — an toàn";
 const RUNNING = SCENARIOS.video_running;
 const LIST = "Chọn từ danh sách";
 const PATH = "Đường dẫn / RTSP";

@@ -171,17 +171,19 @@ describe("HistoryView — refresh", () => {
 });
 
 describe("HistoryView — detail", () => {
-  it("Enter on a row opens that run's result next to the table", async () => {
+  it("the id button of a row opens that run's result next to the table (keyboard-reachable)", async () => {
     view();
     await screen.findByRole("table", { name: "Các lần chạy" });
     const row = bodyRows()[2];
-    row.focus();
-    fireEvent.keyDown(row, { key: "Enter" });
+    expect(row).not.toHaveAttribute("tabindex");
+    const btn = within(row).getByRole("button", { name: "Xem lần chạy #40" });
+    btn.focus();
+    fireEvent.click(btn);
     const detail = await screen.findByRole("region", { name: "Lần chạy #40" });
     expect(await within(detail).findByRole("heading", { name: "Theo từng phút" })).toBeInTheDocument();
     expect(within(detail).getByText("DATA/eval/fire/clip_40.mp4")).toBeInTheDocument();
     expect(row).toHaveAttribute("aria-current", "true");
-    expect(document.activeElement).toBe(row);
+    expect(document.activeElement).toBe(btn);
   });
 
   it("a click selects too; a detail error offers a retry", async () => {

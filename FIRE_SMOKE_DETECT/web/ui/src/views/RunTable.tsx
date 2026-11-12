@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { Run } from "../api/types";
 import { LevelPill } from "../alert/LevelPill";
@@ -29,15 +28,10 @@ interface Props {
 
 const TD = "px-2 py-2.5 align-middle";
 
-/** Runs from md up: sortable headers (aria-sort), rows chosen by click or Enter. Scrolls inside its own frame. */
+/** Runs from md up: sortable headers (aria-sort), rows chosen by click, or by the id button (keyboard). Scrolls inside its own frame. */
 export function RunTable({ runs, sort, onSort, selected, onSelect }: Props) {
   const toggle = (key: SortKey) =>
     onSort(sort.key === key ? { key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key, dir: firstDir(key) });
-  const onKey = (e: KeyboardEvent, id: number) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault();
-    onSelect(id);
-  };
 
   return (
     <div className="max-h-[min(60vh,34rem)] overflow-auto rounded-lg border border-line bg-surface">
@@ -76,15 +70,25 @@ export function RunTable({ runs, sort, onSort, selected, onSelect }: Props) {
             return (
               <tr
                 key={r.id}
-                tabIndex={0}
                 aria-current={sel ? "true" : undefined}
                 onClick={() => onSelect(r.id)}
-                onKeyDown={(e) => onKey(e, r.id)}
                 className={`cursor-pointer focus-visible:-outline-offset-2 [&>td]:border-b [&>td]:border-line last:[&>td]:border-b-0 ${
                   sel ? "bg-brand-soft" : "hover:bg-sunken"
                 }`}
               >
-                <td className={`${TD} tnum text-right font-medium`}>{r.id}</td>
+                <td className={`${TD} tnum text-right font-medium`}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelect(r.id);
+                    }}
+                    aria-label={`Xem lần chạy #${r.id}`}
+                    className="rounded px-1 underline-offset-2 hover:underline focus-visible:-outline-offset-2"
+                  >
+                    {r.id}
+                  </button>
+                </td>
                 <td className={`${TD} tnum whitespace-nowrap`}>{fmtDateTime(r.started_at)}</td>
                 <td className={`${TD} whitespace-nowrap`}>{KIND_TEXT[r.kind]}</td>
                 <td className={TD}>

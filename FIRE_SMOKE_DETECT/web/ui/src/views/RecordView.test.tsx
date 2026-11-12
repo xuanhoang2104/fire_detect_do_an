@@ -174,6 +174,21 @@ describe("RecordView — recording", () => {
     expect((calls("POST", "/api/record/start")[0][1] as Init).body).toMatchObject({ seconds: 3600 });
   });
 
+  it("0 is accepted (boundary) and an empty duration records until Dừng, with no error", async () => {
+    view();
+    await ready();
+    const field = screen.getByLabelText(/Thời lượng/);
+    for (const ok of ["0", ""]) {
+      fireEvent.change(field, { target: { value: ok } });
+      fireEvent.click(screen.getByRole("button", { name: "Bắt đầu quay" }));
+      await waitFor(() => expect(calls("POST", "/api/record/start").length).toBeGreaterThan(0));
+      expect(screen.queryByText("Thời lượng phải từ 0 đến 3600 giây.")).toBeNull();
+      expect(field).not.toHaveAttribute("aria-invalid");
+      const last = calls("POST", "/api/record/start").at(-1)![1] as Init;
+      expect(last.body).toMatchObject({ seconds: 0 });
+    }
+  });
+
   it("an older poll answer that lands after Start does not report a saved file", async () => {
     view();
     await ready();
