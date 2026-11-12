@@ -34,7 +34,11 @@ function Progress({ value }: { value: number }) {
         aria-valuenow={pct}
         className="h-2 flex-1 overflow-hidden rounded-full bg-line"
       >
-        <div className="h-full rounded-full bg-muted transition-[width] duration-300" style={{ width: `${pct}%` }} />
+        {/* Grows by transform, never by animating width. */}
+        <div
+          className="h-full origin-left rounded-full bg-muted transition-transform duration-300"
+          style={{ transform: `scaleX(${pct / 100})` }}
+        />
       </div>
       <span aria-hidden="true" className="tnum w-10 text-right text-sm font-semibold text-ink">{`${pct}%`}</span>
     </div>
