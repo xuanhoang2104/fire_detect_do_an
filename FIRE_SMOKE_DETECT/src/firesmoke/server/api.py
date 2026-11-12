@@ -47,6 +47,7 @@ APP_DIR = STATIC_DIR / "app"          # ban build React (web/ui -> npm run build
 LEGACY_DIR = STATIC_DIR / "legacy"    # giao dien cu, giu de so sanh / du phong
 SOURCE_ENV = "FIRESMOKE_SOURCE"
 STALE_AFTER_SEC = 3.0   # heartbeat cu hon muc nay (khi dang chay) -> giao dien bao mat tin hieu
+NO_CACHE = {"Cache-Control": "no-cache"}
 
 
 class RunRequest(BaseModel):
@@ -178,11 +179,12 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
     @app.get("/")
     def index():
         built = APP_DIR / "index.html"   # doc luc goi de fallback khi chua build
-        return FileResponse(built if built.exists() else LEGACY_DIR / "index.html")
+        # no-cache: build lai doi ten bundle -> trinh duyet phai hoi lai index.html, khong dung ban cu
+        return FileResponse(built if built.exists() else LEGACY_DIR / "index.html", headers=NO_CACHE)
 
     @app.get("/legacy")
     def legacy():
-        return FileResponse(LEGACY_DIR / "index.html")
+        return FileResponse(LEGACY_DIR / "index.html", headers=NO_CACHE)
 
     # ---------------- danh muc
     v2_cfg = app_cfg["decision"].get("v2")
@@ -359,7 +361,9 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
             hb = status.get("heartbeat")
             age = round(time.time() - hb, 1) if isinstance(hb, (int, float)) else None
             status["heartbeat_age"] = age
-            status["stale"] = bool(run is not None and age is not None and age > STALE_AFTER_SEC)
+            # Dang ket noi / do camera: worker con song nhung bi chan (toi ~40 s) nen khong ghi heartbeat
+            waiting = status.get("state") in ("connecting", "camera_lost", "starting")
+            status["stale"] = bool(run is not None and not waiting and age is not None and age > STALE_AFTER_SEC)
         return {"active": run, "status": status}
 
     @app.get("/api/stream.mjpg")

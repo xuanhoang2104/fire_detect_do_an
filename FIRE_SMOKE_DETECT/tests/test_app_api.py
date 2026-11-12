@@ -196,11 +196,40 @@ def test_status_flags_stale_heartbeat(env):
     assert c.get("/api/status").json()["status"]["stale"] is False
 
 
+@pytest.mark.parametrize("state", ["connecting", "camera_lost", "starting"])
+def test_status_not_stale_while_worker_waits_for_camera(env, state):
+    """Worker dang ket noi / do camera (chan toi ~40 s, khong ghi heartbeat) -> khong bao 'khong phan hoi'."""
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).json()
+    st = {"run_id": run["id"], "kind": "video", "state": state, "heartbeat": time.time() - 30}
+    (env["live"] / "status.json").write_text(json.dumps(st), encoding="utf-8")
+    s = c.get("/api/status").json()["status"]
+    assert s["heartbeat_age"] >= 29.5 and s["stale"] is False
+
+
+def test_status_stale_only_with_active_run_and_heartbeat(env):
+    c = env["client"]
+    # status.json cu con sot lai, khong co lan chay nao dang chay -> khong stale
+    st = {"run_id": 999, "kind": "video", "state": "running", "heartbeat": time.time() - 30}
+    env["live"].mkdir(parents=True, exist_ok=True)
+    (env["live"] / "status.json").write_text(json.dumps(st), encoding="utf-8")
+    s = c.get("/api/status").json()["status"]
+    assert s["stale"] is False
+    # dang chay nhung chua co heartbeat -> heartbeat_age None, khong stale
+    run = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).json()
+    (env["live"] / "status.json").write_text(
+        json.dumps({"run_id": run["id"], "kind": "video", "state": "running"}), encoding="utf-8")
+    s = c.get("/api/status").json()["status"]
+    assert s["heartbeat_age"] is None and s["stale"] is False
+
+
 def test_serves_new_ui_and_legacy(env):
     c = env["client"]
     assert c.get("/legacy").status_code == 200 and "app.js" in c.get("/legacy").text
     r = c.get("/")
     assert r.status_code == 200 and '<div id="root">' in r.text
+    assert r.headers["cache-control"] == "no-cache"
+    assert c.get("/legacy").headers["cache-control"] == "no-cache"
     asset = next(p for p in (api.STATIC_DIR / "app" / "assets").iterdir() if p.suffix == ".js")
     assert c.get(f"/app/assets/{asset.name}").status_code == 200
 
