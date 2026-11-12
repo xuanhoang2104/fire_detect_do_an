@@ -103,8 +103,14 @@ def write_control(live_dir: Path, cmd: dict) -> bool:
     tmp = live_dir / f"ctl.{os.getpid()}.{threading.get_ident()}.tmp"   # web app va worker cung ghi
     try:
         tmp.write_text(json.dumps(cmd), encoding="utf-8")
-        os.replace(tmp, live_dir / name)
-        return True
+        for attempt in range(4):   # Windows: file dang bi mo (antivirus...) -> thu lai 3 lan, moi lan 0,05 s
+            try:
+                os.replace(tmp, live_dir / name)
+                return True
+            except PermissionError:
+                if attempt == 3:
+                    raise
+                time.sleep(0.05)
     except OSError:
         tmp.unlink(missing_ok=True)
         return False

@@ -220,6 +220,23 @@ def test_control_read_failure_keeps_command(tmp_path, monkeypatch):
     assert read_control(tmp_path, 1) == {"run_id": 1, "cmd": "stop"}
 
 
+def test_write_control_retries_when_file_is_locked(tmp_path, monkeypatch):
+    from firesmoke.app import worker as worker_mod
+    real_replace, calls = worker_mod.os.replace, []
+
+    def flaky(src, dst):   # Windows: ben kia dang mo file -> lan dau that bai
+        calls.append(dst)
+        if len(calls) == 1:
+            raise PermissionError("dang mo")
+        real_replace(src, dst)
+
+    monkeypatch.setattr(worker_mod.os, "replace", flaky)
+    monkeypatch.setattr(worker_mod.time, "sleep", lambda s: None)
+    assert write_control(tmp_path, {"run_id": 1, "cmd": "stop"})
+    assert len(calls) == 2 and pending_controls(tmp_path) == [{"run_id": 1, "cmd": "stop"}]
+    assert not list(tmp_path.glob("*.tmp"))
+
+
 def test_control_skips_commands_of_other_runs(tmp_path):
     write_control(tmp_path, {"run_id": 7, "cmd": "stop"})
     write_control(tmp_path, {"run_id": 8, "cmd": "ack"})
