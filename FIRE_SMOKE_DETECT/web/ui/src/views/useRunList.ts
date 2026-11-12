@@ -7,6 +7,9 @@ import { usePoll } from "../hooks/usePoll";
  * GET /api/runs?limit=50: once on mount, every 5 s while a run is active (its row changes), and once more
  * when the active run ends (its final status and summary). Earlier rows stay on screen while reloading.
  */
+/** Runs fetched per load: a full page means older runs exist that are not listed. */
+export const RUN_LIMIT = 50;
+
 export function useRunList(active: boolean) {
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +17,7 @@ export function useRunList(active: boolean) {
 
   const load = useCallback(
     (signal: AbortSignal) =>
-      api<RunsResponse>("/api/runs?limit=50", { signal }).then(
+      api<RunsResponse>(`/api/runs?limit=${RUN_LIMIT}`, { signal }).then(
         (r) => {
           if (signal.aborted) return;
           setRuns(r.runs);

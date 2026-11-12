@@ -12,7 +12,7 @@ import {
   DEFAULT_SORT, filterRuns, sortRuns, type KindFilter, type LevelFilter, type Sort,
 } from "./runList";
 import type { ViewProps } from "./types";
-import { useRunList } from "./useRunList";
+import { RUN_LIMIT, useRunList } from "./useRunList";
 import { VideoResult } from "./VideoResult";
 
 const FILTER = "flex min-w-0 flex-1 flex-col gap-1 text-sm text-muted sm:flex-none sm:flex-row sm:items-center sm:gap-2";
@@ -31,6 +31,8 @@ export function HistoryView({ statusResp }: ViewProps) {
   const shown = useMemo(() => (runs ? sortRuns(filterRuns(runs, kind, level), sort) : []), [runs, kind, level, sort]);
   const row = runs?.find((r) => r.id === selected) ?? null;
   const filtered = kind !== "all" || level !== "all";
+  // The list is capped: a full page is "the latest N", not the total.
+  const total = runs ? (runs.length >= RUN_LIMIT ? `${runs.length} lần chạy gần nhất` : `${runs.length} lần chạy`) : "";
 
   useEffect(() => {
     const to = focusTo.current;
@@ -94,7 +96,7 @@ export function HistoryView({ statusResp }: ViewProps) {
           <h1 className="text-[22px] leading-7 font-semibold">Lịch sử</h1>
           {runs && runs.length > 0 && (
             <p className="tnum text-sm text-muted">
-              {filtered ? `${shown.length} / ${runs.length} lần chạy` : `${runs.length} lần chạy`}
+              {filtered ? `${shown.length} / ${total}` : total}
             </p>
           )}
         </div>

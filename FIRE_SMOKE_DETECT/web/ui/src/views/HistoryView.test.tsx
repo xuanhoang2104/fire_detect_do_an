@@ -88,6 +88,22 @@ describe("HistoryView — table", () => {
     expect(screen.getByText("2 / 13 lần chạy")).toBeInTheDocument();
   });
 
+  it("a full page of 50 says they are the latest 50, not the total", async () => {
+    const base = runs.runs[2];
+    route(() => ({ runs: Array.from({ length: 50 }, (_, i) => ({ ...base, id: 100 - i })) }));
+    view();
+    await screen.findByRole("table", { name: "Các lần chạy" });
+    expect(screen.getByText("50 lần chạy gần nhất")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Loại"), { target: { value: "video" } });
+    expect(screen.getByText("50 / 50 lần chạy gần nhất")).toBeInTheDocument();
+  });
+
+  it("fewer than 50 runs is the total", async () => {
+    view();
+    await screen.findByRole("table", { name: "Các lần chạy" });
+    expect(screen.getByText("13 lần chạy")).toBeInTheDocument();
+  });
+
   it("a filter with no match says so and offers to clear the filters", async () => {
     route(() => ({ runs: runs.runs.filter((r) => r.kind === "video") }));
     view();
