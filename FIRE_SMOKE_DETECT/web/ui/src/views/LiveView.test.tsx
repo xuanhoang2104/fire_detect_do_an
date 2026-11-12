@@ -260,6 +260,17 @@ describe("LiveView", () => {
     await waitFor(() => expect(calls("POST /api/camera/discover")).toHaveLength(1));
   });
 
+  it("editing the IP clears the camera test's result, which was about the old address", async () => {
+    route({ "POST /api/camera/test": () => ({ ok: false, saved: false, ip: "192.168.1.64", message: "x" }) });
+    view(SCENARIOS.idle);
+    await waitFor(() => expect(screen.getByLabelText("Địa chỉ IP camera")).toHaveValue("192.168.1.64"));
+    fireEvent.click(screen.getByRole("button", { name: "Kết nối thử" }));
+    await screen.findByText(/Không mở được camera ở 192\.168\.1\.64/);
+    fireEvent.change(screen.getByLabelText("Địa chỉ IP camera"), { target: { value: "192.168.1.70" } });
+    expect(screen.queryByText(/Không mở được camera ở/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tự dò camera" })).toBeNull();
+  });
+
   it("a successful camera test says connected and saved", async () => {
     route({ "POST /api/camera/test": () => ({ ok: true, saved: true, ip: "192.168.1.64", message: "x" }) });
     view(SCENARIOS.idle);

@@ -21,11 +21,14 @@ export function CameraPanel({ ip, setIp, liveRunId, refreshStatus }: Props) {
   const [busy, setBusy] = useState<"test" | "discover" | "switch" | null>(null);
   const [msg, setMsg] = useState<Msg | null>(null);
   const [suggestDiscover, setSuggestDiscover] = useState(false);
+  // The message is a connection test's result: it is about the address that was tested.
+  const [fromTest, setFromTest] = useState(false);
   const [cameras, setCameras] = useState<CameraCandidate[] | null>(null);
 
-  const say = (m: Msg | null, suggest = false) => {
+  const say = (m: Msg | null, suggest = false, test = false) => {
     setMsg(m);
     setSuggestDiscover(suggest);
+    setFromTest(test);
   };
 
   useEffect(() => {
@@ -48,15 +51,15 @@ export function CameraPanel({ ip, setIp, liveRunId, refreshStatus }: Props) {
 
   const test = async () => {
     setBusy("test");
-    say({ kind: "info", text: `Đang mở thử RTSP ở ${target}…` });
+    say({ kind: "info", text: `Đang mở thử RTSP ở ${target}…` }, false, true);
     try {
       const r = await api<CameraTestResponse>("/api/camera/test", { method: "POST", body: { ip: target } });
-      if (!r.ok) say({ kind: "error", text: `Không mở được camera ở ${target}. Có thể IP đã đổi: thử tự dò camera trong mạng.` }, true);
-      else if (r.saved) say({ kind: "ok", text: "Đã kết nối · đã lưu" });
-      else say({ kind: "error", text: "Kết nối được, nhưng không lưu được IP vào configs/camera.local.yaml." });
+      if (!r.ok) say({ kind: "error", text: `Không mở được camera ở ${target}. Có thể IP đã đổi: thử tự dò camera trong mạng.` }, true, true);
+      else if (r.saved) say({ kind: "ok", text: "Đã kết nối · đã lưu" }, false, true);
+      else say({ kind: "error", text: "Kết nối được, nhưng không lưu được IP vào configs/camera.local.yaml." }, false, true);
       refreshStatus();
     } catch (e) {
-      say(errorMsg(e));
+      say(errorMsg(e), false, true);
     } finally {
       setBusy(null);
     }
@@ -115,7 +118,11 @@ export function CameraPanel({ ip, setIp, liveRunId, refreshStatus }: Props) {
             placeholder="192.168.1.11"
             aria-describedby="live-ip-hint"
             value={ip}
-            onChange={(e) => setIp(e.target.value)}
+            onChange={(e) => {
+              setIp(e.target.value);
+              // A new address: the last test's verdict no longer applies (unless it is still running).
+              if (fromTest && busy !== "test") say(null);
+            }}
             className={`${FIELD} tnum`}
           />
           <button type="button" onClick={test} disabled={busy !== null} className={BTN_SECONDARY}>
