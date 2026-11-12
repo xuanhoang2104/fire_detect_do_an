@@ -3,7 +3,7 @@ import { Camera, ExternalLink, ImageOff, Images, UserCheck } from "lucide-react"
 import type { RunEvent } from "../api/types";
 import { LevelPill } from "../alert/LevelPill";
 import type { LevelKey } from "../alert/levels";
-import { fmtNum, fmtPct, fmtT } from "../format";
+import { fmtDateTime, fmtNum, fmtPct, fmtT } from "../format";
 import { Dialog } from "./ConfirmDialog";
 import { EmptyState } from "./EmptyState";
 import { BTN_SECONDARY } from "./ui";
@@ -31,19 +31,28 @@ function EventLevel({ level }: { level: string }) {
 const noteOf = (e: RunEvent) =>
   e.note || `lửa ${fmtPct(e.fire_ratio)} · khói ${fmtPct(e.smoke_ratio)} · conf ${fmtNum(e.max_conf, 2)}`;
 
+/** An event of one run, or (from /api/events) of any run, carrying its own snapshot folder. */
+type GridEvent = RunEvent & { rel_dir?: string | null };
+
 interface Props {
-  events: RunEvent[];
-  /** RunDetail.rel_dir; null (out_dir outside the served root) → no images. */
+  events: GridEvent[];
+  /** RunDetail.rel_dir; null (out_dir outside the served root) → no images. An event's own rel_dir wins. */
   relDir: string | null;
+  /** Label events by wall-clock time (events across runs) instead of video time. */
+  clock?: boolean;
 }
 
 /** Events as a grid: snapshot (opens large), level, video time and note. Items are open tiles, not cards. */
-export function EventGrid({ events, relDir }: Props) {
-  const [open, setOpen] = useState<RunEvent | null>(null);
+export function EventGrid({ events, relDir, clock = false }: Props) {
+  const [open, setOpen] = useState<GridEvent | null>(null);
   if (events.length === 0) {
     return <EmptyState icon={Images} title="Chưa có sự kiện" hint="Mỗi lần mức cảnh báo thay đổi sẽ được ghi lại kèm ảnh." />;
   }
-  const src = (e: RunEvent) => (relDir && e.snapshot_path ? fileUrl(relDir, e.snapshot_path) : null);
+  const src = (e: GridEvent) => {
+    const dir = e.rel_dir !== undefined ? e.rel_dir : relDir;
+    return dir && e.snapshot_path ? fileUrl(dir, e.snapshot_path) : null;
+  };
+  const when = (e: GridEvent) => (clock ? fmtDateTime(e.ts) : fmtT(e.t_video));
   const big = open && src(open);
 
   return (
@@ -51,7 +60,7 @@ export function EventGrid({ events, relDir }: Props) {
       <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
         {events.map((e) => {
           const url = src(e);
-          const t = fmtT(e.t_video);
+          const t = when(e);
           return (
             <li key={e.id} className="min-w-0">
               {url ? (
@@ -81,7 +90,7 @@ export function EventGrid({ events, relDir }: Props) {
 
       <Dialog
         open={!!big}
-        title={open ? `Sự kiện lúc ${fmtT(open.t_video)}` : ""}
+        title={open ? `Sự kiện lúc ${when(open)}` : ""}
         onClose={() => setOpen(null)}
         size="lg"
         footer={
@@ -95,7 +104,7 @@ export function EventGrid({ events, relDir }: Props) {
       >
         {open && big && (
           <div className="flex flex-col gap-3">
-            <img src={big} alt={`Ảnh lúc ${fmtT(open.t_video)}`} className="max-h-[60dvh] w-full rounded-md bg-sunken object-contain" />
+            <img src={big} alt={`Ảnh lúc ${when(open)}`} className="max-h-[60dvh] w-full rounded-md bg-sunken object-contain" />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <EventLevel level={open.level} />
               <span className="text-sm text-muted">{noteOf(open)}</span>

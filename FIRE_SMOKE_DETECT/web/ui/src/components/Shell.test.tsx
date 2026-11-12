@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { SCENARIOS } from "../../mock/fixtures";
 import type { StatusResponse } from "../api/types";
+import type { Tab } from "../hooks/useHashTab";
 import { Shell } from "./Shell";
 import type { Alarm } from "./StatusBar";
 
@@ -8,10 +9,13 @@ const alarm = (o: Partial<Alarm> = {}): Alarm => ({
   enabled: false, silenced: false, enable: vi.fn(), silence: vi.fn(), mute: vi.fn(), ...o,
 });
 
-function renderShell(statusResp: StatusResponse | null, o: { offline?: boolean; alarm?: Alarm; alarmActive?: boolean } = {}) {
+function renderShell(
+  statusResp: StatusResponse | null,
+  o: { offline?: boolean; alarm?: Alarm; alarmActive?: boolean; tab?: Tab } = {},
+) {
   return render(
     <Shell
-      tab="history"
+      tab={o.tab ?? "history"}
       theme="system"
       setTheme={vi.fn()}
       statusResp={statusResp}
@@ -37,6 +41,46 @@ describe("Shell", () => {
     }
     fireEvent.click(screen.getByRole("link", { name: "Bỏ qua tới nội dung" }));
     expect(document.activeElement).toBe(document.getElementById("main"));
+  });
+
+  it("the sidebar lists the six destinations in order", () => {
+    renderShell(SCENARIOS.idle);
+    const [side] = screen.getAllByRole("navigation", { name: "Điều hướng chính" });
+    expect(within(side).getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "Tổng quan", "Giám sát trực tiếp", "Kiểm thử video", "Lịch sử", "Mô hình", "Quay video",
+    ]);
+  });
+
+  it("phone nav: four links plus “Thêm”, which opens Mô hình / Quay video and closes on Esc", () => {
+    renderShell(SCENARIOS.idle, { tab: "models" });
+    const bottom = screen.getAllByRole("navigation", { name: "Điều hướng chính" })[1];
+    expect(within(bottom).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
+      "#/overview", "#/live", "#/video", "#/history",
+    ]);
+    const more = within(bottom).getByRole("button", { name: /Thêm/ });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(more).toHaveAttribute("data-current", "true"); // the current page sits behind it
+    fireEvent.click(more);
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    const menu = within(bottom).getByRole("list", { name: "Mục khác" });
+    expect(within(menu).getByRole("link", { name: "Mô hình" })).toHaveAttribute("aria-current", "page");
+    expect(within(menu).getByRole("link", { name: "Quay video" })).toHaveAttribute("href", "#/record");
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(within(bottom).queryByRole("list", { name: "Mục khác" })).toBeNull();
+    expect(document.activeElement).toBe(more);
+  });
+
+  it("phone nav: picking an item or clicking outside closes the menu", () => {
+    renderShell(SCENARIOS.idle);
+    const bottom = screen.getAllByRole("navigation", { name: "Điều hướng chính" })[1];
+    const more = within(bottom).getByRole("button", { name: /Thêm/ });
+    fireEvent.click(more);
+    fireEvent.click(within(bottom).getByRole("link", { name: "Quay video" }));
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(more);
+    fireEvent.pointerDown(document.body);
+    expect(more).toHaveAttribute("aria-expanded", "false");
   });
 
   it("collapses the sidebar and remembers it", () => {

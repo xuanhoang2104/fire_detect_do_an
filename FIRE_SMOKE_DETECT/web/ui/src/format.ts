@@ -23,3 +23,20 @@ export function fmtDateTime(ts: number | null | undefined): string {
   const d = new Date(ts * 1000);
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/** Epoch seconds → local "HH:mm"; null → "–". */
+export function fmtClock(ts: number | null | undefined): string {
+  if (ts == null) return "–";
+  const d = new Date(ts * 1000);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Age in seconds → "vừa xong" / "N phút trước" / "N giờ trước" / "N ngày trước"; null → "–". */
+export function fmtAgo(sec: number | null | undefined): string {
+  if (sec == null) return "–";
+  const m = Math.floor(Math.max(0, sec) / 60);
+  if (m < 1) return "vừa xong";
+  if (m < 60) return `${m} phút trước`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h} giờ trước` : `${Math.floor(h / 24)} ngày trước`;
+}

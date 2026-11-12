@@ -9,6 +9,14 @@ describe("EventGrid", () => {
     expect(img).toHaveAttribute("src", "/api/files/40_video/events/0002_000031s_danger.jpg");
   });
 
+  it("events across runs: each event's own rel_dir, and the wall-clock time with `clock`", () => {
+    const ts = new Date(2026, 10, 12, 9, 7).getTime() / 1000;
+    const e = { ...runDetail.events[0], ts, t_video: null, rel_dir: "42_live" };
+    render(<EventGrid events={[e]} relDir={null} clock />);
+    const img = screen.getByRole("img", { name: "Ảnh lúc 12/11 09:07" });
+    expect(img.getAttribute("src")).toMatch(/^\/api\/files\/42_live\//);
+  });
+
   it("encodes each path segment but keeps the slashes", () => {
     const e = { ...runDetail.events[0], snapshot_path: "events/a b#1.jpg" };
     render(<EventGrid events={[e]} relDir="41 live" />);

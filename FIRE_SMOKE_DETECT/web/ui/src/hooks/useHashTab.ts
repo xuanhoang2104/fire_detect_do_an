@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Tab = "live" | "video" | "history" | "record";
-const TABS: readonly Tab[] = ["live", "video", "history", "record"];
+export type Tab = "overview" | "live" | "video" | "history" | "models" | "record" | "tv";
+const TABS: readonly Tab[] = ["overview", "live", "video", "history", "models", "record", "tv"];
 
 const KEY = "fw.tab";
 
@@ -25,9 +25,9 @@ function remember(t: Tab) {
   }
 }
 
-/** Current tab from `location.hash` (`#/live`), else localStorage["fw.tab"], else "live". */
+/** Current tab from `location.hash` (`#/live`), else localStorage["fw.tab"], else "overview" (also for "#/" or an unknown hash). */
 export function useHashTab(): [Tab, (t: Tab) => void] {
-  const [tab, setTabState] = useState<Tab>(() => fromHash() ?? remembered() ?? "live");
+  const [tab, setTabState] = useState<Tab>(() => fromHash() ?? remembered() ?? "overview");
 
   useEffect(() => {
     // Put the initial tab in the URL without adding a history entry.

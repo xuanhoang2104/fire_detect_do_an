@@ -8,10 +8,23 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("useHashTab", () => {
-  it("defaults to live and writes it to the hash", () => {
+  it("defaults to overview and writes it to the hash", () => {
     const { result } = renderHook(() => useHashTab());
-    expect(result.current[0]).toBe("live");
-    expect(location.hash).toBe("#/live");
+    expect(result.current[0]).toBe("overview");
+    expect(location.hash).toBe("#/overview");
+  });
+
+  it("a bare #/ or unknown hash opens overview unless a tab is remembered", () => {
+    history.replaceState(null, "", "/#/");
+    expect(renderHook(() => useHashTab()).result.current[0]).toBe("overview");
+    history.replaceState(null, "", "/#/nope");
+    localStorage.setItem("fw.tab", "live");
+    expect(renderHook(() => useHashTab()).result.current[0]).toBe("live");
+  });
+
+  it("knows the overview and models tabs", () => {
+    history.replaceState(null, "", "/#/models");
+    expect(renderHook(() => useHashTab()).result.current[0]).toBe("models");
   });
 
   it("reads the tab from the hash", () => {
@@ -30,7 +43,7 @@ describe("useHashTab", () => {
   it("ignores a remembered value that is not a tab", () => {
     localStorage.setItem("fw.tab", "settings");
     const { result } = renderHook(() => useHashTab());
-    expect(result.current[0]).toBe("live");
+    expect(result.current[0]).toBe("overview");
   });
 
   it("setTab updates state, hash and localStorage", () => {
@@ -65,7 +78,7 @@ describe("useHashTab", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
     const { result } = renderHook(() => useHashTab());
-    expect(result.current[0]).toBe("live");
+    expect(result.current[0]).toBe("overview");
     act(() => result.current[1]("history"));
     expect(result.current[0]).toBe("history");
   });

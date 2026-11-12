@@ -33,7 +33,23 @@ describe("App", () => {
   it("a finished run's leftover status does not alarm", async () => {
     serve(SCENARIOS.error);
     render(<App />);
-    await screen.findByText("Không có phiên nào đang chạy");
+    await screen.findAllByText("Không có phiên nào đang chạy");
     expect(document.title).toBe("FireWatch");
+  });
+
+  it("opens AlarmOverlay in any tab when active run is in danger", async () => {
+    history.replaceState(null, "", "/#/history");
+    serve(SCENARIOS.danger);
+    render(<App />);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Thu nhỏ" })).toBeInTheDocument();
+  });
+
+  it("renders TvView without Shell when hash is #/tv", async () => {
+    history.replaceState(null, "", "/#/tv");
+    serve(SCENARIOS.danger);
+    render(<App />);
+    expect(await screen.findByText("FireWatch · Trình chiếu giám sát")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Điều hướng chính" })).toBeNull();
   });
 });

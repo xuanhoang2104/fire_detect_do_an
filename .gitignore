@@ -9,6 +9,7 @@
 !/review1.1.pdf
 !/review1.1_EN.pdf
 !/00 Bảng Mô Tả Dataset (Dataset Metadata).xlsx
+!/1_CHAY_FIREWATCH.bat
 
 # FIRE_SMOKE_DETECT: data and outputs (its own .gitignore also drops .venv, .env, *.local.yaml, videos, weights).
 # Weights are added on purpose with `git add -f` (runs/detect/<model>/weights, models/, weights/, F(C)/).

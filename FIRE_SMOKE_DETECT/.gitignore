@@ -13,8 +13,8 @@ data/positives/
 !**/.gitkeep
 
 # Model weights & ket qua train
-models/
-runs/
+/models/
+/runs/
 *.pt
 *.onnx
 

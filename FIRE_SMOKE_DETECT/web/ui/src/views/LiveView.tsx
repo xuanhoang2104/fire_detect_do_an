@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Play, Square } from "lucide-react";
+import { Maximize2, Play, Square } from "lucide-react";
 import { api } from "../api/client";
 import type { Run, RunDetail, RunState } from "../api/types";
 import { AlertBanner } from "../alert/AlertBanner";
@@ -9,7 +9,10 @@ import type { EngineModelValue } from "../components/EngineModelFields";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
 import { PageHeader } from "../components/PageHeader";
 import { RunStats } from "../components/RunStats";
-import { BTN_DANGER_LG, BTN_PRIMARY_LG, FORM_BODY, FORM_CARD, FORM_FOOTER } from "../components/ui";
+import { BTN_DANGER_LG, BTN_PRIMARY_LG, BTN_SECONDARY, CARD, FORM_BODY, FORM_CARD, FORM_FOOTER, SECTION_TITLE } from "../components/ui";
+import { LevelTimeline } from "../components/live/LevelTimeline";
+import { RatioChart } from "../components/live/RatioChart";
+import { PipelineDiagram } from "../components/live/PipelineDiagram";
 import { CameraPanel } from "./CameraPanel";
 import { DetectionSection } from "./DetectionSection";
 import { LiveEvents } from "./LiveEvents";
@@ -26,7 +29,7 @@ const START_GUARD_POLLS = 3;
  * events on the left, settings on the right. Phones: banner first (DOM order),
  * then figures, picture, settings, events. The settings' action bar stays pinned in view.
  */
-export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
+export function LiveView({ statusResp, offline, refreshStatus, history }: ViewProps) {
   const active = statusResp?.active ?? null;
   const liveRun = active?.kind === "live" ? active : null;
   const videoRun = active?.kind === "video" ? active : null;
@@ -126,6 +129,20 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
       <PageHeader
         title="Giám sát trực tiếp"
         description="Xem camera theo thời gian thực và cảnh báo ngay khi phát hiện lửa hoặc khói."
+        aside={
+          <a
+            href="#/tv"
+            onClick={(e) => {
+              e.preventDefault();
+              location.hash = "#/tv";
+              void document.documentElement.requestFullscreen?.().catch(() => {});
+            }}
+            className={`${BTN_SECONDARY} hidden sm:inline-flex`}
+          >
+            <Maximize2 size={16} aria-hidden="true" />
+            Trình chiếu
+          </a>
+        }
       />
       <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_auto_1fr]">
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
@@ -146,6 +163,29 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
           videoRunning={!!videoRun}
           className="min-w-0 lg:col-start-1 lg:row-start-3"
         />
+
+        {/* Diễn biến 10 phút */}
+        <section aria-labelledby="live-timeline-h" className={`${CARD} p-5 md:p-6 min-w-0 lg:col-start-1`}>
+          <h2 id="live-timeline-h" className={`${SECTION_TITLE} mb-4`}>
+            Diễn biến 10 phút
+          </h2>
+          <div className="flex flex-col gap-6">
+            <LevelTimeline samples={history ?? []} />
+            <RatioChart samples={history ?? []} />
+          </div>
+        </section>
+
+        {/* Luồng xử lý */}
+        <section aria-labelledby="live-pipeline-h" className={`${CARD} p-5 md:p-6 min-w-0 lg:col-start-1`}>
+          <h2 id="live-pipeline-h" className={`${SECTION_TITLE} mb-4`}>
+            Luồng xử lý (Cascaded Edge AI)
+          </h2>
+          <PipelineDiagram
+            frame={live?.frame ?? null}
+            yoloRatio={live?.yolo_ratio ?? null}
+            level={live?.level ?? null}
+          />
+        </section>
 
         <form
           onSubmit={start}

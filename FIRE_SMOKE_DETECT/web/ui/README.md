@@ -40,6 +40,18 @@ npm run lint        # eslint
 npm run build       # typecheck + vite build -> static/app
 ```
 
+## Các trang và điều hướng
+
+Giao diện hỗ trợ 6 trang chính và 1 chế độ trình chiếu chuyên dụng:
+- **`#/overview` (Tổng quan):** Màn hình mở đầu tổng hợp trạng thái thời gian thực (`StatusHero`), camera trực tiếp, 4 chỉ số 24 giờ, dải thời gian 24 giờ SVG (`DayTimeline`), và lưới ảnh sự kiện (`EventGrid`).
+- **`#/live` (Giám sát trực tiếp):** Xem trực tiếp camera, dải mức 10 phút (`LevelTimeline`), biểu đồ sóng tỉ lệ lửa/khói (`RatioChart`), sơ đồ luồng Cascaded Edge AI (`PipelineDiagram`), và nút "Trình chiếu" TV.
+- **`#/video` (Kiểm thử video):** Chọn video hoặc luồng RTSP, biểu đồ diễn biến thời gian thực khi chạy, lưới sự kiện và kết quả phân tích.
+- **`#/history` (Lịch sử):** Bảng tổng hợp các phiên chạy và chi tiết các sự kiện cảnh báo.
+- **`#/models` (Mô hình):** Danh mục trọng số YOLO kèm thanh so sánh độ thu hồi (Recall) theo từng tập kiểm thử (Ảnh màu, Ảnh xám, Hồng ngoại thật, D-Fire) và danh sách động cơ suy luận.
+- **`#/record` (Quay video):** Thu thập dữ liệu video từ camera và lưu trữ theo phiên.
+- **`#/tv` (Trình chiếu toàn màn hình):** Layout Dark mode độc lập không sidebar, tối ưu cho phòng điều hành và máy chiếu, tích hợp đồng hồ số và bảng telemetry 4 chỉ số.
+- **`AlarmOverlay` & `DangerViewportBorder`:** Tự động kích hoạt modal cảnh báo toàn màn hình và viền đỏ chu vi viewport trên bất kỳ trang nào khi hệ thống phát hiện mức Nguy hiểm.
+
 ## Hệ thống thiết kế
 
 - Màu thương hiệu **#94C7DC** chỉ dùng cho hành động chính, mục đang chọn và viền focus. Không dùng để biểu thị mức cảnh báo.

@@ -9,7 +9,10 @@ import type { EngineModelValue } from "../components/EngineModelFields";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
 import { PageHeader } from "../components/PageHeader";
 import { RunStats } from "../components/RunStats";
-import { BTN_DANGER_LG, BTN_PRIMARY_LG, FORM_BODY, FORM_CARD, FORM_FOOTER } from "../components/ui";
+import { BTN_DANGER_LG, BTN_PRIMARY_LG, CARD, FORM_BODY, FORM_CARD, FORM_FOOTER, SECTION_TITLE } from "../components/ui";
+import { LevelTimeline } from "../components/live/LevelTimeline";
+import { RatioChart } from "../components/live/RatioChart";
+import { PipelineDiagram } from "../components/live/PipelineDiagram";
 import { DetectionSection } from "./DetectionSection";
 import type { ViewProps } from "./types";
 import { VideoResult } from "./VideoResult";
@@ -29,7 +32,7 @@ const ROW_START: Record<number, string> = { 1: "lg:row-start-1", 2: "lg:row-star
  * Same frame as Giám sát trực tiếp: while a test runs its four headline figures lead (from lg up; after the banner
  * on phones), the stage or result on the left, settings with a pinned action bar on the right.
  */
-export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRun = null }: ViewProps) {
+export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRun = null, history }: ViewProps) {
   const active = statusResp?.active ?? null;
   const videoRun = active?.kind === "video" ? active : null;
   const liveRun = active?.kind === "live" ? active : null;
@@ -159,7 +162,33 @@ export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRu
           {showResult ? (
             <VideoResult key={resultRun} runId={resultRun} onLoaded={onResult} />
           ) : (
-            <VideoStage st={vs} runId={videoId} liveRunning={!!liveRun} />
+            <div className="flex flex-col gap-4">
+              <VideoStage st={vs} runId={videoId} liveRunning={!!liveRun} />
+              {videoRun && (
+                <>
+                  <section aria-labelledby="video-timeline-h" className={`${CARD} p-5 md:p-6 min-w-0`}>
+                    <h2 id="video-timeline-h" className={`${SECTION_TITLE} mb-4`}>
+                      Diễn biến 10 phút
+                    </h2>
+                    <div className="flex flex-col gap-6">
+                      <LevelTimeline samples={history ?? []} />
+                      <RatioChart samples={history ?? []} />
+                    </div>
+                  </section>
+
+                  <section aria-labelledby="video-pipeline-h" className={`${CARD} p-5 md:p-6 min-w-0`}>
+                    <h2 id="video-pipeline-h" className={`${SECTION_TITLE} mb-4`}>
+                      Luồng xử lý (Cascaded Edge AI)
+                    </h2>
+                    <PipelineDiagram
+                      frame={vs?.frame ?? null}
+                      yoloRatio={vs?.yolo_ratio ?? null}
+                      level={vs?.level ?? null}
+                    />
+                  </section>
+                </>
+              )}
+            </div>
           )}
         </div>
 

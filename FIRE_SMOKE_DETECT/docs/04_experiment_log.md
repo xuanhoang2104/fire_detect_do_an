@@ -1018,3 +1018,24 @@ Nhánh `feature/ui-redesign` (tách từ `Hoang`). Spec: `docs/superpowers/specs
 **Còn dang dở / lưu ý**
 - Engine v2 khi kiểm thử video: nhãn "Dữ liệu cũ" có thể hiện 15–60 s lúc máy chủ v2 nạp model (chưa có khung đầu).
 - `alert/manager.py` vẫn là khung `NotImplementedError`; Telegram chưa báo khi hạ Nghi ngờ → An toàn.
+
+---
+
+## App FireWatch — Nâng cấp UI Showcase & Báo động toàn màn hình (Chat B, 12/11/2026)
+
+Nhánh `feature/ui-redesign`. Spec: `docs/superpowers/specs/2026-11-12-ui-showcase-features-design.md`.
+
+**Đã hoàn thành:**
+- Trang Tổng quan (`#/overview`): thẻ trạng thái `StatusHero` (tương phản cao, hỗ trợ "Nguy hiểm (đã chốt) · Mất camera"), camera trực tiếp thu nhỏ, 4 thẻ chỉ số 24 giờ, dải thời gian 24 giờ SVG (`DayTimeline`), lưới 6 ảnh sự kiện mới nhất (`EventGrid`).
+- Trang Mô hình (`#/models`): hiển thị toàn bộ model YOLO kèm thanh ngang recall lửa/khói theo từng tập kiểm thử (Ảnh màu, Ảnh xám, Hồng ngoại thật, D-Fire) và danh sách động cơ suy luận (Inference Engines).
+- Tab Giám sát & Kiểm thử: dải mức 10 phút SVG (`LevelTimeline`), biểu đồ sóng tỉ lệ lửa/khói 2 đường SVG (`RatioChart`), sơ đồ luồng Cascaded Edge AI (`PipelineDiagram`) hiển thị độ trễ từng tầng thời gian thực.
+- Báo động khẩn cấp (`AlarmOverlay`): tự động mở modal cảnh báo toàn màn hình khi có nguy cơ cháy nổ kèm hình ảnh camera, lý do và nút xác nhận an toàn (Ack); viền đỏ chu vi màn hình (`DangerViewportBorder`).
+- Chế độ Trình chiếu (`#/tv`): giao diện Dark mode không sidebar tối ưu cho màn hình lớn của phòng điều hành hoặc máy chiếu bảo vệ đồ án, kèm đồng hồ số và bảng telemetry 4 chỉ số.
+- Backend: `/api/status` bổ sung khối `frame` (thông số từng tầng); bổ sung endpoint `GET /api/events`.
+
+**Số đo kiểm thử:**
+- vitest: **275 passed** (37 test suites), 0 lỗi.
+- pytest: **50 passed** (app API & store worker), 0 lỗi.
+- Kiểm định độ tương phản: **46 passed** (đạt chuẩn WCAG 2.1 AA/AAA trên cả 2 theme).
+- TypeScript & ESLint: **0 lỗi, 0 cảnh báo**.
+
