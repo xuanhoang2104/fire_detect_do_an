@@ -237,3 +237,28 @@ def test_serves_new_ui_and_legacy(env):
 def test_root_falls_back_to_legacy_without_build(env, monkeypatch, tmp_path):
     monkeypatch.setattr(api, "APP_DIR", tmp_path / "missing")
     assert "app.js" in env["client"].get("/").text
+
+
+def test_events_endpoint_lists_recent_events_across_runs(env):
+    from firesmoke.app.store import Store
+    store = Store(env["root"] / "runs" / "detect" / "app" / "firewatch.db")
+    now = time.time()
+    run_a = store.create_run(kind="video", source="old.mp4", model="m", decider="simple", conf=0.25,
+                             out_dir=str(env["root"] / "runs" / "detect" / "app" / "a"))
+    run_b = store.create_run(kind="live", source="rtsp://admin:***@192.168.1.3:554/H.264", model="m",
+                             decider="simple", conf=0.25,
+                             out_dir=str(env["root"] / "runs" / "detect" / "app" / "b"))
+    store.add_event(run_a, level="danger")
+    store.add_event(run_b, level="suspicious")
+    store.add_event(run_b, level="danger")
+    store._conn.execute("UPDATE events SET ts = ? WHERE run_id = ?", (now - 2 * 86400, run_a))
+    store._conn.execute("UPDATE events SET ts = ? WHERE run_id = ? AND level = 'suspicious'", (now - 60, run_b))
+    store._conn.execute("UPDATE events SET ts = ? WHERE run_id = ? AND level = 'danger'", (now - 30, run_b))
+    store._conn.commit()
+    r = env["client"].get("/api/events").json()["events"]
+    assert [e["level"] for e in r] == ["danger", "suspicious"]  # moi nhat truoc, bo su kien > 24 h
+    assert {"run_kind", "run_source", "rel_dir"} <= r[0].keys() and "run_out_dir" not in r[0]
+    assert "secret" not in json.dumps(r)
+    assert len(env["client"].get("/api/events?since=0&limit=1").json()["events"]) == 1
+    assert env["client"].get("/api/events?limit=0").status_code == 422
+    assert env["client"].get("/api/events?limit=1001").status_code == 422

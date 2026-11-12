@@ -28,7 +28,7 @@ from pathlib import Path
 import asyncio
 
 import psutil
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -315,6 +315,16 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
     def api_runs(limit: int = 50):
         active_run()  # don cac lan chay co worker da chet
         return {"runs": store.list_runs(limit)}
+
+    @app.get("/api/events")
+    def api_events(since: float | None = None, limit: int = Query(200, ge=1, le=1000)):
+        since = time.time() - 86400 if since is None else since  # mac dinh 24 gio gan nhat
+        out = []
+        for e in store.list_recent_events(since, limit):
+            out_dir = e.pop("run_out_dir")
+            e["rel_dir"] = _rel(Path(out_dir), out_root) if out_dir else None
+            out.append(e)
+        return {"events": out}
 
     @app.get("/api/runs/{run_id}")
     def api_run(run_id: int):

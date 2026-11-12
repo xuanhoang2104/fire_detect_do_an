@@ -204,6 +204,7 @@ class _Recorder:
         self.first_alert_t: float | None = None
         self.n_events = 0
         self.last_decision = None
+        self.last_frame: dict | None = None  # so lieu cac tang cua khung gan nhat
         self.camera_ip = discovery.ip_of(job.source) if job.kind == "live" else None
         self.state = "running"
         self.message = ""
@@ -254,6 +255,9 @@ class _Recorder:
             self._camera_lost_notified = False
         self.t_rel = timestamp - self.t_first if self.job.kind == "live" else timestamp
         self.frames += 1
+        self.last_frame = {"gate": bool(result.gate_triggered), "n_det": len(result.detections),
+                           "tier0_ms": round(result.tier0_ms, 1), "tier1_ms": round(result.tier1_ms, 1),
+                           "tier2_ms": round(result.tier2_ms, 1)}
         if result.decision is not None:
             self.last_decision = result.decision
 
@@ -356,6 +360,7 @@ class _Recorder:
             "smoke_ratio": round(d.smoke_ratio, 3) if d else None,
             "max_level": self.max_level.label, "events": self.n_events,
             "camera_ip": self.camera_ip,
+            "frame": self.last_frame,
             "telegram": None if self.alerter is None else (
                 "loi: " + self.alerter.last_error if self.alerter.last_error else "on"),
         }

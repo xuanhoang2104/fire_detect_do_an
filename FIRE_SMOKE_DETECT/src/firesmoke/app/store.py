@@ -156,6 +156,14 @@ class Store:
         return int(cur.lastrowid)
 
     @_locked
+    def list_recent_events(self, since: float, limit: int) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT e.*, r.kind AS run_kind, r.source AS run_source, r.out_dir AS run_out_dir "
+            "FROM events e JOIN runs r ON r.id = e.run_id WHERE e.ts >= ? ORDER BY e.ts DESC, e.id DESC LIMIT ?",
+            (since, limit)).fetchall()
+        return [dict(r) for r in rows]
+
+    @_locked
     def list_events(self, run_id: int) -> list[dict]:
         rows = self._conn.execute("SELECT * FROM events WHERE run_id = ? ORDER BY id", (run_id,)).fetchall()
         return [dict(r) for r in rows]

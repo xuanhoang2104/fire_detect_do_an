@@ -445,3 +445,36 @@ def test_overlay_colors_follow_ui_palette():
     assert LEVEL_TEXT_COLORS[Level.SUSPICIOUS] == (33, 29, 26)        # chu dam #1A1D21 tren vang
     assert LEVEL_TEXT_COLORS[Level.DANGER] == (255, 255, 255)
     assert BOX_COLORS["smoke"] == (224, 224, 224)                     # khong trung mau brand #94C7DC
+
+
+class _StubPipeline:
+    def get_stats(self):
+        return {"compute_saved": 0.0, "mean_total_ms": 0.0}
+
+
+def _recorder(tmp_path):
+    from firesmoke.app.worker import _Recorder
+    st = Store(tmp_path / "r.db")
+    out = tmp_path / "out"
+    rid = st.create_run(kind="video", source="x.mp4", model="fake", decider="simple", conf=0.25,
+                        out_dir=str(out))
+    job = Job(run_id=rid, kind="video", source="x.mp4", out_dir=out, live_dir=tmp_path / "_live")
+    return _Recorder(job, st, _StubPipeline(), None, 10.0), tmp_path / "_live"
+
+
+def test_status_reports_last_frame_tiers(tmp_path):
+    from firesmoke.cascade.pipeline import CascadeResult
+    rec, live = _recorder(tmp_path)
+    dets = [Detection("fire", 0.9, (1.0, 1.0, 5.0, 5.0)), Detection("smoke", 0.8, (2.0, 2.0, 6.0, 6.0))]
+    result = CascadeResult(timestamp=1.0, gate_triggered=True, detections=dets, decision=None,
+                           tier0_ms=1.234, tier1_ms=17.81, tier2_ms=0.55)
+    rec.on_frame(np.zeros((96, 160, 3), np.uint8), result, 1.0)
+    rec.write_status()
+    st = json.loads((live / "status.json").read_text(encoding="utf-8"))
+    assert st["frame"] == {"gate": True, "n_det": 2, "tier0_ms": 1.2, "tier1_ms": 17.8, "tier2_ms": 0.6}
+
+
+def test_status_frame_null_before_first_frame(tmp_path):
+    rec, live = _recorder(tmp_path)
+    rec.write_status()
+    assert json.loads((live / "status.json").read_text(encoding="utf-8"))["frame"] is None
