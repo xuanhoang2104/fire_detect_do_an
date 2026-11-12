@@ -10,8 +10,8 @@ import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
-import type { RecordFile, RecordStatus } from "../src/api/types";
-import { SCENARIOS, camera, models, record, runDetail, runs, videos } from "./fixtures.ts";
+import type { RecordFile, RecordStatus, StatusResponse } from "../src/api/types";
+import { SCENARIOS, camera, models, recentEvents, record, runDetail, runs, videos } from "./fixtures.ts";
 
 function send(res: ServerResponse, code: number, body: unknown) {
   res.statusCode = code;
@@ -26,6 +26,22 @@ function readBody(req: IncomingMessage): Promise<string> {
     req.on("end", () => resolve(raw));
     req.on("error", () => resolve(raw));
   });
+}
+
+/** Dev-only: make a running scenario's ratios and Tier 0 gate drift with the clock so live charts have a shape. */
+function animated(resp: StatusResponse): StatusResponse {
+  const st = resp.status;
+  if (!resp.active || !st || st.state !== "running" || st.stale || st.fire_ratio == null || !st.frame) return resp;
+  const t = Date.now() / 1000;
+  const w = 0.5 + 0.5 * Math.sin(t / 7);
+  const vary = (base: number, floor: number) => Math.round((base > 0 ? base * (0.75 + 0.25 * w) : floor * w) * 1000) / 1000;
+  return {
+    ...resp,
+    status: {
+      ...st, fire_ratio: vary(st.fire_ratio, 0.03), smoke_ratio: vary(st.smoke_ratio ?? 0, 0.05),
+      frame: { ...st.frame, gate: Math.sin(t / 5) > -0.3, n_det: Math.round(w * 3) },
+    },
+  };
 }
 
 export function mockApi(): Plugin {
@@ -110,7 +126,12 @@ export function mockApi(): Plugin {
         }
 
         if (p === "/api/status") {
-          return offline ? send(res, 503, { detail: "mock offline" }) : send(res, 200, SCENARIOS[scenario]);
+          return offline ? send(res, 503, { detail: "mock offline" }) : send(res, 200, animated(SCENARIOS[scenario]));
+        }
+        if (p === "/api/events") {
+          const limit = Number(url.searchParams.get("limit")) || recentEvents.events.length;
+          const since = Number(url.searchParams.get("since")) || 0;
+          return send(res, 200, { events: recentEvents.events.filter((e) => e.ts >= since).slice(0, limit) });
         }
         if (p === "/api/models") return send(res, 200, models);
         if (p === "/api/videos") return send(res, 200, videos);

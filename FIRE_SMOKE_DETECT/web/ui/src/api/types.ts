@@ -35,6 +35,17 @@ export interface Status {
   telegram?: string | null;
   heartbeat_age?: number | null;
   stale?: boolean;
+  /** Last processed frame; null before the first frame. */
+  frame?: FrameInfo | null;
+}
+
+/** Per-frame cascade info in /api/status (gate = Tier 0 let the frame through). */
+export interface FrameInfo {
+  gate: boolean;
+  n_det: number;
+  tier0_ms: number;
+  tier1_ms: number;
+  tier2_ms: number;
 }
 
 /** worker.close() summary; `{}` while the run is still running. */
@@ -95,6 +106,17 @@ export interface RunEvent {
   note?: string | null;
   notified?: number;
   acked_at?: number | null;
+}
+
+/** GET /api/events: newest events across runs, with their run's kind/source and snapshot folder. */
+export interface RecentEvent extends RunEvent {
+  run_kind: RunKind;
+  run_source: string;
+  rel_dir: string | null;
+}
+
+export interface EventsResponse {
+  events: RecentEvent[];
 }
 
 export interface MinuteStat {

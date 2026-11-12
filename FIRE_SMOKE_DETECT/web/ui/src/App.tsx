@@ -6,6 +6,7 @@ import { useDocumentAlert } from "./alert/useDocumentAlert";
 import { Shell } from "./components/Shell";
 import { useAlarm } from "./hooks/useAlarm";
 import { useEndedVideoRun } from "./hooks/useEndedVideoRun";
+import { useStatusHistory } from "./hooks/useStatusHistory";
 import { useHashTab, type Tab } from "./hooks/useHashTab";
 import { usePoll } from "./hooks/usePoll";
 import { useTheme } from "./hooks/useTheme";
@@ -28,6 +29,7 @@ export default function App() {
   const fetchStatus = useCallback((signal: AbortSignal) => api<StatusResponse>("/api/status", { signal }), []);
   const { data: statusResp, offline, refresh } = usePoll(fetchStatus, 1000);
   const endedVideoRun = useEndedVideoRun(statusResp);
+  const history = useStatusHistory(statusResp, offline);
 
   // /api/status keeps returning the last status.json after a run ends; only a running session can alarm.
   const live = statusResp?.active ? statusResp.status : null;
@@ -46,7 +48,7 @@ export default function App() {
       alarm={alarm}
       alarmActive={alarmActive}
     >
-      <View statusResp={statusResp} offline={offline} refreshStatus={refresh} endedVideoRun={endedVideoRun} />
+      <View statusResp={statusResp} offline={offline} refreshStatus={refresh} endedVideoRun={endedVideoRun} history={history} />
     </Shell>
   );
 }

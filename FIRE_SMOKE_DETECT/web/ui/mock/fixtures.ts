@@ -1,6 +1,6 @@
 /** Fixtures for the dev-only mock API (`npx vite --mode mock`). Shapes follow src/api/types.ts. */
 import type {
-  CameraInfo, LevelName, ModelsResponse, RecordResponse, Run, RunDetail, RunEvent,
+  CameraInfo, LevelName, ModelsResponse, RecordResponse, RecentEvent, Run, RunDetail, RunEvent,
   RunsResponse, Status, StatusResponse, VideosResponse,
 } from "../src/api/types";
 
@@ -23,7 +23,8 @@ function status(over: Partial<Status> = {}): Status {
     t: 754.2, duration: null, progress: null, frames: 11310, fps: 15.0, yolo_ratio: 0.214,
     mean_latency_ms: 18.6, level: "safe", observed: "safe", latched: false, clear_for_sec: null,
     reason: "", fire_ratio: 0, smoke_ratio: 0, max_level: "safe", events: 1,
-    camera_ip: "192.168.1.64", telegram: "on", heartbeat_age: 0.4, stale: false, ...over,
+    camera_ip: "192.168.1.64", telegram: "on", heartbeat_age: 0.4, stale: false,
+    frame: { gate: true, n_det: 1, tier0_ms: 1.2, tier1_ms: 17.4, tier2_ms: 0.6 }, ...over,
   };
 }
 
@@ -48,7 +49,7 @@ export const SCENARIOS: Record<string, StatusResponse> = {
     state: "camera_lost", message: "Mất kết nối camera, đang thử lại", level: "danger", observed: null,
     latched: true, reason: "Lửa liên tục 2.1 s", fire_ratio: null, smoke_ratio: null, max_level: "danger", events: 4,
   }),
-  pending: live({ level: null, observed: null, reason: "", fire_ratio: null, smoke_ratio: null, frames: 12, t: 0.8 }),
+  pending: live({ level: null, observed: null, reason: "", fire_ratio: null, smoke_ratio: null, frames: 12, t: 0.8, frame: null }),
   stale: live({ heartbeat: NOW - 12, heartbeat_age: 12, stale: true }),
   // Worker.close("error", msg) writes state "error" + message; the run is no longer active, so
   // /api/status keeps returning the last status.json with stale=false.
@@ -77,6 +78,31 @@ export const SCENARIOS: Record<string, StatusResponse> = {
       smoke_ratio: 0.12, max_level: "danger", events: 2,
     }),
   },
+};
+
+/** GET /api/events: 14 events over the last 24 h, newest first, all three levels (timestamps relative to now). */
+const EV_PLAN: Array<[number, "safe" | "suspicious" | "danger", number, number, string | null]> = [
+  [0.1, "danger", 0.71, 0.55, "Lửa liên tục 2.1 s"], [0.4, "suspicious", 0.08, 0.42, "Khói nhẹ 3/5 khung"],
+  [1.2, "safe", 0, 0.02, null], [2.5, "danger", 0.66, 0.48, "Lửa liên tục 2.0 s"],
+  [3.1, "suspicious", 0.12, 0.4, "Lửa giảm"], [5, "suspicious", 0.05, 0.37, "Khói nhẹ 3/5 khung"],
+  [7, "safe", 0, 0, null], [9.5, "danger", 0.58, 0.61, "Lửa liên tục 2.4 s"],
+  [12, "suspicious", 0.1, 0.33, "Khói nhẹ 4/5 khung"], [15, "safe", 0, 0.01, null],
+  [17, "suspicious", 0.07, 0.45, "Khói nhẹ 3/5 khung"], [19.5, "danger", 0.8, 0.5, "Lửa liên tục 2.2 s"],
+  [21, "safe", 0, 0, null], [23.5, "suspicious", 0.09, 0.39, "Khói nhẹ 3/5 khung"],
+];
+export const recentEvents: { events: RecentEvent[] } = {
+  events: EV_PLAN.map(([hoursAgo, level, fire, smoke, note], i) => {
+    const t = 30 + i * 7;
+    return {
+      id: 100 - i, run_id: i % 2 === 0 ? 42 : 40, t_video: i % 2 === 0 ? null : t, ts: NOW - hoursAgo * 3600,
+      level, fire_ratio: fire, smoke_ratio: smoke, max_conf: fire > 0 ? 0.4 + fire / 2 : 0.31,
+      snapshot_path: `events/${String(i).padStart(4, "0")}_${String(t).padStart(6, "0")}s_${level}.jpg`, latency_ms: 19.3, note,
+      notified: level === "danger" ? 1 : 0, acked_at: null,
+      run_kind: i % 2 === 0 ? "live" : "video",
+      run_source: i % 2 === 0 ? "camera_192.168.1.64" : "DATA/eval/fire/kitchen_fire_01.mp4",
+      rel_dir: i % 2 === 0 ? "42_live" : "40_video",
+    };
+  }),
 };
 
 export const models: ModelsResponse = {
