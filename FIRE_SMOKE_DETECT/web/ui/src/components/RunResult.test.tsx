@@ -13,13 +13,13 @@ describe("RunResult", () => {
     expect(screen.getByRole("table")).toHaveClass("sr-only");
     expect(screen.getAllByRole("img", { name: /^Ảnh lúc/ })).toHaveLength(6);
     expect(screen.getByText("runs/detect/app/40_video")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Mở video kết quả" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Mở video trên máy chủ" })).toBeNull();
   });
 
   it("open-video button only when the view passes onOpenVideo", () => {
     const onOpenVideo = vi.fn();
     render(<RunResult detail={runDetail} onOpenVideo={onOpenVideo} />);
-    fireEvent.click(screen.getByRole("button", { name: "Mở video kết quả" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mở video trên máy chủ" }));
     expect(onOpenVideo).toHaveBeenCalledTimes(1);
   });
 

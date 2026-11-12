@@ -54,7 +54,7 @@ export function VideoResult({ runId, onLoaded, title, meta, reloadKey, className
     setOpening(true);
     try {
       await api(`/api/runs/${runId}/open`, { method: "POST" });
-      setOpenMsg({ kind: "ok", text: "Đã mở video kết quả trên máy này." });
+      setOpenMsg({ kind: "ok", text: "Đã mở video trên máy chủ." });
     } catch (e) {
       setOpenMsg(errorMsg(e));
     } finally {

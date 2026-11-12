@@ -250,15 +250,15 @@ describe("VideoTestView — running", () => {
 });
 
 describe("VideoTestView — result", () => {
-  it("when the video run ends, loads its result with chart, events and Mở video kết quả", async () => {
+  it("when the video run ends, loads its result with chart, events and Mở video trên máy chủ", async () => {
     const { update, refresh } = view(RUNNING);
     update(SCENARIOS.idle);
     expect(await screen.findByText("Lần chạy #40: Xong")).toBeInTheDocument();
     const result = await screen.findByRole("region", { name: "Kết quả lần chạy #40" });
     expect(within(result).getByRole("heading", { name: "Theo từng phút" })).toBeInTheDocument();
     expect(within(result).getAllByRole("button", { name: /Xem ảnh lớn/ }).length).toBe(6);
-    fireEvent.click(within(result).getByRole("button", { name: "Mở video kết quả" }));
-    await within(result).findByText("Đã mở video kết quả trên máy này.");
+    fireEvent.click(within(result).getByRole("button", { name: "Mở video trên máy chủ" }));
+    await within(result).findByText("Đã mở video trên máy chủ.");
     expect(apiMock).toHaveBeenCalledWith("/api/runs/40/open", { method: "POST" });
     expect(refresh).not.toHaveBeenCalled();
   });
@@ -283,7 +283,7 @@ describe("VideoTestView — result", () => {
     const { update } = view(RUNNING);
     update(SCENARIOS.idle);
     const result = await screen.findByRole("region", { name: "Kết quả lần chạy #40" });
-    fireEvent.click(await within(result).findByRole("button", { name: "Mở video kết quả" }));
+    fireEvent.click(await within(result).findByRole("button", { name: "Mở video trên máy chủ" }));
     expect(await within(result).findByText("Chi mo duoc tu chinh may chay app")).toBeInTheDocument();
   });
 
@@ -293,7 +293,7 @@ describe("VideoTestView — result", () => {
     update(SCENARIOS.idle);
     const result = await screen.findByRole("region", { name: "Kết quả lần chạy #40" });
     await within(result).findByRole("heading", { name: "Theo từng phút" });
-    expect(within(result).queryByRole("button", { name: "Mở video kết quả" })).toBeNull();
+    expect(within(result).queryByRole("button", { name: "Mở video trên máy chủ" })).toBeNull();
   });
 
   it("result: an error is shown with a retry", async () => {

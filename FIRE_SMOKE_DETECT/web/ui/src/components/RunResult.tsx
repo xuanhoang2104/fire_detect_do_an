@@ -9,7 +9,7 @@ import { BTN_SECONDARY } from "./ui";
 
 interface Props {
   detail: RunDetail;
-  /** Shown as "Mở video kết quả" when given; the view decides (local host + detail.video). */
+  /** Shown as "Mở video trên máy chủ" when given; the view decides (local host + detail.video). */
   onOpenVideo?: () => void;
 }
 
@@ -32,9 +32,14 @@ export function RunResult({ detail, onOpenVideo }: Props) {
           Cảnh báo đầu tiên <span className="tnum ml-1 font-semibold text-ink">{firstAlert}</span>
         </p>
         {onOpenVideo && (
-          <button type="button" onClick={onOpenVideo} className={`${BTN_SECONDARY} sm:ml-auto`}>
+          <button
+            type="button"
+            onClick={onOpenVideo}
+            title="Phát video kết quả bằng trình phát của máy đang chạy FireWatch, không phát trong trình duyệt"
+            className={`${BTN_SECONDARY} sm:ml-auto`}
+          >
             <Play size={16} aria-hidden="true" />
-            Mở video kết quả
+            Mở video trên máy chủ
           </button>
         )}
       </div>
