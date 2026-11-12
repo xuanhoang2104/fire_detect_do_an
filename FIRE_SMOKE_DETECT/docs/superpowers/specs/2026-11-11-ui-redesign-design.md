@@ -127,6 +127,22 @@ Nền/chữ trung tính: ánh xanh nhẹ theo `brand` (không xám thuần). Mà
 4. Thay `confirm()`/`alert()` bằng hộp thoại/inline trong app.
 5. Nút chuyển sáng/tối (lưu `localStorage`, bọc try/catch).
 
+### 5.6 Hướng hình thức v2 — "sáng, đậm chất thương hiệu" (12/11/2026)
+
+Người dùng thấy bản đầu nhìn giống UI cũ (bố cục, nền xám-trắng, màu brand gần như không thấy). Chốt lại
+lớp hình thức (logic, API, màu/nhãn mức cảnh báo **giữ nguyên**):
+
+- **Sidebar tô đặc `#94C7DC`**, chữ/icon `#1A1D21`; mục đang chọn = viên trắng bo tròn; logo biểu tượng trắng.
+  Theme tối: sidebar `#16262E`, nhấn `#94C7DC`.
+- Nền nội dung trắng ánh xanh (`#F4F9FB`); thẻ trắng bo 16px, bóng mềm, không viền (bóng **hoặc** viền).
+- Header mỗi trang: tiêu đề 28px + dòng mô tả; thanh trạng thái gộp vào header.
+- Hàng **4 thẻ chỉ số lớn** (FPS, % YOLO, độ trễ, sự kiện) ở tab Giám sát và Kiểm thử; số ~32px `tabular-nums`.
+- Khung video bo góc lớn, nhãn phủ trên hình; nút chính nền brand, cao hơn, **ghim đáy cột cấu hình** (luôn thấy).
+- Chữ thường 15–16px, tiêu đề mục 18–20px (hợp máy chiếu).
+- **Lệch có chủ đích** khỏi khuyến nghị impeccable/hallmark "màu nhấn < 5% màn hình" — theo yêu cầu người dùng.
+  Brand vẫn **không** dùng cho mức cảnh báo; mọi cặp chữ/nền vẫn ≥ 4.5:1.
+- Cách làm: thử trên khung app + tab Giám sát → người dùng duyệt ảnh → áp cho 3 tab còn lại.
+
 ## 6. Sửa lỗi cảnh báo backend (TDD — test tái hiện trước, rồi sửa)
 
 | # | Lỗi | Vị trí | Hướng sửa |
