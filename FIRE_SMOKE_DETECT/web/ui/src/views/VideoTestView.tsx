@@ -70,7 +70,7 @@ export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRu
 
   // As the old UI: say how the run ended, from the same detail the result panel shows.
   const onResult = useCallback(({ run }: RunDetail) => {
-    const err = run.summary.error ? ` — ${run.summary.error}` : "";
+    const err = run.summary.error ? ` (${run.summary.error})` : "";
     setRunMsg({ kind: MSG_KIND[run.status], text: `Lần chạy #${run.id}: ${STATUS_TEXT[run.status]}${err}` });
   }, []);
 

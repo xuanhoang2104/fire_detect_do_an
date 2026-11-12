@@ -132,7 +132,7 @@ export function VideoSourceFields({ mode, onMode, picked, onPick, path, onPath, 
           onChange={(e) => onPick(e.target.value)}
           className={FIELD}
         >
-          <option value="">— Chọn video —</option>
+          <option value="">Chọn một video</option>
           {byGroup(videos).map(([group, items]) => (
             <optgroup key={group} label={group === "." ? "Thư mục gốc" : group}>
               {items.map((v) => (

@@ -72,7 +72,7 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
     const ctrl = new AbortController();
     api<RunDetail>(`/api/runs/${endedRun}`, { signal: ctrl.signal })
       .then(({ run }) => {
-        const err = run.summary.error ? ` — ${run.summary.error}` : "";
+        const err = run.summary.error ? ` (${run.summary.error})` : "";
         setRunMsg({ kind: run.status === "error" ? "error" : "info", text: `Phiên #${run.id}: ${STATUS_TEXT[run.status]}${err}` });
       })
       .catch(() => {});

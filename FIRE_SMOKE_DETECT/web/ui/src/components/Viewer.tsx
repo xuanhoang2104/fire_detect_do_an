@@ -81,7 +81,7 @@ function Stream({ src, label }: { src: string; label: string }) {
         {lost && (
           <p className="flex items-center gap-2 rounded-md border border-dashed border-neutral bg-surface px-3 py-2 text-sm text-ink">
             <ImageOff size={16} aria-hidden="true" className="shrink-0 text-muted" />
-            Mất hình — đang thử lại
+            Mất hình, đang thử lại
           </p>
         )}
       </div>

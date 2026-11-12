@@ -45,7 +45,7 @@ function view(statusResp: StatusResponse | null, refresh = vi.fn(), offline = fa
 }
 
 const START = "Bắt đầu giám sát";
-const ACK = "Đã kiểm tra — an toàn";
+const ACK = "Đã kiểm tra, an toàn";
 
 beforeEach(() => {
   apiMock.mockReset();
@@ -156,7 +156,7 @@ describe("LiveView", () => {
   it("a running video test blocks Start and links to the Video tab; its status never reaches the banner", () => {
     const st = SCENARIOS.danger.status!;
     view({ active: { ...SCENARIOS.danger.active!, id: 40, kind: "video" }, status: { ...st, run_id: 40, kind: "video" } });
-    expect(screen.getByText("Đang có phiên kiểm thử video #40 — dừng nó để giám sát")).toBeInTheDocument();
+    expect(screen.getByText("Đang có phiên kiểm thử video #40. Dừng phiên đó để giám sát.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Kiểm thử video/ })).toHaveAttribute("href", "#/video");
     expect(screen.getByRole("button", { name: START })).toBeDisabled();
     expect(screen.getAllByText(/phiên kiểm thử video #40/)).toHaveLength(1);
@@ -276,7 +276,7 @@ describe("LiveView", () => {
     view(SCENARIOS.idle);
     await waitFor(() => expect(screen.getByLabelText("Địa chỉ IP camera")).toHaveValue("192.168.1.64"));
     fireEvent.click(screen.getByRole("button", { name: "Kết nối thử" }));
-    expect(await screen.findByText("Đã kết nối · đã lưu")).toBeInTheDocument();
+    expect(await screen.findByText("Đã kết nối và đã lưu IP.")).toBeInTheDocument();
   });
 
   it("discovery shows a loading button, then a list whose Dùng fills the IP", async () => {

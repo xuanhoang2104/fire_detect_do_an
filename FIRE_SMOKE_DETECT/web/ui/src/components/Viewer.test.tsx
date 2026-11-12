@@ -12,7 +12,7 @@ describe("Viewer", () => {
     expect(screen.queryByText(/Mất hình/)).toBeNull();
 
     fireEvent.error(img);
-    expect(screen.getByText("Mất hình — đang thử lại")).toBeInTheDocument();
+    expect(screen.getByText("Mất hình, đang thử lại")).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(1999));
     expect(img).toHaveAttribute("src", "/api/stream.mjpg");

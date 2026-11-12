@@ -22,7 +22,7 @@ interface Props {
 const latchDetail = (clearFor: number | null | undefined) =>
   clearFor == null
     ? "Chờ người kiểm tra hiện trường và xác nhận an toàn."
-    : `Không còn thấy lửa/khói ${fmtT(clearFor)} — kiểm tra hiện trường rồi bấm xác nhận.`;
+    : `Không còn thấy lửa/khói ${fmtT(clearFor)}. Kiểm tra hiện trường rồi bấm xác nhận.`;
 
 /**
  * The big current-level block for Live / Video test. First level is the headline; system states ride along.
@@ -78,7 +78,7 @@ export function AlertBanner({ status, offline, onAck, acking }: Props) {
           }`}
         >
           <ShieldCheck size={18} aria-hidden="true" />
-          {acking ? "Đang gửi…" : "Đã kiểm tra — an toàn"}
+          {acking ? "Đang gửi…" : "Đã kiểm tra, an toàn"}
         </button>
       )}
     </section>

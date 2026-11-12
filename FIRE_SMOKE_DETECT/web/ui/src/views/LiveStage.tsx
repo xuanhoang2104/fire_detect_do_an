@@ -96,7 +96,7 @@ export function VideoRunNotice({ runId }: { runId: number }) {
   return (
     <div role="status" className={NOTICE}>
       <Clapperboard size={24} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
-      <p className="min-w-0 flex-1 text-sm font-medium text-ink">{`Đang có phiên kiểm thử video #${runId} — dừng nó để giám sát`}</p>
+      <p className="min-w-0 flex-1 text-sm font-medium text-ink">{`Đang có phiên kiểm thử video #${runId}. Dừng phiên đó để giám sát.`}</p>
       <a href={tabHref("video")} className={BTN_SECONDARY}>
         Mở tab Kiểm thử video
         <ArrowRight size={16} aria-hidden="true" />

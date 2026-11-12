@@ -75,7 +75,7 @@ describe("StatusBar", () => {
 
   it("shows the dashed offline strip", () => {
     renderShell(SCENARIOS.safe, { offline: true });
-    expect(screen.getByText("Mất kết nối máy chủ — đang thử lại…")).toBeInTheDocument();
+    expect(screen.getByText("Mất kết nối máy chủ, đang thử lại…")).toBeInTheDocument();
   });
 
   it("offers to enable sound, and to mute while the alarm sounds", () => {

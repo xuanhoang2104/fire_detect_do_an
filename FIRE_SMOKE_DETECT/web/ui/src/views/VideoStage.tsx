@@ -101,7 +101,7 @@ export function LiveRunNotice({ runId }: { runId: number }) {
   return (
     <div role="status" className={NOTICE}>
       <Radio size={24} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
-      <p className="min-w-0 flex-1 text-sm font-medium text-ink">{`Đang có phiên giám sát trực tiếp #${runId} — dừng nó để kiểm thử video`}</p>
+      <p className="min-w-0 flex-1 text-sm font-medium text-ink">{`Đang có phiên giám sát trực tiếp #${runId}. Dừng phiên đó để kiểm thử video.`}</p>
       <a href={tabHref("live")} className={BTN_SECONDARY}>
         Mở tab Giám sát trực tiếp
         <ArrowRight size={16} aria-hidden="true" />

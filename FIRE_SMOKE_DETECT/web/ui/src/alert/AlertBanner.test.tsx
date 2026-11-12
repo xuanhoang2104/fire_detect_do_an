@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { SCENARIOS } from "../../mock/fixtures";
 import { AlertBanner } from "./AlertBanner";
 
-const ACK = "Đã kiểm tra — an toàn";
+const ACK = "Đã kiểm tra, an toàn";
 const noop = () => {};
 
 describe("AlertBanner", () => {
@@ -34,7 +34,7 @@ describe("AlertBanner", () => {
       <AlertBanner status={SCENARIOS.danger_latched.status} offline={false} onAck={noop} acking={false} />,
     );
     expect(screen.getByRole("alert")).toHaveTextContent(/^Nguy hiểm \(đã chốt\)$/);
-    expect(container).toHaveTextContent("Không còn thấy lửa/khói 00:35 — kiểm tra hiện trường rồi bấm xác nhận.");
+    expect(container).toHaveTextContent("Không còn thấy lửa/khói 00:35. Kiểm tra hiện trường rồi bấm xác nhận.");
   });
 
   it("danger latched + camera lost: 'Nguy hiểm (đã chốt)' and 'Mất camera' together", () => {

@@ -55,7 +55,7 @@ export function CameraPanel({ ip, setIp, liveRunId, refreshStatus }: Props) {
     try {
       const r = await api<CameraTestResponse>("/api/camera/test", { method: "POST", body: { ip: target } });
       if (!r.ok) say({ kind: "error", text: `Không mở được camera ở ${target}. Có thể IP đã đổi: thử tự dò camera trong mạng.` }, true, true);
-      else if (r.saved) say({ kind: "ok", text: "Đã kết nối · đã lưu" }, false, true);
+      else if (r.saved) say({ kind: "ok", text: "Đã kết nối và đã lưu IP." }, false, true);
       else say({ kind: "error", text: "Kết nối được, nhưng không lưu được IP vào configs/camera.local.yaml." }, false, true);
       refreshStatus();
     } catch (e) {

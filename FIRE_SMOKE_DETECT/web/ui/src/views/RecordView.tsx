@@ -132,7 +132,7 @@ export function RecordView({ refreshStatus }: ViewProps) {
           className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 md:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
           <p className="text-sm text-muted">
-            Chỉ ghi hình gốc từ camera vào thư mục — <strong className="font-semibold text-ink">không</strong> chạy phát
+            Chỉ ghi hình gốc từ camera vào thư mục: <strong className="font-semibold text-ink">không</strong> chạy phát
             hiện lửa, không gửi Telegram, không lưu vào Lịch sử.
           </p>
           <div>

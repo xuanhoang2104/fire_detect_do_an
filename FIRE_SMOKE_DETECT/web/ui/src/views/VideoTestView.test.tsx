@@ -53,7 +53,7 @@ function view(statusResp: StatusResponse | null, refresh = vi.fn(), offline = fa
 }
 
 const RUN = "Chạy kiểm thử";
-const ACK = "Đã kiểm tra — an toàn";
+const ACK = "Đã kiểm tra, an toàn";
 const RUNNING = SCENARIOS.video_running;
 const LIST = "Chọn từ danh sách";
 const PATH = "Đường dẫn / RTSP";
@@ -233,7 +233,7 @@ describe("VideoTestView — running", () => {
 
   it("a running live session blocks Start, links to the Live tab, and its status is not shown", () => {
     view(SCENARIOS.danger);
-    expect(screen.getByText("Đang có phiên giám sát trực tiếp #42 — dừng nó để kiểm thử video")).toBeInTheDocument();
+    expect(screen.getByText("Đang có phiên giám sát trực tiếp #42. Dừng phiên đó để kiểm thử video.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Giám sát trực tiếp/ })).toHaveAttribute("href", "#/live");
     expect(screen.getByRole("button", { name: RUN })).toBeDisabled();
     expect(screen.queryByRole("button", { name: ACK })).toBeNull();
@@ -319,7 +319,7 @@ describe("VideoTestView — result", () => {
     });
     const { update } = view(RUNNING);
     update(SCENARIOS.idle);
-    expect(await screen.findByText("Lần chạy #40: Lỗi — Không mở được nguồn video")).toBeInTheDocument();
+    expect(await screen.findByText("Lần chạy #40: Lỗi (Không mở được nguồn video)")).toBeInTheDocument();
     await screen.findByRole("region", { name: "Kết quả lần chạy #40" });
     await ready();
     fireEvent.change(screen.getByLabelText("Video trong dự án"), { target: { value: "demo.mp4" } });

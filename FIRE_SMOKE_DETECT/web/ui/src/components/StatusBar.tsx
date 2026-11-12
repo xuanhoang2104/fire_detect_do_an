@@ -108,7 +108,7 @@ export function StatusBar({ statusResp, offline, alarm, alarmActive, theme, setT
         {offline && (
           <p className="flex items-center gap-2 border-t border-dashed border-neutral bg-sunken px-4 py-2 text-sm text-ink md:px-6">
             <WifiOff size={16} aria-hidden="true" className="shrink-0 text-muted" />
-            Mất kết nối máy chủ — đang thử lại…
+            Mất kết nối máy chủ, đang thử lại…
           </p>
         )}
       </div>
