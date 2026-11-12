@@ -105,7 +105,7 @@ export function VideoSourceFields({ mode, onMode, picked, onPick, path, onPath, 
       />
     );
   } else if (!videos) {
-    field = <Skeleton rows={1} rowClass="h-11 md:h-9" />;
+    field = <Skeleton rows={1} rowClass="h-11 md:h-10" />;
   } else if (videos.length === 0) {
     field = (
       <EmptyState

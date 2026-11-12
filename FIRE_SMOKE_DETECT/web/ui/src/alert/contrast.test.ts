@@ -6,5 +6,11 @@ const pairs: [string, string, number][] = [
   ["#5D6570", "#FFFFFF", 4.5], ["#4E5A63", "#F4F7F9", 4.5],
   ["#4CC38A", "#161D21", 4.5], ["#F5B83D", "#161D21", 4.5], ["#FF6B5E", "#161D21", 4.5],
   ["#9AA3AD", "#161D21", 4.5], ["#9AA7AF", "#0F1417", 4.5], ["#94C7DC", "#161D21", 4.5],
+  // v2 brand-forward shell (spec 5.6). Light: page ground #F4F9FB, brand sidebar, white pill, brand-tinted icon tile.
+  ["#1A1D21", "#F4F9FB", 4.5], ["#4E5A63", "#F4F9FB", 4.5], ["#2F6F8A", "#F4F9FB", 4.5], ["#5D6570", "#F4F9FB", 4.5],
+  ["#1A1D21", "#C4E0EC", 4.5], // sidebar ink on hover (white 45% over #94C7DC)
+  ["#1A1D21", "#FFFFFF", 4.5], ["#2F6F8A", "#E8F3F8", 4.5], ["#4E5A63", "#EAF0F3", 4.5],
+  // Dark: sidebar #16262E with brand accents, brand pill for the current item.
+  ["#E6ECEF", "#16262E", 4.5], ["#94C7DC", "#16262E", 4.5], ["#0F1A24", "#94C7DC", 4.5], ["#E6ECEF", "#0F1417", 4.5],
 ];
 test.each(pairs)("%s on %s >= %d:1", (fg, bg, min) => expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(min));

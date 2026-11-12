@@ -17,7 +17,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** Sidebar (≥ 768px) or bottom nav (< 768px) around a sticky status bar and the current view. */
+/** Brand sidebar (≥ 768px) or bottom nav (< 768px) around a sticky status line and the current view. */
 export function Shell({ tab, theme, setTheme, statusResp, offline, alarm, alarmActive, children }: Props) {
   return (
     <div className="flex min-h-dvh bg-ground text-ink">
@@ -42,7 +42,7 @@ export function Shell({ tab, theme, setTheme, statusResp, offline, alarm, alarmA
           theme={theme}
           setTheme={setTheme}
         />
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 focus:outline-none md:px-8 md:py-6">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-2 pb-6 focus:outline-none md:px-8 md:pb-8">
           {children}
         </main>
         <BottomNav tab={tab} />

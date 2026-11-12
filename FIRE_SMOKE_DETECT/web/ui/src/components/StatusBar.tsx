@@ -25,7 +25,7 @@ function telegramText(v: string | null | undefined): string | null {
   return v === "on" ? "Telegram: bật" : "Telegram: lỗi gửi";
 }
 
-const BTN = "inline-flex h-11 shrink-0 items-center gap-2 rounded-md px-3 text-sm active:brightness-90 md:h-9";
+const BTN = "inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm active:brightness-90 md:h-10";
 const SECONDARY = `${BTN} border border-line bg-surface text-ink hover:bg-sunken`;
 
 function SoundButton({ alarm, alarmActive }: { alarm: Alarm; alarmActive: boolean }) {
@@ -64,7 +64,10 @@ function SoundButton({ alarm, alarmActive }: { alarm: Alarm; alarmActive: boolea
   );
 }
 
-/** Top of the content area on every tab: current level of the running session, source, Telegram, sound. */
+/**
+ * Top of the content area on every tab: current level of the running session, source, Telegram, sound.
+ * No bar of its own: it sits on the page ground, aligned with the content, as the first line of the page header.
+ */
 export function StatusBar({ statusResp, offline, alarm, alarmActive, theme, setTheme }: Props) {
   const active = statusResp?.active ?? null;
   const status = statusResp?.status ?? null;
@@ -73,8 +76,8 @@ export function StatusBar({ statusResp, offline, alarm, alarmActive, theme, setT
   // Phones: levels + controls on the first row, run details on a full-width second row.
   // From md up: levels, details, then controls at the far right.
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface">
-      <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 md:flex-nowrap md:px-6">
+    <header className="sticky top-0 z-20 bg-ground">
+      <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:flex-nowrap md:px-8">
         {active ? (
           <span className="flex min-w-0 flex-1 basis-0 flex-wrap items-center gap-2 md:flex-none md:basis-auto">
             {displayLevels(status, { offline }).map((k) => <LevelPill key={k} level={k} />)}
@@ -106,10 +109,12 @@ export function StatusBar({ statusResp, offline, alarm, alarmActive, theme, setT
       </div>
       <div role="status">
         {offline && (
-          <p className="flex items-center gap-2 border-t border-dashed border-neutral bg-sunken px-4 py-2 text-sm text-ink md:px-6">
-            <WifiOff size={16} aria-hidden="true" className="shrink-0 text-muted" />
-            Mất kết nối máy chủ, đang thử lại…
-          </p>
+          <div className="mx-auto w-full max-w-7xl px-4 pb-2 md:px-8">
+            <p className="flex items-center gap-2 rounded-xl border border-dashed border-neutral bg-sunken px-4 py-2 text-sm text-ink">
+              <WifiOff size={16} aria-hidden="true" className="shrink-0 text-muted" />
+              Mất kết nối máy chủ, đang thử lại…
+            </p>
+          </div>
         )}
       </div>
     </header>
