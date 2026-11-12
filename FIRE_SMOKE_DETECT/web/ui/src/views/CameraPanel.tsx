@@ -3,7 +3,7 @@ import { ArrowLeftRight, BadgeCheck, Cable, LoaderCircle, Radar } from "lucide-r
 import { api } from "../api/client";
 import type { CameraCandidate, CameraInfo, CameraTestResponse, DiscoverResponse } from "../api/types";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
-import { BTN_SECONDARY, FIELD, LABEL } from "../components/ui";
+import { BTN_SECONDARY, FIELD, LABEL, SECTION_TITLE } from "../components/ui";
 
 interface Props {
   ip: string;
@@ -105,7 +105,7 @@ export function CameraPanel({ ip, setIp, liveRunId, refreshStatus }: Props) {
 
   return (
     <section aria-labelledby="live-camera-h" className="flex flex-col gap-3">
-      <h2 id="live-camera-h" className="text-base font-semibold text-ink">Camera</h2>
+      <h2 id="live-camera-h" className={SECTION_TITLE}>Camera</h2>
       <div>
         <label htmlFor="live-ip" className={LABEL}>Địa chỉ IP camera</label>
         <div className="flex gap-2">

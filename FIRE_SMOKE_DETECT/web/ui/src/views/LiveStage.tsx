@@ -1,13 +1,14 @@
-import { ArrowRight, CameraOff, Cctv, Clapperboard } from "lucide-react";
+import { ArrowRight, CameraOff, Cctv, Clapperboard, Cpu, Gauge, Images, Timer } from "lucide-react";
 import type { Status } from "../api/types";
 import { Readout } from "../components/Readout";
 import { Skeleton } from "../components/Skeleton";
+import { StatCard } from "../components/StatCard";
 import { tabHref } from "../components/nav";
-import { BTN_SECONDARY } from "../components/ui";
+import { BTN_SECONDARY, CARD } from "../components/ui";
 import { Viewer } from "../components/Viewer";
 import { fmtNum, fmtPct, fmtT } from "../format";
 
-const CHIP = "inline-flex h-7 items-center gap-1.5 rounded-md bg-black/65 px-2 text-xs font-medium text-white";
+const CHIP = "inline-flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-sm font-medium text-white";
 
 /** Worker phase while not yet (or no longer) streaming normally. */
 const PHASE: Record<string, string> = { starting: "Đang khởi động", connecting: "Đang kết nối" };
@@ -36,19 +37,32 @@ function Overlay({ live, ip }: { live: Status; ip: string }) {
   );
 }
 
+/** The four headline figures of the running live session ("–" while none runs). */
+export function LiveStats({ live, className = "" }: { live: Status | null; className?: string }) {
+  return (
+    <section aria-label="Số liệu phiên" className={`grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 ${className}`}>
+      <StatCard icon={Gauge} label="Tốc độ" value={fmtNum(live?.fps)} unit={live ? "fps" : undefined} />
+      <StatCard icon={Cpu} label="Khung chạy YOLO" value={fmtPct(live?.yolo_ratio)} />
+      <StatCard icon={Timer} label="Độ trễ TB" value={fmtNum(live?.mean_latency_ms)} unit={live ? "ms" : undefined} />
+      <StatCard icon={Images} label="Sự kiện" value={live ? live.events ?? 0 : "–"} />
+    </section>
+  );
+}
+
 interface Props {
   /** Status of the running live session only (null otherwise). */
   live: Status | null;
   ip: string;
   runId: number | null;
   videoRunning: boolean;
+  className?: string;
 }
 
-/** The camera picture with its corner chips, then the session's measured values. */
-export function LiveStage({ live, ip, runId, videoRunning }: Props) {
+/** The camera picture with its corner chips in one card; the session's other details along its foot. */
+export function LiveStage({ live, ip, runId, videoRunning, className = "" }: Props) {
   const tg = telegram(live?.telegram);
   return (
-    <>
+    <div className={`${CARD} flex flex-col p-2 ${className}`}>
       <Viewer
         src={runId != null ? `/api/stream.mjpg?run=${runId}` : null}
         label="Hình trực tiếp từ camera"
@@ -56,26 +70,20 @@ export function LiveStage({ live, ip, runId, videoRunning }: Props) {
         emptyHint={
           videoRunning ? "Hình camera chỉ hiện khi có phiên giám sát trực tiếp." : "Nhập IP camera rồi bấm “Bắt đầu giám sát”."
         }
+        frameClass="rounded-xl"
       />
       {live && (
-        <section
-          aria-label="Số liệu phiên"
-          className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 sm:grid-cols-4"
-        >
+        <section aria-label="Chi tiết phiên" className="grid grid-cols-2 gap-x-4 gap-y-3 px-3 pt-3 pb-2 sm:grid-cols-3">
           <Readout label="Camera IP" value={live.camera_ip ?? "–"} />
           <Readout label="Telegram" value={tg.value} hint={tg.hint} />
           <Readout label="Thời gian chạy" value={fmtT(live.t)} />
-          <Readout label="Tốc độ" value={`${fmtNum(live.fps)} fps`} />
-          <Readout label="Khung chạy YOLO" value={fmtPct(live.yolo_ratio)} />
-          <Readout label="Độ trễ TB" value={`${fmtNum(live.mean_latency_ms)} ms`} />
-          <Readout label="Sự kiện" value={live.events ?? 0} />
         </section>
       )}
-    </>
+    </div>
   );
 }
 
-export const NOTICE = "flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 md:px-5 md:py-4";
+export const NOTICE = `flex flex-wrap items-center gap-x-4 gap-y-3 ${CARD} px-4 py-3.5 md:px-6 md:py-5`;
 
 /** No session yet: what this block will show. */
 export function IdleNotice({ loading }: { loading: boolean }) {

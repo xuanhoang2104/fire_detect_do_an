@@ -4,6 +4,7 @@ import type { RunDetail } from "../api/types";
 import { EventGrid } from "../components/EventGrid";
 import { ErrorState } from "../components/ErrorState";
 import { Skeleton } from "../components/Skeleton";
+import { CARD, SECTION_TITLE } from "../components/ui";
 
 interface Props {
   runId: number;
@@ -36,8 +37,8 @@ export function LiveEvents({ runId, eventsCount, running, className = "" }: Prop
   const failed = error?.runId === runId ? error.message : null;
 
   return (
-    <section aria-labelledby="live-events-h" className={`rounded-lg border border-line bg-surface p-4 md:p-5 ${className}`}>
-      <h2 id="live-events-h" className="mb-4 text-base font-semibold text-ink">
+    <section aria-labelledby="live-events-h" className={`${CARD} p-4 md:p-6 ${className}`}>
+      <h2 id="live-events-h" className={`mb-4 ${SECTION_TITLE}`}>
         {running ? "Sự kiện của phiên này" : `Sự kiện của phiên #${runId}`}
       </h2>
       {failed ? (

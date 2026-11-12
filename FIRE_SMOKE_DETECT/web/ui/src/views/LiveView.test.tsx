@@ -139,8 +139,10 @@ describe("LiveView", () => {
   it("readouts follow the live status", () => {
     view(SCENARIOS.safe);
     const r = screen.getByRole("region", { name: "Số liệu phiên" });
-    for (const t of ["192.168.1.64", "Đang bật", "12:34", "15.0 fps", "21%", "18.6 ms"]) {
-      expect(within(r).getByText(t)).toBeInTheDocument();
+    for (const t of ["15.0 fps", "21%", "18.6 ms"]) expect(r).toHaveTextContent(t);
+    const d = screen.getByRole("region", { name: "Chi tiết phiên" });
+    for (const t of ["192.168.1.64", "Đang bật", "12:34"]) {
+      expect(within(d).getByText(t)).toBeInTheDocument();
     }
     expect(screen.getByText("Trực tiếp")).toBeInTheDocument();
   });

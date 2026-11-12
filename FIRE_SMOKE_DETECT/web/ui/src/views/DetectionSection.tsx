@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import type { ModelsResponse } from "../api/types";
 import { EngineModelFields, type EngineModelValue } from "../components/EngineModelFields";
 import { ErrorState } from "../components/ErrorState";
+import { SECTION_TITLE } from "../components/ui";
 
 interface Props {
   idPrefix: string;
@@ -34,7 +35,7 @@ export function DetectionSection({ idPrefix, value, onChange, disabled }: Props)
   const h = `${idPrefix}-detect-h`;
   return (
     <section aria-labelledby={h} className="flex flex-col gap-3">
-      <h2 id={h} className="text-base font-semibold text-ink">Phát hiện</h2>
+      <h2 id={h} className={SECTION_TITLE}>Phát hiện</h2>
       {error ? (
         <ErrorState
           title="Không tải được danh sách model"

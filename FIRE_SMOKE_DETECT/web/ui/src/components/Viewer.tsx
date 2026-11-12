@@ -15,14 +15,16 @@ interface Props {
   overlay?: ReactNode;
   /** Second line of the empty state, e.g. what starts the stream. */
   emptyHint?: string;
+  /** Frame shape: a card of its own by default; a view that wraps it in a card passes a plain radius. */
+  frameClass?: string;
 }
 
 const withBuster = (src: string, n: number) => (n ? `${src}${src.includes("?") ? "&" : "?"}r=${n}` : src);
 
 /** Live picture in a fixed 16:9 frame. A broken stream says so and reconnects by itself (2 s, backing off to 10 s). */
-export function Viewer({ src, label, overlay, emptyHint }: Props) {
+export function Viewer({ src, label, overlay, emptyHint, frameClass = "rounded-2xl shadow-card" }: Props) {
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-line bg-sunken">
+    <div className={`relative aspect-video w-full overflow-hidden bg-sunken ${frameClass}`}>
       {src ? (
         // New src → fresh retry state.
         <Stream key={src} src={src} label={label} />
@@ -32,7 +34,7 @@ export function Viewer({ src, label, overlay, emptyHint }: Props) {
         </div>
       )}
       {overlay && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start gap-2 p-2 md:p-3">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start gap-2 p-3 md:p-4">
           {overlay}
         </div>
       )}
@@ -79,7 +81,7 @@ function Stream({ src, label }: { src: string; label: string }) {
       />
       <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
         {lost && (
-          <p className="flex items-center gap-2 rounded-md border border-dashed border-neutral bg-surface px-3 py-2 text-sm text-ink">
+          <p className="flex items-center gap-2 rounded-lg border border-dashed border-neutral bg-surface px-3 py-2 text-sm text-ink">
             <ImageOff size={16} aria-hidden="true" className="shrink-0 text-muted" />
             Mất hình, đang thử lại
           </p>

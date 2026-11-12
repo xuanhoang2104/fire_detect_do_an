@@ -7,11 +7,12 @@ import { canAck } from "../alert/levels";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import type { EngineModelValue } from "../components/EngineModelFields";
 import { errorMsg, InlineMessage, type Msg } from "../components/InlineMessage";
-import { BTN_DANGER, BTN_PRIMARY } from "../components/ui";
+import { PageHeader } from "../components/PageHeader";
+import { BTN_DANGER_LG, BTN_PRIMARY_LG, CARD } from "../components/ui";
 import { CameraPanel } from "./CameraPanel";
 import { DetectionSection } from "./DetectionSection";
 import { LiveEvents } from "./LiveEvents";
-import { IdleNotice, LiveStage, VideoRunNotice } from "./LiveStage";
+import { IdleNotice, LiveStage, LiveStats, VideoRunNotice } from "./LiveStage";
 import type { ViewProps } from "./types";
 import { useStopControl } from "./useStopControl";
 
@@ -19,7 +20,11 @@ const STATUS_TEXT: Record<RunState, string> = { running: "Đang chạy", done: "
 /** Status updates to wait for a just-started run to appear before Start is usable again. */
 const START_GUARD_POLLS = 3;
 
-/** Giám sát trực tiếp: level banner, camera stream and readouts first; camera + detection settings beside or below. */
+/**
+ * Giám sát trực tiếp. From lg up: the four headline figures across the top, then level banner, camera card and
+ * events on the left, settings on the right. Phones: banner first (DOM order),
+ * then figures, picture, settings, events. The settings' action row is pinned to the bottom of the viewport.
+ */
 export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
   const active = statusResp?.active ?? null;
   const liveRun = active?.kind === "live" ? active : null;
@@ -116,55 +121,66 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
   const eventsRun = liveId ?? endedRun;
 
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-[22px] leading-7 font-semibold">Giám sát trực tiếp</h1>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
-          <div>
-            {videoRun ? (
-              <VideoRunNotice runId={videoRun.id} />
-            ) : liveRun || offline ? (
-              <AlertBanner status={live} offline={offline} onAck={ack} acking={acking} />
-            ) : (
-              <IdleNotice loading={!statusResp} />
-            )}
-            <InlineMessage msg={ackMsg} className="[&:not(:empty)]:mt-2" />
-          </div>
-          <LiveStage live={live} ip={ip} runId={liveId} videoRunning={!!videoRun} />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Giám sát trực tiếp"
+        description="Xem camera theo thời gian thực và cảnh báo ngay khi phát hiện lửa hoặc khói."
+      />
+      <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_auto_1fr]">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          {videoRun ? (
+            <VideoRunNotice runId={videoRun.id} />
+          ) : liveRun || offline ? (
+            <AlertBanner status={live} offline={offline} onAck={ack} acking={acking} />
+          ) : (
+            <IdleNotice loading={!statusResp} />
+          )}
+          <InlineMessage msg={ackMsg} className="[&:not(:empty)]:mt-2" />
         </div>
+        <LiveStats live={live} className="lg:col-span-2 lg:row-start-1" />
+        <LiveStage
+          live={live}
+          ip={ip}
+          runId={liveId}
+          videoRunning={!!videoRun}
+          className="min-w-0 lg:col-start-1 lg:row-start-3"
+        />
 
         <form
           onSubmit={start}
           noValidate
           autoComplete="off"
           aria-label="Cấu hình giám sát"
-          className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-4 md:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className={`${CARD} flex min-w-0 flex-col lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:self-start`}
         >
-          <CameraPanel ip={ip} setIp={setIp} liveRunId={liveId} refreshStatus={refreshStatus} />
-          <div className="border-t border-line pt-5">
-            <DetectionSection idPrefix="live" value={form} onChange={setForm} disabled={!!active} />
+          <div className="flex flex-col gap-6 p-4 md:p-6">
+            <CameraPanel ip={ip} setIp={setIp} liveRunId={liveId} refreshStatus={refreshStatus} />
+            <div className="border-t border-line pt-6">
+              <DetectionSection idPrefix="live" value={form} onChange={setForm} disabled={!!active} />
+            </div>
           </div>
-          <div className="flex flex-col gap-3 border-t border-line pt-5">
+          {/* Pinned: while any of the form is on screen its action row stays in view (above the phone nav). */}
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex flex-col gap-3 rounded-b-2xl border-t border-line bg-surface p-4 md:bottom-0 md:px-6 md:py-5">
             {liveRun ? (
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => ctl.setConfirm(true)}
                   disabled={ctl.stopping || ctl.busy !== null}
-                  className={`${BTN_DANGER} flex-1`}
+                  className={`${BTN_DANGER_LG} flex-1`}
                 >
-                  <Square size={16} aria-hidden="true" />
+                  <Square size={18} aria-hidden="true" />
                   {ctl.stopping ? "Đang dừng…" : "Dừng"}
                 </button>
                 {ctl.showForce && (
-                  <button type="button" onClick={ctl.forceStop} disabled={ctl.busy !== null} className={`${BTN_DANGER} flex-1`}>
+                  <button type="button" onClick={ctl.forceStop} disabled={ctl.busy !== null} className={`${BTN_DANGER_LG} flex-1`}>
                     {ctl.busy === "force" ? "Đang gửi…" : "Buộc dừng"}
                   </button>
                 )}
               </div>
             ) : (
-              <button type="submit" disabled={!!videoRun || starting || startGuard !== null} className={`${BTN_PRIMARY} w-full`}>
-                <Play size={16} aria-hidden="true" />
+              <button type="submit" disabled={!!videoRun || starting || startGuard !== null} className={`${BTN_PRIMARY_LG} w-full`}>
+                <Play size={18} aria-hidden="true" />
                 {starting ? "Đang bắt đầu…" : "Bắt đầu giám sát"}
               </button>
             )}
@@ -180,7 +196,7 @@ export function LiveView({ statusResp, offline, refreshStatus }: ViewProps) {
             runId={eventsRun}
             eventsCount={(st?.run_id === eventsRun ? st.events : 0) ?? 0}
             running={liveId === eventsRun}
-            className="min-w-0 lg:col-start-1 lg:row-start-2"
+            className="min-w-0 lg:col-start-1 lg:row-start-4 lg:self-start"
           />
         )}
       </div>
