@@ -1,0 +1,111 @@
+# Tier 2 KET HOP (docs/30, 15/10/2026): bam kieu ByteTrack cua nhom + 4 dac trung hanh vi + logic mo cua ban fuzzy
+# (thanh vien khac, 21_thiet_ke_tier2.md) + luat chan nhieu N (UC CHE) + luat vet bi che H. Gia tri TAM — chinh tren
+# bo KIEM DINH, khong chinh tren bo test.
+
+track:
+  open_fire: 0.03        # box lua >= nguong nay duoc MO vet moi (khong bo sot — docs/30 muc 1)
+  open_smoke: 0.10       # khoi: nhieu box rac hon -> mo tu 0.10
+  link: 0.03             # box >= nguong nay duoc NOI DAI vet da co
+  confirm_n: 3           # >= 3 box trong confirm_s giay -> xac nhan vet
+  confirm_s: 1.0
+  tent_drop_s: 1.0       # vet chua xac nhan bi xoa sau bao lau khong co box
+  visible_gap_s: 0.5     # mat box lau hon -> vet chuyen sang BI CHE
+  hold_s: 3.0            # vet bi che chua tung >= Nghi ngo: dong sau hold_s; vet da >= Nghi ngo: H3 ha 1 muc moi hold_s
+  hidden_max_s: 60.0     # tran thoi gian H1 duoc giu muc
+  match_iou: 0.05        # noi box: IoU (box vet no rong expand) >= match_iou HOAC khoang cach tam < center_k * canh lon
+  expand: 1.5
+  center_k: 0.5
+  smooth: 0.6            # box vet = smooth*box_moi + (1-smooth)*box_cu (ban fuzzy)
+
+features:
+  window_s: 4.0
+  eval_every_s: 0.5
+  min_data_s: 1.0        # vet xac nhan >= 1 s moi cham diem (R0 can bao nhanh); "lon_len" can du 4 s moc
+  bright_thr: 220        # vung sang: kenh mau lon nhat >= nguong (doi_hinh_dang, loi sang)
+  roi_grow: 0.2          # o tinh doi_hinh_dang = box no rong 20%
+  indirect_grow: 3.0     # vung bang chung gian tiep quanh vi tri cuoi cua vet bi che
+  scene_jump: 25         # do sang ca khung nhay > nguong -> "chuyen canh" 1 s, bo mau
+  ir_core_fire: 0.3      # o hong ngoai: vet khoi co loi sang >= 0.3 -> dung bo luat LUA (ban fuzzy S4)
+  scene_growth_lag_s: 20.0
+  mau:                   # 17/11: dac trung MAU trong box, CHI khung anh mau (khung IR -> khong tinh -> luat chi_mau tat)
+    lua_h_max: 35        # diem anh lua: H <= 35 hoac H >= 170 (OpenCV 0-180: do-cam-vang), S >= 80, V >= 120
+    lua_h_min2: 170
+    lua_s_min: 80
+    lua_v_min: 120
+    xam_chroma_max: 35   # diem anh xam (khoi den/xam/trang): max(B,G,R) - min(B,G,R) <= 35
+    min_mau: 3           # can >= 3 mau anh mau trong cua so moi co dac trung mau_lua / mau_khoi
+
+decision:
+  watch_max: 35          # rui ro <= 35 -> Theo doi (vet co nhung im lang)
+  danger_min: 70         # rui ro > 70 lien tuc >= danger_confirm_s -> Nguy hiem
+  danger_confirm_s: 2.0
+  suspicious_hold_s: 60  # muc camera: giu Nghi ngo 60 s; Nguy hiem CHOT
+  fallback_risk: 50      # khong luat nao kich hoat (ke ca N) -> Nghi ngo (khong bo qua am tham — ban fuzzy)
+
+fuzzy:
+  inputs:
+    kich_thuoc: {nho: [0, 0, 1.0, 2.5], vua: [1.5, 4, 9], lon: [6, 10, 100, 100]}            # % khung
+    doi_hinh_dang:                                                                            # theo che do camera
+      mau: {on_dinh: [0, 0, 0.12, 0.22], bien_dong: [0.18, 0.30, 1, 1]}
+      ir: {on_dinh: [0, 0, 0.075, 0.15], bien_dong: [0.12, 0.225, 1, 1]}
+    lon_len: {khong: [0, 0, 0.6, 1.0], dang_lon: [0.9, 1.4, 10, 10]}                         # log2
+    dao_dong_canh: {thap: [0, 0, 0.6, 1.1], cao: [0.9, 1.5, 100, 100], rat_cao: [3, 6, 100, 100]}  # %
+    diem_yolo: {yeu: [0, 0, 0.08, 0.15], ro: [0.4, 0.6, 1, 1], kha: [0.2, 0.3, 1, 1]}
+    tien_canh: {tinh: [0, 0, 0.05, 0.15], dong: [0.10, 0.30, 1, 1]}
+    tuoi: {lau: [30, 60, 100000, 100000], ben: [2.5, 5, 100000, 100000], ben13: [2.5, 5, 100000, 100000]}                                                    # giay ke tu xac nhan
+    # Tier 3 ngu canh (pv2/tier3/context.py, docs/31) — = 0 khi khong bat Tier 3
+    hop_le: {co: [0.4, 0.7, 1, 1]}        # lua nam gon trong nguon lua hop le (nen, bep, lu huong)
+    bat_thuong: {co: [0.3, 0.6, 1, 1]}    # lua tren vat de chay / thiet bi dien
+    lan: {co: [0.3, 0.6, 1, 1]}           # vat de chay cao sat ben lua
+    vuot_nguon: {co: [0.2, 0.5, 1, 1]}    # lua o nguon hop le nhung to bat thuong
+    # Mau (17/11, chi anh mau): ti le diem anh lua / xam trong box. Luat N5/N6 (chi_mau) CHUA bat — cho CV (bench/t2tune)
+    mau_lua: {khong: [0, 0, 0.05, 0.10]}
+    mau_khoi: {khong: [0, 0, 0.05, 0.10]}
+    xac_minh:   # GScV8b (AUTO2 IR10): theo che do camera
+      mau: {khong: [0, 0, 0.30, 0.45], khong_chac: [0, 0, 0.8, 0.9], co13: [0.8, 0.9, 1, 1], co_vua: [0.8, 0.9, 1, 1]}
+      ir: {khong: [0, 0, 0.30, 0.45], khong_chac: [0, 0, 0.8, 0.9], co13: [0.8, 0.9, 1, 1], co_vua: [0.5, 0.6, 1, 1]}
+  output: {an_toan: [0, 0, 20, 40], nghi_ngo: [30, 50, 70], nguy_hiem: [60, 80, 100, 100]}
+  rules_fire:    # R — rui ro lua
+    - {id: R0, if: {diem_yolo: ro, tien_canh: dong, kich_thuoc: vua}, then: nguy_hiem}
+    - {id: R0b, if: {diem_yolo: ro, tien_canh: dong, kich_thuoc: lon}, then: nguy_hiem}
+    - {id: R1, if: {kich_thuoc: nho, doi_hinh_dang: on_dinh, lon_len: khong}, then: an_toan}
+    - {id: R2, if: {kich_thuoc: nho, doi_hinh_dang: bien_dong}, then: nghi_ngo}
+    - {id: R3, if: {kich_thuoc: nho, lon_len: dang_lon}, then: nghi_ngo}
+    - {id: R4, if: {kich_thuoc: vua, doi_hinh_dang: on_dinh, lon_len: khong, dao_dong_canh: thap}, then: nghi_ngo}
+    - {id: R5, if: {kich_thuoc: vua, doi_hinh_dang: bien_dong}, then: nguy_hiem}
+    - {id: R6, if: {kich_thuoc: vua, lon_len: dang_lon}, then: nguy_hiem}
+    - {id: R7, if: {kich_thuoc: lon, doi_hinh_dang: bien_dong}, then: nguy_hiem}
+    - {id: R8, if: {kich_thuoc: lon, dao_dong_canh: cao}, then: nguy_hiem}
+    - {id: R9, if: {kich_thuoc: lon, lon_len: dang_lon}, then: nguy_hiem}
+    - {id: R10, if: {kich_thuoc: lon, doi_hinh_dang: on_dinh, lon_len: khong, dao_dong_canh: thap}, then: nghi_ngo}
+    - {id: R11, if: {kich_thuoc: vua, doi_hinh_dang: on_dinh, lon_len: khong, dao_dong_canh: cao}, then: nguy_hiem}
+    - {id: R12, if: {kich_thuoc: nho, doi_hinh_dang: bien_dong, tuoi: ben, diem_yolo: kha}, then: nguy_hiem}   # V6r2 (AUTO2)
+    # C — ngu canh (Tier 3): duoc NANG muc tu do; van bi N1/N2/N3 uc che (vd LED do canh sofa)
+    # C2: box lua chong len vat de chay chua chung minh VAT DO dang chay (nen dat tren tu, LED tren sofa) -> chi Nghi ngo;
+    # Nguy hiem khi kem lon len / bien dong (kiem dinh 15/10: C2 mot minh nang nham 3 video nen/LED)
+    - {id: C2, if: {bat_thuong: co}, then: nghi_ngo}
+    - {id: C2a, if: {bat_thuong: co, lon_len: dang_lon}, then: nguy_hiem}
+    - {id: C2b, if: {bat_thuong: co, doi_hinh_dang: bien_dong, xac_minh: co_vua}, then: nguy_hiem}   # GScV8b: can A
+    - {id: C3a, if: {lan: co, lon_len: dang_lon}, then: nguy_hiem}
+    - {id: C3b, if: {lan: co, doi_hinh_dang: bien_dong, xac_minh: co_vua}, then: nguy_hiem}   # GScV8b: can A
+    - {id: C4, if: {vuot_nguon: co}, then: nguy_hiem}
+    - {id: R13, if: {xac_minh: co13, tuoi: ben13}, then: nguy_hiem}   # V7a vong 2: A chac la lua + vet ben
+  rules_smoke:   # K — khoi
+    - {id: K1, if: {doi_hinh_dang: on_dinh, lon_len: khong}, then: an_toan}
+    - {id: K2, if: {doi_hinh_dang: bien_dong}, then: nghi_ngo}
+    - {id: K3, if: {lon_len: dang_lon}, then: nghi_ngo}
+    - {id: K4, if: {kich_thuoc: lon, dao_dong_canh: rat_cao}, then: nguy_hiem}
+    - {id: K5, if: {kich_thuoc: lon, lon_len: dang_lon}, then: nguy_hiem}         # V6/K5 (CV 17/11)
+    - {id: K6, if: {kich_thuoc: vua, lon_len: dang_lon}, then: nguy_hiem}         # V6/K5
+    - {id: K7, if: {kich_thuoc: lon, doi_hinh_dang: bien_dong}, then: nguy_hiem}  # V6/K5
+    - {id: K8, if: {kich_thuoc: lon, dao_dong_canh: cao}, then: nguy_hiem}        # V6/K5
+  rules_noise:   # N — nhieu: UC CHE moi luat R/K ket luan nghi_ngo/nguy_hiem: s <- min(s, 1 - max N)
+    - {id: N1, if: {diem_yolo: yeu}}
+    - {id: N2, if: {tien_canh: tinh, doi_hinh_dang: on_dinh, xac_minh: khong_chac}}   # V7a vong 2: chi uc che khi A < 0,9
+    - {id: N3, if: {doi_hinh_dang: on_dinh, lon_len: khong, tuoi: lau}}
+    # C1 (Tier 3): lua nam gon trong nguon hop le VA nho, on dinh, khong lon -> chan (nen, bep gas). Lon len / bien dong -> het chan.
+    - {id: C1, if: {hop_le: co, kich_thuoc: nho, doi_hinh_dang: on_dinh, lon_len: khong}}
+    - {id: N7, if: {xac_minh: khong}}   # V7a: bo xac minh A cho la KHONG phai lua -> uc che
+  hidden:        # H — vet bi che (chi vet da tung >= Nghi ngo)
+    gian_tiep_cao: [0.9, 1.5, 100, 100]   # dao dong anh sang vung quanh vi tri cuoi, %  (H1: giu muc)
+    khoi_gan_lon_len: 0.5                  # vet khoi gan do co lon_len >= gia tri nay (H2: nang Nguy hiem)

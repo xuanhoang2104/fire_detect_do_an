@@ -10,6 +10,7 @@
 !/review1.1_EN.pdf
 !/00 Bảng Mô Tả Dataset (Dataset Metadata).xlsx
 !/1_CHAY_FIREWATCH.bat
+!/firesmoke_deploy/
 
 # FIRE_SMOKE_DETECT: data and outputs (its own .gitignore also drops .venv, .env, *.local.yaml, videos, weights).
 # Weights are added on purpose with `git add -f` (runs/detect/<model>/weights, models/, weights/, F(C)/).
@@ -23,3 +24,11 @@
 
 # Office lock files
 ~$*
+
+# firesmoke_deploy: goi he thong phat hien (sinh tu pipeline_v2/scripts/deploy/build_deploy.py, KHONG sua tay).
+# Chi commit code + cau hinh; trong so (~1,4 GB) va video mau tai tu Google Drive (xem README.md).
+/firesmoke_deploy/weights/
+/firesmoke_deploy/mau/
+/firesmoke_deploy/data/
+__pycache__/
+*.pyc

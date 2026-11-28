@@ -1,0 +1,35 @@
+# Cau hinh TRIEN KHAI (doc boi firesmoke/pipeline.py, server/app.py, run_video.py).
+# Duong dan tuong doi = so voi thu muc goc cua goi nay. Tham so mo hinh / luat nam trong configs/*.yaml (KHONG sua neu chua kiem dinh lai).
+
+device: null              # null = tu chon (cuda:0 neu co GPU NVIDIA, khong thi cpu); vd "cuda:0", "cpu"
+target_fps: 15            # so khung XU LY moi giay moi camera — dung nhu luc kiem dinh (Tier 0 / Tier 2 tinh theo fps nay)
+
+tier0:
+  enabled: true           # cong MOG2: canh dung yen thi khong chay YOLO (tiet kiem GPU). false = YOLO moi khung
+  hold_while_track: true # true = con vet lua/khoi dang theo doi thi YOLO van chay du canh dung yen (AUTO2 vong 3; ban V6r2 bat)
+  sentinel_every: 5       # > 0: khi cong ngu, YOLO "canh gac" moi k khung; 2/3 lan gan nhat co box >= sentinel_conf -> thuc
+  sentinel_conf: 0.10     #   sentinel_hold giay (AUTO2 vong 5, 19/11; ban GScV8b bat k = 5). 0 = tat
+  sentinel_hold: 10.0
+tier1:
+  weights: weights/GScV8b.pt   # YOLO26n V8b + GSc (AUTO2 20/11): lop 0 = lua, 1 = khoi
+  imgsz: 640
+  conf: 0.03              # nguong THAP co chu dich: bo loc Tier 2 chan bao nham (docs/30)
+tier2:
+  config: configs/tier2_hybrid.yaml
+tier3:                    # ngu canh do vat (docs/31): lua dang chay tren / canh vat gi -> cau canh bao co vi tri
+  enabled: true           # can GPU (YOLOE-26l ~20-30 ms/lan, chi chay theo su kien)
+  verify_clip: true       # xac minh nhan do vat bang CLIP ViT-L/14 (~40 ms/lan, chi khi co do vat MOI); ~1 GB GPU
+  config: configs/tier3_context.yaml
+  khai_bao_dir: configs/khai_bao   # <camera_id>.json: do vat khai bao tay (PUT /v1/cameras/{id}/khai_bao)
+
+render:
+  out_w: 1280             # chieu ngang anh / video co chu thich
+
+server:
+  data_dir: data          # video tai len + ket qua job (data/jobs/<job_id>/)
+  max_upload_mb: 500
+  keep_uploads: false     # xoa video goc sau khi xu ly xong
+  webhook_url: null       # vd "http://app-backend/api/canh-bao": moi canh bao -> POST JSON (xem README)
+  api_key: null           # dat chuoi bi mat -> moi /v1/* phai co header X-API-Key
+  cors_origins: []        # vd ["https://web-nhom.vn"] neu web goi thang API tu trinh duyet
+  events_keep: 1000       # so canh bao gan nhat giu trong bo nho (GET /v1/events)

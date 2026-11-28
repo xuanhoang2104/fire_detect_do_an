@@ -1,0 +1,117 @@
+# Tier 3 NGU CANH CHAY (docs/31, 15/10/2026): detector do vat tu vung mo (YOLOE co loi nhac) + quan he HINH HOC + bang tri thuc
+# -> 4 bien cho logic mo Tier 2 (hop_le, bat_thuong, lan, vuot_nguon) + cau canh bao co vi tri.
+# Nguyen tac an toan: ngu canh duoc NANG muc tu do; chi duoc HA (C1) khi lua nho + on dinh + khong lon len.
+# Chi tin do vat thay TRUOC khi co lua / KHONG chong len vet lua (detector hay goi chinh ngon lua la "den", "lu huong", "nen").
+# 15/10 ban 2: YOLOE-26l (26s nham: den ban -> "ghe", ban tho -> "tu"/"ban") + NHIEU TU DONG NGHIA moi do vat;
+# do vat KHAI BAO tay theo camera (configs/khai_bao/<camera>.json, scripts/tier3/33_khai_bao.py) duoc uu tien hon detector.
+# 15/10 ban 3: 26l + tu dong nghia van nham (den ban tim dang bat -> "ghe" 0.55, bo phat wifi -> "laptop" 0.73, LED hoa sen IR
+# -> "hoa", ban tho cham do -> "quan ao"; 23/48 diem kiem tra dung, them tu chi len 24/48) -> them XAC MINH LAN 2 bang CLIP
+# tren anh cat (muc verify). Them vai tro nguon_sang: den do NGUOI DUNG khai bao (anh sang nam gon trong den = binh thuong).
+
+detector:
+  weights: weights/yoloe-26l-seg.pt     # tuong doi goc pipeline_v2; ~20 ms/khung tren RTX 3060 (26s: 11 ms)
+  imgsz: 640
+  conf: 0.15
+  dedupe_iou: 0.7                       # box trung (IoU > 0.7) khac nhan -> giu nhan diem cao nhat
+  text_pe_cache: weights/tier3_text_pe_26l.pt
+  ensemble:   # docs/32 (19/10): GOP YOLOE tu vung mo + 2 mo hinh lop dong hoc anh MO PHONG (Objaverse/Blender dan len khung that).
+    # Bo do: mAP50 .311 -> .336-.348, F1 .39 -> .44; toan he 48 video: chay len NH 21/23 (cu 20), bao nham khong tang
+    # (02/09 bao nham som hon 2,6 s); Tier 3 ~43 -> ~230-870 ms/lan. BAT 20/10 theo quyet dinh nguoi dung (dong goi demo 1.1).
+    enabled: true
+    conf: 0.05
+    main_w: 1.0
+    iou: 0.55
+    scale: 1.5
+    keep_main_score: true     # box mo hinh goc thay giu toi thieu diem goc (khong lam yeu, 03/12)
+    source_needs_main: true   # nguon lua hop le chi nhan khi mo hinh goc cung thay (an toan, 03/12)
+    models:
+      - {weights: weights/candidates/tier3_S_w0.25.pt, w: 1.0}
+      - {weights: weights/candidates/tier3_S3.pt, w: 1.0}
+  experts:    # 05/11: CHUYEN GIA "xe may" (E:/firesmoke_obj/moto/PROTOCOL.md) = YOLO26s COCO GOC lop 3 (fine-tune E1/E2/E3 khong hon).
+    # Ngoai WBF/CLIP -> 40 lop cu giu nguyen (bo do .336 giong het); toan he 25 video khong doi muc/thoi diem. conf = nguong dev P>=0,8.
+    - {weights: weights/yolo26s.pt, lop: {3: xe máy}, conf: 0.137}
+
+verify:                  # XAC MINH LAN 2: CLIP xep hang lai anh cat cua do vat MOI vao ban do (vat da co tren ban do khong chay lai)
+  enabled: true
+  model: ViT-L/14        # ~23 ms/anh cat; ViT-B/16 (11 ms) van goi LED hoa sen IR la "hoa" 0.6-0.8 -> khong dung
+  model_file: weights/ViT-L-14.pt   # co file nay (goi trien khai) thi nap thang, khong tai
+  template: "a photo of a {}"
+  pad: 0.1               # cat rong them 10% moi canh
+  keep_p: 0.10           # CLIP con cho nhan detector >= 10% -> giu (ban tho sau bo hoa lon: CLIP 'hoa' 0.76, 'ban tho' 0.15)
+  adopt_p: 0.40          # CLIP bac nhan detector -> doi sang top-1 neu p >= 0.40
+  adopt_p_nguon: 0.60    # doi SANG nguon lua hop le (co the chan bao dong qua C1): top-1 >= 0.60 (03/07 noi giay chay: 'nen' 0.49)
+  doubt_below: 0.50      # bac ma khong chac nhan nao: chi ha diem detector < 0.50 ...
+  doubt_scale: 0.5       # ... x 0.5 (de rot min_score)
+  min_px: 24             # box nho hon 24 px (canh ngan, anh goc) -> khong xac minh
+
+timing:
+  refresh_s: 10.0        # cap nhat ban do do vat khi KHONG co vet >= Nghi ngo (thuc te: ~10 phut; video thu: 10 s)
+  event_every_s: 1.0     # khi co vet >= Nghi ngo: chay detector + tinh ngu canh moi 1 s
+  keep_s: 600.0          # bo do vat khong thay lai sau bao lau
+
+geometry:
+  fire_overlap_reject: 0.3   # do vat thay khi dang chay ma chong len vet lua (giao/dien tich do vat) >= nguong -> khong tin
+  source_up: 1.0             # nguon lua hop le: no rong box len tren 1 lan chieu cao (ngon lua nam tren than nen/bep)
+  source_side: 0.3           #   va ra 2 ben 30%
+  source_area_k: 3.0         # lua lon hon k lan box nguon (da no rong) -> "vuot nguon" (C4: chao dau chay)
+  contact_full: 0.3          # >= 30% dien tich lua nam trong do vat -> lua dang "tren/trong" vat do (bat_thuong = 1)
+  near_max: 1.5              # vat de chay cach lua <= 1,5 canh lua -> nguy co lan
+  min_score: {nguon_hop_le: 0.20, nguon_sang: 0.30, de_chay_cao: 0.25, de_chay_vua: 0.40, dien: 0.30}  # de_chay_vua 0.40: den ban bi goi "ghe" ~0.32
+
+weight: {de_chay_cao: 1.0, de_chay_vua: 0.6, dien: 1.0}   # muc nghiem trong khi lua cham vao
+
+vocabulary:   # vi (hien thi) | cat (vai tro khi DETECTOR thay) | cat_khai_bao (vai tro khi NGUOI DUNG khai bao, mac dinh = cat) | prompts
+  - {vi: bàn thờ, cat: nguon_hop_le, prompts: [altar, ancestral altar, buddhist altar, shrine, altar cabinet, worship table,
+                                               carved wooden altar, red altar cabinet, vietnamese ancestral altar]}
+  - {vi: nến, cat: nguon_hop_le, prompts: [candle, lit candle, pillar candle, tea light candle]}
+  - {vi: chân nến, cat: nguon_hop_le, prompts: [candle holder, candlestick]}
+  - {vi: lư hương, cat: nguon_hop_le, prompts: [incense burner, incense pot, censer]}
+  - {vi: nhang, cat: nguon_hop_le, prompts: [incense stick, joss stick]}
+  - {vi: đèn dầu, cat: nguon_hop_le, prompts: [oil lamp]}
+  - {vi: bếp gas, cat: nguon_hop_le, prompts: [gas stove, gas burner, cooktop]}
+  - {vi: bếp điện, cat: dien, prompts: [induction cooker, electric stove]}
+  - {vi: rèm cửa, cat: de_chay_cao, prompts: [curtain, drapes]}
+  - {vi: sofa, cat: de_chay_cao, prompts: [sofa, couch]}
+  - {vi: giường, cat: de_chay_cao, prompts: [bed]}
+  - {vi: nệm, cat: de_chay_cao, prompts: [mattress]}
+  - {vi: gối, cat: de_chay_cao, prompts: [pillow, cushion]}
+  - {vi: chăn, cat: de_chay_cao, prompts: [blanket]}
+  - {vi: quần áo, cat: de_chay_cao, prompts: [clothes, hanging clothes]}
+  - {vi: giấy, cat: de_chay_cao, prompts: [paper, newspaper, sheet of paper]}
+  - {vi: thùng carton, cat: de_chay_cao, prompts: [cardboard box]}
+  - {vi: thùng rác, cat: de_chay_cao, prompts: [trash bin, garbage can]}
+  - {vi: túi nilon, cat: de_chay_cao, prompts: [plastic bag]}
+  - {vi: hoa, cat: de_chay_cao, prompts: [flower vase, flowers, artificial flowers]}
+  - {vi: bàn, cat: de_chay_vua, prompts: [table, coffee table, desk]}
+  - {vi: ghế, cat: de_chay_vua, prompts: [chair, stool]}
+  - {vi: tủ, cat: de_chay_vua, prompts: [cabinet, wardrobe, cupboard, shelf]}
+  - {vi: thảm, cat: de_chay_vua, prompts: [carpet, rug]}
+  - {vi: cửa, cat: de_chay_vua, prompts: [door]}
+  - {vi: ổ cắm, cat: dien, prompts: [power outlet, wall socket, power strip]}
+  - {vi: dây điện, cat: dien, prompts: [electric cable, extension cord]}
+  - {vi: quạt điện, cat: dien, prompts: [electric fan, standing fan]}
+  - {vi: TV, cat: dien, prompts: [television, tv screen]}
+  - {vi: laptop, cat: dien, prompts: [laptop]}
+  - {vi: bộ phát wifi, cat: dien, prompts: [wifi router, router, modem]}   # 26l goi la "laptop"
+  # den: detector / CLIP thay -> trung_lap (ngon lua hay bi goi "den", khong duoc chan); NGUOI DUNG khai bao -> nguon_sang
+  - {vi: đèn bàn, cat: trung_lap, cat_khai_bao: nguon_sang, prompts: [desk lamp, table lamp, reading lamp, lampshade, lit desk lamp, bedside lamp]}
+  - {vi: đèn, cat: trung_lap, cat_khai_bao: nguon_sang, prompts: [lamp, light bulb, ceiling light]}
+  - {vi: đèn trang trí, cat: trung_lap, cat_khai_bao: nguon_sang, prompts: [lotus lamp, lotus shaped led light, led night light, glowing decorative lamp, lantern]}
+  - {vi: nồi, cat: kho_chay, prompts: [pot, cooking pot]}
+  - {vi: chảo, cat: kho_chay, prompts: [frying pan, wok]}
+  - {vi: khay kim loại, cat: kho_chay, prompts: [metal tray]}
+  - {vi: đĩa trái cây, cat: trung_lap, prompts: [fruit plate, fruit bowl]}
+  - {vi: bình nước, cat: trung_lap, prompts: [water bottle, kettle]}
+  - {vi: người, cat: trung_lap, prompts: [person]}
+  # chuyen_gia: chi do detector.experts nhan (khong vao YOLOE / CLIP / 2 mo hinh 40 lop); xang + pin -> de chay cao
+  - {vi: xe máy, cat: de_chay_cao, chuyen_gia: true, prompts: [motorcycle, motor scooter]}
+
+track_verify:             # AUTO2 18/11: bo xac minh HOC cho vet Tier 2 (CLIP ViT-L/14 dung chung + hoi quy logistic,
+                          # E:/firesmoke_obj/auto2/PROTOCOL.md). Mac dinh TAT; goi --tier1 V7a bat len (build_deploy.py)
+  enabled: true
+  probe: configs/xac_minh_probe_V6.npz   # V6r2: probe hoc tren DEV voi Tier 1 V6
+  model: ViT-L/14
+  model_file: weights/ViT-L-14.pt
+  pad: 0.2                # noi 20% moi canh, ep 224x224 (giong anh cat luc tao du lieu)
+  every_s: 1.0            # toi da 1 anh / giay / vet dang thay
+  n_mean: 3               # xac_minh = trung binh 3 diem gan nhat
