@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import queue
 import re
 import threading
 import time
@@ -317,6 +318,12 @@ class _Recorder:
             info = f"Lúc {time.strftime('%H:%M:%S')} · {d.reason}" if d.reason else f"Lúc {time.strftime('%H:%M:%S')}"
             self.alerter.on_level(d.level.label, buf.tobytes() if ok else None, info)
 
+    def on_seek(self, t: float) -> None:
+        """Da tua video toi giay t: hien vi tri moi ngay (khong doi khung dau tien); muc cu khong con gia tri."""
+        self.t_rel = t
+        self.last_decision = None
+        self.write_status()
+
     def on_ack(self) -> None:
         """Bo muc da chot khoi trang thai ngay (khong doi khung tiep theo / camera ket noi lai)."""
         self.last_decision = None
@@ -412,19 +419,138 @@ def _probe_file(source: str, target_fps: float) -> tuple[float | None, float]:
     return (count / fps if count > 0 else None), fps / step
 
 
+def _prefetch(items, size: int):
+    """Lay phan tu cua `items` o luong phu, giu toi da `size` phan tu cho san (loi o luong phu duoc nem lai o day).
+    Dung de doc + thu nho khung video trong luc may chu xu ly khung truoc (27/11)."""
+    q: queue.Queue = queue.Queue(maxsize=size)
+    stop = threading.Event()
+    done = object()
+
+    def put(it) -> bool:
+        while not stop.is_set():
+            try:
+                q.put(it, timeout=0.2)
+                return True
+            except queue.Full:
+                continue
+        return False
+
+    def run() -> None:
+        try:
+            for it in items:
+                if not put(it):
+                    return
+            put(done)
+        except BaseException as exc:  # noqa: BLE001 - chuyen loi sang luong chinh
+            put(exc)
+
+    th = threading.Thread(target=run, name="frame-prefetch", daemon=True)
+    th.start()
+    try:
+        while True:
+            it = q.get()
+            if it is done:
+                return
+            if isinstance(it, BaseException):
+                raise it
+            yield it
+    finally:
+        stop.set()
+        th.join(timeout=2.0)
+
+
+class _WriteBehind:
+    """Goi `fn(*args)` o 1 luong phu theo dung thu tu nop (toi da `size` viec cho). Loi o luong phu duoc nem lai
+    o lan submit / drain / close tiep theo. Dung de ghi ket qua khung trong luc may chu xu ly khung sau (27/11)."""
+
+    def __init__(self, fn: Callable, size: int = 4):
+        self._fn, self._q, self._err = fn, queue.Queue(maxsize=size), None
+        self._th = threading.Thread(target=self._run, name="frame-writer", daemon=True)
+        self._th.start()
+
+    def _run(self) -> None:
+        while True:
+            args = self._q.get()
+            try:
+                if args is None:
+                    return
+                if self._err is None:
+                    self._fn(*args)
+            except BaseException as exc:  # noqa: BLE001 - giu loi, nem lai o luong chinh
+                self._err = exc
+            finally:
+                self._q.task_done()
+
+    def _raise(self) -> None:
+        if self._err is not None:
+            err, self._err = self._err, None
+            raise err
+
+    def submit(self, *args) -> None:
+        self._raise()
+        self._q.put(args)
+
+    def drain(self) -> None:
+        self._q.join()
+        self._raise()
+
+    def close(self) -> None:
+        self._q.put(None)
+        self._th.join()
+        self._raise()
+
+
 def _stream(job: Job, client: RtspClient, pipeline: CascadePipeline, rec: _Recorder):
-    """Xu ly den khi het nguon (tra None) hoac co lenh (tra dict lenh)."""
+    """Xu ly den khi het nguon (tra None) hoac co lenh (tra dict lenh).
+
+    Video file (27/11): doc + thu nho khung o luong phu (doc truoc toi da 4 khung) va ghi ket qua khung o luong phu
+    khac, trong luc may chu xu ly khung - cung thu tu khung, cung ket qua, nhanh hon.
+    Camera truc tiep: giu tuan tu (khong xep hang khung cu lam tre canh bao; _run_live con dung `rec` o luong chinh)."""
     last_check = -1e9
-    for frame, ts in client.stream():
-        now = time.monotonic()
-        if now - last_check >= 0.5:
-            last_check = now
-            cmd = read_control(job.live_dir, job.run_id)
-            if cmd is not None and not _handle_ack(cmd, pipeline, rec):
-                return cmd
-        frame = fit_width(frame, job.width)
-        rec.on_frame(frame, pipeline.process_frame(frame, ts), ts)
-    return None
+    frames = ((fit_width(f, job.width), ts) for f, ts in client.stream())
+    behind = None
+    if job.kind == "video" and not job.source.startswith("rtsp://"):
+        frames = _prefetch(frames, 4)
+        behind = _WriteBehind(rec.on_frame, 4)
+    try:
+        for frame, ts in frames:
+            now = time.monotonic()
+            if now - last_check >= 0.5:
+                last_check = now
+                cmd = read_control(job.live_dir, job.run_id)
+                if cmd is not None:
+                    if behind is not None:
+                        behind.drain()   # lenh ap dung sau khi cac khung truoc da ghi xong (nhu khi chay tuan tu)
+                    if not _handle_ack(cmd, pipeline, rec):
+                        return cmd
+            result = pipeline.process_frame(frame, ts)
+            if behind is None:
+                rec.on_frame(frame, result, ts)
+            else:
+                behind.submit(frame, result, ts)
+        return None
+    finally:
+        close = getattr(frames, "close", None)
+        if close is not None:
+            close()   # dung luong doc truoc TRUOC khi tua / dong nguon (khong de 2 luong cung doc 1 VideoCapture)
+        if behind is not None:
+            behind.close()
+
+
+def _seekable(job: Job) -> bool:
+    return job.kind == "video" and not job.source.startswith("rtsp://") and not job.source.strip().isdigit()
+
+
+def _seek(cmd: dict, client: RtspClient, pipeline: CascadePipeline, rec: _Recorder) -> None:
+    """Lenh "seek" (thanh tua cua tab Kiem thu video): nhay toi giay t va DAT LAI trang thai phat hien (Tier 0, vet, ban do
+    do vat, muc chot - voi he thong nhom: POST /reset), vi trang thai cua doan cu khong con dung o doan moi."""
+    try:
+        t = client.seek(float(cmd.get("t", 0.0)))
+    except (TypeError, ValueError):
+        return
+    pipeline.edge_gate.reset()
+    pipeline.decider.reset()
+    rec.on_seek(t)
 
 
 def _handle_ack(cmd: dict, pipeline: CascadePipeline, rec: _Recorder) -> bool:
@@ -535,7 +661,13 @@ def run_job(job: Job, store, *, gate, detector, decider,
             client = RtspClient(RtspConfig(source=job.source, target_fps=job.target_fps,
                                            frame_size=None, max_reconnect_attempts=2))
             try:
-                cmd = _stream(job, client, pipeline, rec)
+                while True:
+                    cmd = _stream(job, client, pipeline, rec)
+                    if cmd is not None and cmd.get("cmd") == "seek":   # tua: doc tiep tu vi tri moi (nguon khong tua duoc: bo qua lenh)
+                        if _seekable(job):
+                            _seek(cmd, client, pipeline, rec)
+                        continue
+                    break
             finally:
                 client.close()
             state = "stopped" if cmd and cmd.get("cmd") == "stop" else "done"

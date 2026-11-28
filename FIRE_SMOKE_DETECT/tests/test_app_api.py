@@ -176,6 +176,22 @@ def test_ack_writes_control(env):
     assert c.post("/api/runs/999/ack").status_code == 409
 
 
+def test_seek_writes_control_only_for_running_file_test(env):
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "video", "source": "DATA/fire.mp4", "model": "good"}).json()
+    assert c.post(f"/api/runs/{run['id']}/seek", json={"t": 12.5}).status_code == 200
+    assert pending_controls(env["live"])[-1] == {"run_id": run["id"], "cmd": "seek", "t": 12.5}
+    assert c.post(f"/api/runs/{run['id']}/seek", json={"t": -1}).status_code == 422
+    assert c.post("/api/runs/999/seek", json={"t": 1}).status_code == 409
+
+
+def test_seek_rejected_for_live_run(env):
+    c = env["client"]
+    run = c.post("/api/runs", json={"kind": "live", "ip": "192.168.1.11", "model": "good"}).json()
+    assert c.post(f"/api/runs/{run['id']}/seek", json={"t": 3}).status_code == 409
+    assert not [x for x in pending_controls(env["live"]) if x.get("cmd") == "seek"]
+
+
 def test_mjpeg_stream_sends_frames(env):
     (env["live"] / "latest.jpg").write_bytes(b"\xff\xd8jpg1")
     with env["client"].stream("GET", "/api/stream.mjpg?limit=1") as r:

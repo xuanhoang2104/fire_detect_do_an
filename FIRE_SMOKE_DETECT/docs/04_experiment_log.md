@@ -1039,3 +1039,30 @@ Nhánh `feature/ui-redesign`. Spec: `docs/superpowers/specs/2026-11-12-ui-showca
 - Kiểm định độ tương phản: **46 passed** (đạt chuẩn WCAG 2.1 AA/AAA trên cả 2 theme).
 - TypeScript & ESLint: **0 lỗi, 0 cảnh báo**.
 
+
+## 27/11/2026 tối — Tăng fps khi thử video / camera (hệ thống nhóm v2) + thanh tua video
+
+**Nguyên nhân chậm (đo bằng cProfile trên gói GSc-V8b, video cháy 09, Tier 3 làm mới 1 s như app):** 7,8 khung/s, 129 ms/khung.
+Tier 2 của gói tốn ~40 % chỉ vì `work.max(axis=2)` / `work.min(axis=2)` của numpy (rút gọn trên trục màu dài 3, ảnh 640×1138);
+Tier 3 dựng bản đồ đồ vật ~38 % (344 ms/lần, mỗi giây khi có lửa).
+
+**Đã làm:**
+- Gói (pipeline_v2 → `E:/firesmoke_deploy_GScV8b_2711b`): max/min theo kênh bằng `cv2.max/cv2.min` + chọn nhãn CLIP bằng 1 phép index.
+  Tương đương toán học; kiểm định theo AUTO2 PROTOCOL "Bổ sung 27/11 — tăng tốc": 87/87 video DEV + clip giống hệt toàn bộ JSON (mọi vết, điểm rủi ro).
+- App: `decision/v2_remote.needs_restart` so cả thư mục gói (trước đây đổi `package_dir` KHÔNG khởi động lại máy chủ → app vẫn chạy gói 25/11).
+- App: thanh **tua video** ở tab Kiểm thử video (`POST /api/runs/{id}/seek`, lệnh `seek` cho worker, `RtspClient.seek`). Tua = nhảy tới giây t
+  và ĐẶT LẠI trạng thái phát hiện (Tier 0, vệt, bản đồ đồ vật, mức chốt); chỉ file video (RTSP / webcam / giám sát trực tiếp: không tua).
+
+**Số đo (RTX 3060):**
+| | Trước | Sau |
+|---|---|---|
+| Gói chạy riêng, video cháy 09 | 7,8 khung/s | **12,8** |
+| Gói chạy riêng, khói nấu ăn / FIRESENSE yên tĩnh | 21,7 / 23,4 | **32,1 / 41,4** |
+| App FireWatch, video cháy 09 (máy chủ đã nạp) | 7,64 (#36) | **11,21** (#38); sự kiện giống hệt: Nghi ngờ 1,3 s, Nguy hiểm 5,5 s |
+| App, FIRESENSE yên tĩnh | 23,1 | ~35–41 (#39, #40) |
+
+Tua thử thật (#39): bấm tua 60 s lúc đang ở 10,7 s → 1,5 s sau trạng thái t = 63,1 s, chạy tiếp bình thường.
+
+**Kiểm thử:** pytest **331 passed**; vitest **279 passed**; typecheck + eslint 0 lỗi; pipeline_v2 78/78; gói 24/24.
+**Còn lại (chưa làm, cần người dùng quyết):** với lửa, Tier 3 chiếm ~57 % thời gian (312 ms/lần/giây) → muốn ~20 khung/s khi có lửa phải chạy Tier 3
+ở luồng nền (bản đồ đồ vật dùng kết quả trễ ~0,3 s) hoặc giãn nhịp Tier 3 — đổi kết quả, phải kiểm DEV theo giao thức.

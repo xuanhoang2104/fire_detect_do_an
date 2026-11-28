@@ -175,14 +175,28 @@ describe("VideoTestView — running", () => {
     expect(screen.getByRole("button", { name: RUN })).toBeEnabled();
   });
 
-  it("shows banner, frame stream, progress and readouts of the running video", async () => {
+  it("seek bar posts the released position to the running test", async () => {
+    route();
+    const refresh = vi.fn();
+    view(RUNNING, refresh);
+    const bar = screen.getByRole("slider", { name: "Tua video" });
+    fireEvent.change(bar, { target: { value: "60" } });
+    fireEvent.pointerUp(bar);
+    await waitFor(() => expect(calls("POST /api/runs/40/seek")).toHaveLength(1));
+    expect(calls("POST /api/runs/40/seek")[0][1]).toEqual({ method: "POST", body: { t: 60 } });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("shows banner, frame stream, seek bar and readouts of the running video", async () => {
     view(RUNNING);
     expect(screen.getByRole("alert")).toHaveTextContent("Nghi ngờ");
     expect(screen.getByText("Khói nhẹ 3/5 khung")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Khung hình đang xử lý" })).toHaveAttribute("src", "/api/stream.mjpg?run=40");
-    const bar = screen.getByRole("progressbar", { name: "Tiến độ xử lý video" });
-    expect(bar).toHaveAttribute("aria-valuenow", "33");
-    expect(screen.getByText("33%")).toBeInTheDocument();
+    // a running file test shows its position on a seek bar (drag to jump) instead of the plain progress bar
+    const bar = screen.getByRole("slider", { name: "Tua video" });
+    expect(bar).toHaveValue("31");
+    expect(bar).toHaveAttribute("aria-valuetext", "00:31 / 01:35");
+    expect(screen.queryByRole("progressbar")).toBeNull();
     const r = screen.getByRole("region", { name: "Số liệu lần chạy" });
     for (const t of ["30.1 fps", "22%", "21.4 ms", "Sự kiện2"]) expect(r).toHaveTextContent(t);
     const d = screen.getByRole("region", { name: "Chi tiết lần chạy" });

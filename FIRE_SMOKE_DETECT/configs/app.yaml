@@ -6,7 +6,8 @@ app:
   output_dir: "runs/detect/app"   # ket qua moi lan chay + firewatch.db (SQLite)
   # Thu muc quet video cho tab "Kiem thu video". "." = chi file video o thu muc goc du an.
   # DEMO_REVIEW2: 13 video chon san cho buoi Review 2 (ban sao, xem DEMO_REVIEW2/HUONG_DAN_HOI_TRUONG.md)
-  video_dirs: ["DEMO_REVIEW2", "DATA/positives", "DATA/hard_negatives", "."]
+  # ../firesmoke_deploy/mau: 2 video mau cua goi (tai tu Drive, xem README goc). Duong dan rieng tung may -> configs/app.local.yaml
+  video_dirs: ["../firesmoke_deploy/mau", "DEMO_REVIEW2", "DATA/positives", "DATA/hard_negatives", "."]
 
   # MODEL CO DINH (camera gia dinh): dan duong dan file .pt vao day -> app va worker CHI dung model nay
   # (o chon model chi con 1 dong). Duong dan tuong doi theo thu muc du an, hoac duong dan tuyet doi.
@@ -93,10 +94,13 @@ decision:
     # moi lan chay, co hieu luc ngay (khong khoi dong lai may chu). 0.10 da thu: sot 1/14 dam chay, bao nham khong giam.
     default_conf: 0.03
     fps: 15                  # nhip xu ly luc nhom kiem dinh (Tier 0 / Tier 2 cua goi tinh theo fps nay)
-    jpeg_quality: 90
+    jpeg_quality: 0          # 0 = gui PNG khong mat mat (25/11). JPEG 90 lam goi GScV8b lech kiem dinh: 3.mp4 bao Nguy hiem
+                             # sai 38 s, 2.mp4 khong len Nguy hiem. Quay lai JPEG: dat 90 (cu)
     timeout: 15              # giay cho 1 khung (lan dau co the cham vi Tier 3)
     auto_start: true         # chua chay -> tu khoi dong may chu cua goi (nap mo hinh 15-60 s)
     python: "../.venv_firesmoke_v2/Scripts/python.exe"   # moi truong rieng cua goi (torch cu128 cho RTX 50xx)
+    # Goi GScV8b (1.1+20261127, tang toc Tier 2/CLIP: ket qua DEV giong het 87/87) - code trong repo, trong so tai tu Drive.
+    # May nao de goi cho khac: ghi de package_dir / python trong configs/app.local.yaml (khong commit).
     package_dir: "../firesmoke_deploy"
     start_timeout: 180
     # Ghi de cau hinh Tier 3 cua goi (khong sua file trong goi - scripts/v2_server.py tron luc khoi dong may chu).

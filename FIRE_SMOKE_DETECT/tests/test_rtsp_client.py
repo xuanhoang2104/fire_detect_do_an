@@ -53,6 +53,23 @@ class TestRedact:
 
 
 class TestFileSource:
+    def test_seek_doc_tiep_tu_giay_t_va_timestamp_dung(self, video_file):
+        """Tua toi 1,2 s (khung 30): stream moi bat dau tu khung 30, timestamp = 1,2 s; vuot cuoi -> khung cuoi."""
+        cfg = RtspConfig(source=str(video_file), target_fps=SRC_FPS, frame_size=None)
+        with RtspClient(cfg) as client:
+            first = next(iter(client.stream()))
+            assert first[1] == 0.0
+            assert client.seek(1.2) == pytest.approx(1.2)
+            items = list(client.stream())
+            assert items[0][1] == pytest.approx(1.2)
+            assert len(items) == N_FRAMES - 30
+            assert abs(float(items[0][0].mean()) - 30 * 5) < 6   # do sang = so thu tu khung x 5
+            assert client.seek(999) == pytest.approx((N_FRAMES - 1) / SRC_FPS)
+
+    def test_seek_nguon_truc_tiep_bao_loi(self):
+        with pytest.raises(ValueError):
+            RtspClient(RtspConfig(source=0)).seek(1.0)
+
     def test_bo_khung_dung_target_fps(self, video_file):
         """25 fps goc, muc tieu 5 fps -> giu 1 trong 5 khung -> 10 khung trong 2 giay."""
         cfg = RtspConfig(source=str(video_file), target_fps=5, frame_size=None)

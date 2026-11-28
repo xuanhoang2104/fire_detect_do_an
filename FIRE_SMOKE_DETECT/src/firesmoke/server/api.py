@@ -63,6 +63,10 @@ class IpRequest(BaseModel):
     ip: str
 
 
+class SeekRequest(BaseModel):
+    t: float = Field(ge=0)      # giay trong video (worker gioi han trong do dai video)
+
+
 class RecordRequest(BaseModel):
     ip: str
     folder: str = ""            # trong thu muc DATA/ ; "" = recorder.default_folder
@@ -309,6 +313,18 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
         if run is None or run["id"] != run_id:
             raise HTTPException(409, "Lan chay nay khong con chay")
         write_control({"run_id": run_id, "cmd": "ack"})
+        return {"ok": True}
+
+    @app.post("/api/runs/{run_id}/seek")
+    def api_seek(run_id: int, req: SeekRequest):
+        """Thanh tua cua tab Kiem thu video: worker nhay toi giay t va bat dau lai tu do (dat lai vet, ban do do vat, muc chot)."""
+        run = active_run()
+        if run is None or run["id"] != run_id or run["kind"] != "video":
+            raise HTTPException(409, "Chi tua duoc video kiem thu dang chay")
+        src = str(run.get("source") or "")
+        if src.startswith("rtsp://") or src.strip().isdigit():
+            raise HTTPException(409, "Nguon RTSP / webcam khong tua duoc")
+        write_control({"run_id": run_id, "cmd": "seek", "t": float(req.t)})
         return {"ok": True}
 
     @app.get("/api/runs")

@@ -125,7 +125,21 @@ export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRu
     }
   };
 
-  const resultRun = endedVideoRun !== hiddenResult && videoRun == null ? endedVideoRun : null;
+  // Seek bar: the worker jumps there and restarts detection; a failure shows under the level block and rethrows so the
+  // bar lets go of the requested position.
+  const seek = async (t: number) => {
+    if (videoId == null) return;
+    try {
+      await api(`/api/runs/${videoId}/seek`, { method: "POST", body: { t } });
+      setAckMsg(null);
+      refreshStatus();
+    } catch (err) {
+      setAckMsg(errorMsg(err));
+      throw err;
+    }
+  };
+
+  const resultRun =endedVideoRun !== hiddenResult && videoRun == null ? endedVideoRun : null;
   const showResult = resultRun != null;
   const showNotice = !!(liveRun || videoRun || offline || !showResult);
   // From lg up: grid rows taken only by what is on screen (the figures row exists only while a test runs); the form
@@ -163,7 +177,7 @@ export function VideoTestView({ statusResp, offline, refreshStatus, endedVideoRu
             <VideoResult key={resultRun} runId={resultRun} onLoaded={onResult} />
           ) : (
             <div className="flex flex-col gap-4">
-              <VideoStage st={vs} runId={videoId} liveRunning={!!liveRun} />
+              <VideoStage st={vs} runId={videoId} liveRunning={!!liveRun} onSeek={seek} />
               {videoRun && (
                 <>
                   <section aria-labelledby="video-timeline-h" className={`${CARD} p-5 md:p-6 min-w-0`}>
