@@ -7,7 +7,7 @@ Nhánh này chứa **bản chạy được** của hệ thống báo cháy và k
 | `FIRE_SMOKE_DETECT/` | App FireWatch (web `http://localhost:8000`): kiểm thử video có thanh tua, giám sát camera RTSP, cảnh báo Telegram |
 | `firesmoke_deploy/` | Gói phát hiện GSc-V8b, phiên bản `1.1+20261127-GScV8b` (Tier 0 MOG2 → Tier 1 YOLO → Tier 2 bám vết + luật mờ → Tier 3 ngữ cảnh đồ vật). Chỉ có code và cấu hình |
 
-Code nghiên cứu (`pipeline_v2`), dữ liệu, kết quả thí nghiệm, báo cáo và trọng số **không nằm trên git**. Tất cả ở Google Drive của nhóm, thư mục `uploads/Cuong/`.
+Code nghiên cứu (`pipeline_v2`), dữ liệu, kết quả thí nghiệm, báo cáo và trọng số **không nằm trên git**. Tất cả ở Google Drive của nhóm, thư mục `uploads/Cuong/` (mục lục: `uploads/Cuong/README.md`).
 
 ## Cài đặt (Windows, GPU NVIDIA)
 
@@ -15,7 +15,7 @@ Code nghiên cứu (`pipeline_v2`), dữ liệu, kết quả thí nghiệm, báo
    ```bash
    git clone -b Cuong https://github.com/xuanhoang2104/fire_detect_do_an.git
    ```
-2. Trọng số và video mẫu: chép thư mục `weights/` và `mau/` trong Drive `uploads/Cuong/firesmoke_deploy_GScV8b_2711b/` vào `firesmoke_deploy/` (khoảng 1,4 GB). Mã SHA-256 của từng file nằm trong `firesmoke_deploy/BUILD_INFO.json`.
+2. Trọng số và video mẫu: chép thư mục `weights/` và `mau/` trong Drive `uploads/Cuong/ban_su_dung/firesmoke_deploy_GScV8b_2711b/` vào `firesmoke_deploy/` (khoảng 1,4 GB). Mã SHA-256 của từng file nằm trong `firesmoke_deploy/BUILD_INFO.json`.
 3. Môi trường của gói (ở thư mục gốc repo):
    ```bash
    python -m venv .venv_firesmoke_v2
