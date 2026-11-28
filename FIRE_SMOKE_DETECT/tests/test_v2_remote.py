@@ -75,6 +75,30 @@ def test_own_detections_in_pixels_and_gate_flag():
     assert "84đ R6" in dec.reason and "cạnh nồi" in dec.reason
 
 
+def test_jpeg_quality_zero_sends_lossless_frame():
+    """25/11: goi GScV8b chi khop kiem dinh khi nhan khung KHONG nen lai (JPEG q90 -> bao Nguy hiem sai canh tay).
+    27/11: khong mat mat = BMP (nhanh hon PNG, giong het tung diem anh)."""
+    import cv2
+
+    sent = []
+
+    def srv(method, path, params=None, data=None):
+        if path.endswith("/frame"):
+            sent.append(data)
+            return _res(0, 0)
+        return {"ok": True}
+
+    frame = np.random.default_rng(0).integers(0, 256, (360, 640, 3), dtype=np.uint8)
+    for q, magic in ((0, b"BM"), (90, b"\xff\xd8")):
+        sent.clear()
+        V2Decider(url="http://x", fps=15, transport=srv, camera_id="c", jpeg_quality=q).update(0.0, [], frame)
+        assert sent[0][:len(magic)] == magic
+    back = cv2.imdecode(np.frombuffer(
+        (lambda: (sent.clear(), V2Decider(url="http://x", fps=15, transport=srv, camera_id="c", jpeg_quality=0)
+                  .update(0.0, [], frame), sent[0])[2])(), np.uint8), cv2.IMREAD_COLOR)
+    assert np.array_equal(back, frame)
+
+
 def test_ack_reset_close_call_server_and_no_frame_means_no_decision():
     d, srv = _dec([])
     assert d.update(0.0, [], None) is None and srv.calls == []
@@ -202,6 +226,21 @@ def test_old_server_without_endpoint_is_restarted():
     from firesmoke.decision.v2_remote import needs_restart
 
     assert needs_restart({"pid": 1, "tier3_overrides": {}, "settings_overrides": {}}, {}, {})
+
+
+def test_server_running_another_package_is_restarted(tmp_path):
+    """27/11: doi decision.v2.package_dir -> may chu (cua FireWatch) dang chay goi cu phai khoi dong lai."""
+    from firesmoke.decision.v2_remote import FIREWATCH_API, needs_restart
+
+    old, new = tmp_path / "goi_cu", tmp_path / "goi_moi"
+    old.mkdir()
+    new.mkdir()
+    st = {"pid": 1, "tier3_overrides": {}, "settings_overrides": {}, "firewatch_api": FIREWATCH_API, "package": str(old)}
+    assert needs_restart(st, {}, {}, str(new))
+    assert not needs_restart(st, {}, {}, str(old))
+    assert not needs_restart(st, {}, {}, str(old) + "/.")              # cung thu muc, viet khac
+    assert not needs_restart(st, {}, {})                                # khong biet goi mong muon -> khong tat
+    assert not needs_restart({**st, "package": None}, {}, {}, str(new))  # trang thai cu khong ghi goi
 
 
 def test_launcher_threshold_endpoint_changes_engine_conf_live():

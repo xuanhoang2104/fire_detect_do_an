@@ -255,7 +255,8 @@ class RtspClient:
         effective_file_fps = (self.source_fps or cfg.target_fps or 1.0)
 
         next_due = 0.0
-        frame_index = -1
+        # File video: dem tu vi tri hien tai cua dau doc (sau seek() khong con la khung 0) -> timestamp dung thoi diem trong video
+        frame_index = -1 if cfg.is_live or self._cap is None else int(self._cap.get(cv2.CAP_PROP_POS_FRAMES)) - 1
 
         while not self._closed:
             if self._cap is None:
@@ -286,6 +287,21 @@ class RtspClient:
             if cfg.frame_size is not None:
                 frame = cv2.resize(frame, cfg.frame_size, interpolation=cv2.INTER_AREA)
             yield frame, timestamp
+
+    def seek(self, t_sec: float) -> float:
+        """File video: dua dau doc toi giay `t_sec` (khung gan nhat, gioi han trong video); tra ve thoi diem that cua khung do.
+        Goi giua 2 lan stream() (khong goi khi generator cu dang doc o luong khac). Nguon truc tiep: ValueError."""
+        if self.config.is_live:
+            raise ValueError("Chi tua duoc file video, khong tua duoc webcam / RTSP")
+        if self._cap is None:
+            self._open()
+        fps = self.source_fps or self.config.target_fps or 1.0
+        k = max(0, int(round(max(0.0, float(t_sec)) * fps)))
+        n = int(self._cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        if n > 0:
+            k = min(k, n - 1)
+        self._cap.set(cv2.CAP_PROP_POS_FRAMES, k)
+        return k / fps
 
     def is_stale(self) -> bool:
         """Da qua lau khong nhan duoc khung hinh moi? (dung de canh bao mat camera)"""

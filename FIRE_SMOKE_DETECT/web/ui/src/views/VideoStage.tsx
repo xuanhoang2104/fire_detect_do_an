@@ -1,4 +1,5 @@
 import { ArrowRight, Clapperboard, Radio } from "lucide-react";
+import { useState } from "react";
 import type { Status } from "../api/types";
 import { LevelPill } from "../alert/LevelPill";
 import { isLatchedNote } from "../alert/levels";
@@ -45,15 +46,60 @@ function Progress({ value }: { value: number }) {
   );
 }
 
+/**
+ * Seek bar of a file test: shows the processed position; drag (or arrow keys) then release to jump there. The worker
+ * restarts detection from the new point, so until the status reports it the bar holds the requested position.
+ */
+function SeekBar({ t, duration, onSeek }: { t: number; duration: number; onSeek: (t: number) => Promise<void> | void }) {
+  const [drag, setDrag] = useState<number | null>(null);
+  const [pending, setPending] = useState<number | null>(null);
+  // Status caught up with the requested position (or moved past it): stop holding it.
+  if (pending != null && drag == null && Math.abs(t - pending) < 1.5) setPending(null);
+  const max = Math.max(1, Math.floor(duration));
+  const value = Math.min(max, drag ?? pending ?? t);
+  const commit = () => {
+    if (drag == null) return;
+    const target = drag;
+    setPending(target);
+    setDrag(null);
+    // Request failed: let the bar follow the real position again.
+    Promise.resolve(onSeek(target)).catch(() => setPending(null));
+  };
+  return (
+    <div className="flex items-center gap-3">
+      <input
+        type="range"
+        min={0}
+        max={max}
+        step={1}
+        value={value}
+        aria-label="Tua video"
+        aria-valuetext={`${fmtT(value)} / ${fmtT(duration)}`}
+        onChange={(e) => setDrag(Number(e.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+        className="h-11 flex-1 cursor-pointer accent-brand-strong md:h-6"
+      />
+      <span aria-hidden="true" className="tnum w-12 text-right text-sm font-semibold text-ink">
+        {fmtT(value)}
+      </span>
+    </div>
+  );
+}
+
 interface Props {
   /** Status of the running video test only (null otherwise). */
   st: Status | null;
   runId: number | null;
   liveRunning: boolean;
+  /** Jump the running file test to second t (absent: no seek bar, plain progress). Rejects when the request fails. */
+  onSeek?: (t: number) => Promise<void> | void;
 }
 
 /** The processed frames (with boxes) of the running test in one card; progress, level and position along its foot. */
-export function VideoStage({ st, runId, liveRunning }: Props) {
+export function VideoStage({ st, runId, liveRunning, onSeek }: Props) {
+  const seekable = !!(onSeek && st && st.state === "running" && st.duration && st.duration > 0);
   return (
     <div className={`${CARD} flex flex-col p-2`}>
       <Viewer
@@ -68,7 +114,11 @@ export function VideoStage({ st, runId, liveRunning }: Props) {
       />
       {st && (
         <section aria-label="Chi tiết lần chạy" className="flex flex-col gap-3 px-3 pt-3 pb-2">
-          {st.progress != null && <Progress value={st.progress} />}
+          {seekable && onSeek ? (
+            <SeekBar t={st.t ?? 0} duration={st.duration ?? 0} onSeek={onSeek} />
+          ) : (
+            st.progress != null && <Progress value={st.progress} />
+          )}
           <div className="grid grid-cols-2 gap-x-4 gap-y-3">
             <Readout label="Mức hiện tại" value={<CurrentLevel st={st} />} />
             <Readout label="Thời điểm" value={`${fmtT(st.t)} / ${fmtT(st.duration)}`} />

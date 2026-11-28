@@ -182,6 +182,44 @@ def test_worker_video_job_end_to_end(tmp_path):
     assert sum(m["frames"] for m in st.list_minutes(rid)) == 260
 
 
+def test_worker_seek_jumps_and_resets_detection(tmp_path):
+    """Lenh seek (thanh tua): doc tiep tu giay t, timestamp = thoi diem trong video, dat lai Tier 0 + bo quyet dinh."""
+    video = tmp_path / "clip.mp4"
+    _write_video(video)  # 26 s @ 10 fps, lua tu giay 4 den 12
+    st = Store(tmp_path / "w.db")
+    live = tmp_path / "_live"
+    live.mkdir()
+    rid = st.create_run(kind="video", source=str(video), model="fake", decider="simple", conf=0.25,
+                        out_dir=str(tmp_path / "o"))
+    assert write_control(live, {"run_id": rid, "cmd": "seek", "t": 8.0})
+    resets = []
+
+    class _Dec(SimpleDecider):
+        def reset(self):
+            resets.append(True)
+            super().reset()
+
+    job = Job(run_id=rid, kind="video", source=str(video), out_dir=tmp_path / "o", live_dir=live)
+    run_job(job, st, gate=_OpenGate(), detector=_BrightIsFire(), decider=_Dec())
+    run = st.get_run(rid)
+    assert run["status"] == "done"          # tua khong ket thuc lan chay
+    assert run["frames"] == 260 - 80        # lenh doc o khung dau tien -> xu ly khung 80..259
+    assert resets
+    events = st.list_events(rid)
+    assert events and events[0]["t_video"] >= 8.0   # thoi diem tinh tu vi tri moi, khong tu 0
+    summary = json.loads((tmp_path / "o" / "summary.json").read_text(encoding="utf-8"))
+    assert summary["duration_sec"] == pytest.approx(25.9, abs=0.15)
+
+
+def test_seekable_only_for_video_files(tmp_path):
+    """Nguon RTSP / webcam / giam sat truc tiep: lenh seek bi bo qua (khong lam ket thuc lan chay)."""
+    from firesmoke.app import worker as w
+    assert not w._seekable(Job(run_id=1, kind="video", source="rtsp://cam/1", out_dir=tmp_path, live_dir=tmp_path))
+    assert not w._seekable(Job(run_id=1, kind="video", source="0", out_dir=tmp_path, live_dir=tmp_path))
+    assert not w._seekable(Job(run_id=1, kind="live", source="x.mp4", out_dir=tmp_path, live_dir=tmp_path))
+    assert w._seekable(Job(run_id=1, kind="video", source="x.mp4", out_dir=tmp_path, live_dir=tmp_path))
+
+
 def test_control_commands_queue_instead_of_overwrite(tmp_path):
     assert write_control(tmp_path, {"run_id": 1, "cmd": "ack"})
     assert write_control(tmp_path, {"run_id": 1, "cmd": "stop"})

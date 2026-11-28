@@ -11,10 +11,12 @@ Bo quyet dinh nay TU PHAT HIEN: `own_detections` (box cua goi, de ve) va `own_aw
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -39,26 +41,66 @@ FIREWATCH_API = 2   # 1: POST dat nguong; 2: + GET doc nguong / so camera
 
 
 def http_transport(base_url: str, api_key: str | None = None, timeout: float = 10.0) -> Callable:
-    """transport(method, path, params=None, data=None) -> dict JSON. data = bytes JPEG (gui dang multipart 'file')."""
+    """transport(method, path, params=None, data=None) -> dict JSON. data = bytes BMP/PNG/JPEG (gui dang multipart 'file').
+
+    Giu 1 ket noi HTTP/1.1 (keep-alive) cho ca lan chay: 27/11 do bang cProfile, mo ket noi TCP moi cho moi khung
+    ton ~5,6 ms tren Windows. Ket noi cu bi may chu dong (het han keep-alive) -> mo lai va gui lai 1 lan: may chu
+    dong ket noi truoc khi doc yeu cau nen khung khong bi xu ly 2 lan."""
+    u = urllib.parse.urlsplit(base_url)
+    conn_cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+    host, port, prefix = u.hostname or "127.0.0.1", u.port, u.path.rstrip("/")
+    state: dict = {"conn": None}
+    lock = threading.Lock()
+    stale = (http.client.RemoteDisconnected, ConnectionResetError, ConnectionAbortedError, BrokenPipeError,
+             http.client.CannotSendRequest, http.client.BadStatusLine)
+
+    def _drop() -> None:
+        conn, state["conn"] = state["conn"], None
+        if conn is not None:
+            try:
+                conn.close()
+            except OSError:
+                pass
 
     def call(method: str, path: str, params: dict | None = None, data: bytes | None = None) -> dict:
-        url = base_url.rstrip("/") + path + (("?" + urllib.parse.urlencode(params)) if params else "")
+        url = prefix + path + (("?" + urllib.parse.urlencode(params)) if params else "")
         headers = {"X-API-Key": api_key} if api_key else {}
         body = None
         if data is not None:
             boundary = uuid.uuid4().hex
-            body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"f.jpg\"\r\n"
-                    f"Content-Type: image/jpeg\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
+            if data[:2] == b"BM":
+                ext, mime = "bmp", "image/bmp"
+            elif data[:4] == b"\x89PNG":
+                ext, mime = "png", "image/png"
+            else:
+                ext, mime = "jpg", "image/jpeg"
+            body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"f.{ext}\"\r\n"
+                    f"Content-Type: {mime}\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
             headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
-        req = urllib.request.Request(url, data=body, headers=headers, method=method)
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read().decode("utf-8") or "{}")
-        except urllib.error.HTTPError as exc:
-            raise ConnectionError(f"May chu he thong nhom (v2) loi {exc.code} o {path}: "
-                                  f"{exc.read().decode('utf-8', 'replace')[:200]}") from exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise ConnectionError(f"Khong ket noi duoc may chu he thong nhom (v2) {base_url}: {exc}") from exc
+        with lock:
+            for attempt in (0, 1):
+                reused = state["conn"] is not None
+                if not reused:
+                    state["conn"] = conn_cls(host, port, timeout=timeout)
+                try:
+                    state["conn"].request(method, url, body=body, headers=headers)
+                    r = state["conn"].getresponse()
+                    status, raw = r.status, r.read()
+                    if r.will_close:
+                        _drop()
+                    break
+                except stale as exc:
+                    _drop()
+                    if reused and attempt == 0:
+                        continue   # ket noi keep-alive cu da bi dong -> thu lai 1 lan bang ket noi moi
+                    raise ConnectionError(f"Khong ket noi duoc may chu he thong nhom (v2) {base_url}: {exc}") from exc
+                except (TimeoutError, OSError, http.client.HTTPException) as exc:
+                    _drop()
+                    raise ConnectionError(f"Khong ket noi duoc may chu he thong nhom (v2) {base_url}: {exc}") from exc
+        if status >= 400:
+            raise ConnectionError(f"May chu he thong nhom (v2) loi {status} o {path}: "
+                                  f"{raw.decode('utf-8', 'replace')[:200]}")
+        return json.loads(raw.decode("utf-8") or "{}")
 
     return call
 
@@ -77,12 +119,23 @@ def read_server_state(state_path: Path) -> dict | None:
         return None
 
 
-def needs_restart(state: dict | None, tier3_overrides: dict, settings_overrides: dict | None = None) -> bool:
-    """May chu DANG chay co dung thiet lap (Tier 3 + config.yaml) mong muon khong. Khong co trang thai (may chu khong do
-    FireWatch bat, vd chay tay theo README) -> KHONG tu tat tien trinh la (chi canh bao)."""
+def _same_dir(a: str | None, b: str | None) -> bool:
+    try:
+        return Path(str(a)).resolve() == Path(str(b)).resolve()
+    except (OSError, ValueError):
+        return str(a) == str(b)
+
+
+def needs_restart(state: dict | None, tier3_overrides: dict, settings_overrides: dict | None = None,
+                  package_dir: str | None = None) -> bool:
+    """May chu DANG chay co dung thiet lap (Tier 3 + config.yaml + GOI) mong muon khong. Khong co trang thai (may chu khong
+    do FireWatch bat, vd chay tay theo README) -> KHONG tu tat tien trinh la (chi canh bao).
+    27/11: so ca thu muc goi - truoc day doi decision.v2.package_dir khong khoi dong lai may chu -> app dung tiep goi cu."""
     return state is not None and ((state.get("tier3_overrides") or {}) != (tier3_overrides or {})
                                   or (state.get("settings_overrides") or {}) != (settings_overrides or {})
-                                  or state.get("firewatch_api") != FIREWATCH_API)
+                                  or state.get("firewatch_api") != FIREWATCH_API
+                                  or (package_dir is not None and state.get("package") is not None
+                                      and not _same_dir(state["package"], package_dir)))
 
 
 def ensure_server(url: str, *, auto_start: bool, python: str | None, package_dir: str | None,
@@ -104,7 +157,7 @@ def ensure_server(url: str, *, auto_start: bool, python: str | None, package_dir
 
     if healthy():
         state = read_server_state(state_path)
-        if needs_restart(state, tier3_overrides, settings_overrides):
+        if needs_restart(state, tier3_overrides, settings_overrides, package_dir):
             try:
                 busy = int(health("GET", "/health").get("so_camera", 0))
             except ConnectionError:
@@ -114,7 +167,7 @@ def ensure_server(url: str, *, auto_start: bool, python: str | None, package_dir
                     f"May chu he thong nhom (v2) dang phuc vu {busy} camera voi thiet lap khac "
                     f"(Tier 3 {state.get('tier3_overrides')}, config {state.get('settings_overrides')}) - "
                     "doi lan chay do xong roi thu lai")
-        if not needs_restart(state, tier3_overrides, settings_overrides):
+        if not needs_restart(state, tier3_overrides, settings_overrides, package_dir):
             if state is None and tier3_overrides:
                 logger.warning("May chu v2 dang chay khong do FireWatch bat -> khong ap duoc tier3_overrides %s", tier3_overrides)
             return
@@ -198,7 +251,13 @@ class V2Decider:
         if not self._conf_set:
             self._set_conf()
             self._conf_set = True
-        ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, self.quality])
+        # jpeg_quality <= 0 -> khong mat mat: goi nhan DUNG khung da giai ma nhu luc kiem dinh. 25/11: JPEG q90
+        # lam Tier 2 cua goi GScV8b bao Nguy hiem sai (canh tay, 3.mp4 ~38 s) va bo sot 2.mp4 - nhieu khoi JPEG = "doi hinh dang"
+        # 27/11: BMP thay PNG (van giong het tung diem anh): PNG muc nen 1 ton ~23 ms/khung, BMP < 1 ms.
+        if self.quality <= 0:
+            ok, buf = cv2.imencode(".bmp", frame)
+        else:
+            ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, self.quality])
         if not ok:
             return None
         res = self._call("POST", f"/v1/cameras/{self.cid}/frame",
