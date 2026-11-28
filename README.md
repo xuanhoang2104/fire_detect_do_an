@@ -15,7 +15,7 @@ Code nghiên cứu (`pipeline_v2`), dữ liệu, kết quả thí nghiệm, báo
    ```bash
    git clone -b Cuong https://github.com/xuanhoang2104/fire_detect_do_an.git
    ```
-2. Trọng số và video mẫu: chép thư mục `weights/` và `mau/` trong Drive `uploads/Cuong/ban_su_dung/firesmoke_deploy_GScV8b_2711b/` vào `firesmoke_deploy/` (khoảng 1,4 GB). Mã SHA-256 của từng file nằm trong `firesmoke_deploy/BUILD_INFO.json`.
+2. Trọng số và video mẫu: chép thư mục `weights/` và `mau/` trong Drive `uploads/Cuong/firesmoke_deploy/` (gói giao máy chủ, cùng bản `1.1+20261127-GScV8b`) vào `firesmoke_deploy/` (khoảng 1,4 GB). Mã SHA-256 của từng file nằm trong `firesmoke_deploy/BUILD_INFO.json`.
 3. Môi trường của gói (ở thư mục gốc repo):
    ```bash
    python -m venv .venv_firesmoke_v2
