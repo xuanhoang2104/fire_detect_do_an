@@ -29,3 +29,5 @@ logs/
 
 .DS_Store
 Thumbs.db
+# JS tooling caches (vitest run from this folder)
+node_modules/
