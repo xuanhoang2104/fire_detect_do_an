@@ -26,8 +26,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 import asyncio
+import base64
+import cv2
+import numpy as np
 
 import psutil
+import yaml
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -36,11 +40,12 @@ from pydantic import BaseModel, Field
 from firesmoke.app import catalog
 from firesmoke.app.recorder import CameraRecorder
 from firesmoke.app.store import Store
-from firesmoke.app.worker import new_out_dir
+from firesmoke.app.worker import BOX_COLORS, new_out_dir
 from firesmoke.app.worker import write_control as worker_write_control
 from firesmoke.camera import discovery
 from firesmoke.camera.rtsp_client import RtspConfig, redact
 from firesmoke.config import PROJECT_ROOT, load_config
+from firesmoke.detection.yolo_detector import Detection, YoloDetector
 
 STATIC_DIR = Path(__file__).parent / "static"
 APP_DIR = STATIC_DIR / "app"          # ban build React (web/ui -> npm run build)
@@ -48,6 +53,49 @@ LEGACY_DIR = STATIC_DIR / "legacy"    # giao dien cu, giu de so sanh / du phong
 SOURCE_ENV = "FIRESMOKE_SOURCE"
 STALE_AFTER_SEC = 3.0   # heartbeat cu hon muc nay (khi dang chay) -> giao dien bao mat tin hieu
 NO_CACHE = {"Cache-Control": "no-cache"}
+MAX_IMAGE_BYTES = 20 * 1024 * 1024   # tab Kiem tra anh: anh tai len toi da 20 MB
+
+# Tab Kiem tra anh: chay YOLO NGAY TRONG web app (1 anh ~ vai chuc ms, khong can worker rieng).
+# Model nap 1 lan roi giu lai; khoa vi FastAPI goi endpoint tu nhieu luong ma 1 model YOLO khong an toan da luong.
+_DETECTORS: dict[str, YoloDetector] = {}
+_DETECT_LOCK = threading.Lock()
+
+
+def default_detect_image(weights_path: Path, img: np.ndarray, conf: float) -> list[Detection]:
+    with _DETECT_LOCK:
+        det = _DETECTORS.get(str(weights_path))
+        if det is None:
+            det = _DETECTORS[str(weights_path)] = YoloDetector(weights_path)
+        det.conf_threshold = conf
+        return det.detect(img)
+
+
+def annotate_image(img: np.ndarray, detections: list[Detection]) -> bytes:
+    """Ve box + nhan "fire 86.2%" len anh (cung mau box voi video ket qua), tra ve JPEG."""
+    out = img.copy()
+    h, w = img.shape[:2]
+    thickness = max(2, int(min(h, w) / 350))
+    font_scale = max(0.45, min(h, w) / 800)
+    for d in detections:
+        x1, y1, x2, y2 = [int(v) for v in d.bbox_xyxy]
+        color = BOX_COLORS.get(d.cls_name, (200, 200, 200))
+        cv2.rectangle(out, (x1, y1), (x2, y2), color, thickness)
+        label = f"{d.cls_name} {d.confidence * 100:.1f}%"
+        (lw, lh), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 1)
+        tag_top = max(0, y1 - lh - 6)
+        cv2.rectangle(out, (x1, tag_top), (x1 + lw + 6, tag_top + lh + 6), color, -1)
+        text_color = (20, 20, 20) if d.cls_name == "smoke" else (255, 255, 255)
+        cv2.putText(out, label, (x1 + 3, tag_top + lh + 2), cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_color, 1,
+                    cv2.LINE_AA)
+    ok, buf = cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    return buf.tobytes() if ok else b""
+
+
+class ImageTestRequest(BaseModel):
+    image_b64: str              # anh JPG/PNG/WEBP dang base64 (co the kem tien to "data:image/...;base64,")
+    model: str = ""             # engine "": model FireWatch | engine "v2": bo qua, dung YOLO26n cua nhom
+    conf: float | None = Field(None, ge=0.01, le=0.95)   # None -> 0.25 (FireWatch) / decision.v2.default_conf (v2)
+    engine: str = Field("", pattern="^(|v2)$")
 
 
 class RunRequest(BaseModel):
@@ -111,7 +159,8 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
                pid_alive: Callable[[int], bool] = psutil.pid_exists,
                kill_fn: Callable[[int], None] = lambda pid: psutil.Process(pid).kill(),
                subnet_fn: Callable[[], ipaddress.IPv4Network] = discovery.get_local_subnet,
-               recorder: CameraRecorder | None = None) -> FastAPI:
+               recorder: CameraRecorder | None = None,
+               detect_image_fn: Callable[[Path, np.ndarray, float], list[Detection]] | None = None) -> FastAPI:
     app_cfg = app_cfg or load_config("app")
     acfg = app_cfg["app"]
     out_root = (root / acfg["output_dir"]).resolve()
@@ -199,9 +248,72 @@ def create_app(root: Path = PROJECT_ROOT, app_cfg: dict | None = None,
     def api_models():
         return {"models": models(), "recommended": recommended, "reason": reason, "engines": engines}
 
+    detect_image = detect_image_fn or default_detect_image
+
     @app.get("/api/videos")
     def api_videos():
         return {"videos": catalog.list_videos(root, acfg["video_dirs"])}
+
+    # ---------------- kiem tra anh (1 anh tinh -> chi tang YOLO; muc canh bao can chuoi khung nen khong co o day)
+    def v2_weights() -> Path:
+        """YOLO26n cua goi nhom: duong dan doc tu config.yaml cua goi (tier1.weights) - chi doc, khong sua goi."""
+        if not any(e["id"] == "v2" and e["available"] for e in engines):
+            raise HTTPException(400, "Chua cau hinh he thong nhom v2 (decision.v2 trong configs/app.yaml)")
+        try:
+            pkg_cfg = yaml.safe_load((v2_dir / "config.yaml").read_text(encoding="utf-8"))
+            path = v2_dir / pkg_cfg["tier1"]["weights"]
+        except (OSError, KeyError, TypeError, yaml.YAMLError) as exc:
+            raise HTTPException(500, f"Khong doc duoc tier1.weights trong {v2_dir / 'config.yaml'}") from exc
+        if not path.is_file():
+            raise HTTPException(500, f"Khong tim thay trong so YOLO26n cua nhom: {path}")
+        return path
+
+    @app.post("/api/image/test")
+    def api_image_test(req: ImageTestRequest):
+        raw_b64 = req.image_b64.split(",", 1)[1] if "," in req.image_b64 else req.image_b64
+        if len(raw_b64) * 3 // 4 > MAX_IMAGE_BYTES:
+            raise HTTPException(413, f"Anh qua lon (toi da {MAX_IMAGE_BYTES // (1024 * 1024)} MB)")
+        try:
+            img = cv2.imdecode(np.frombuffer(base64.b64decode(raw_b64, validate=True), np.uint8), cv2.IMREAD_COLOR)
+        except (ValueError, cv2.error) as exc:
+            raise HTTPException(400, "Du lieu anh khong hop le") from exc
+        if img is None or img.size == 0:
+            raise HTTPException(400, "Khong doc duoc anh (chi nhan JPG, PNG, WEBP)")
+
+        if req.engine == "v2":
+            weights_path, model_name = v2_weights(), "nhom_v2 (T_26n)"
+            conf = req.conf if req.conf is not None else float(v2_cfg.get("default_conf", 0.03))
+        else:
+            model_name = req.model or recommended
+            if not any(m["name"] == model_name for m in models()):
+                raise HTTPException(400, f"Khong co model '{model_name}'")
+            weights_path = catalog.resolve_model(root, model_name, fixed)
+            conf = req.conf if req.conf is not None else 0.25
+
+        t0 = time.perf_counter()
+        try:
+            detections = detect_image(weights_path, img, conf)
+        except Exception as exc:  # noqa: BLE001 - loi nap/chay model: bao cho giao dien thay vi 500 tran
+            raise HTTPException(500, f"Loi khi chay model: {type(exc).__name__}: {exc}") from exc
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+
+        h, w = img.shape[:2]
+        annotated = base64.b64encode(annotate_image(img, detections)).decode("ascii")
+        return {
+            "model": model_name,
+            "engine": req.engine,
+            "conf": conf,
+            "latency_ms": latency_ms,
+            "width": w,
+            "height": h,
+            "counts": {"fire": sum(d.cls_name == "fire" for d in detections),
+                       "smoke": sum(d.cls_name == "smoke" for d in detections)},
+            "detections": [{"cls_name": d.cls_name, "confidence": round(d.confidence, 4),
+                            "bbox_xyxy": [round(v, 1) for v in d.bbox_xyxy],
+                            "area_ratio": round(d.area_ratio(h, w), 4)}
+                           for d in sorted(detections, key=lambda d: -d.confidence)],
+            "annotated_url": f"data:image/jpeg;base64,{annotated}",
+        }
 
     # ---------------- camera
     @app.get("/api/camera")

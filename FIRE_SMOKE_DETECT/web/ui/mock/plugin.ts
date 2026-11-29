@@ -11,7 +11,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import type { RecordFile, RecordStatus, StatusResponse } from "../src/api/types";
-import { SCENARIOS, camera, models, recentEvents, record, runDetail, runs, videos } from "./fixtures.ts";
+import { SCENARIOS, camera, imageTestResult, models, recentEvents, record, runDetail, runs, videos } from "./fixtures.ts";
 
 function send(res: ServerResponse, code: number, body: unknown) {
   res.statusCode = code;
@@ -122,6 +122,18 @@ export function mockApi(): Plugin {
             return send(res, 200, { ok: true, file, status: rec });
           }
           if (p === "/api/record/stop") return send(res, 200, { ok: true, status: recStop() });
+          if (p === "/api/image/test") {
+            const body = JSON.parse((await readBody(req)) || "{}");
+            const empty = { counts: { fire: 0, smoke: 0 }, detections: [] };
+            // a tiny image (under ~1.5 KB) comes back with no boxes, to see the empty result
+            return send(res, 200, {
+              ...imageTestResult,
+              ...(String(body.image_b64 ?? "").length < 2000 ? empty : {}),
+              engine: body.engine ?? "",
+              model: body.engine === "v2" ? "nhom_v2 (T_26n)" : body.model || imageTestResult.model,
+              conf: body.conf ?? imageTestResult.conf,
+            });
+          }
           return send(res, 200, { ok: true });
         }
 

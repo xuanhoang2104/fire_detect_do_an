@@ -43,11 +43,11 @@ describe("Shell", () => {
     expect(document.activeElement).toBe(document.getElementById("main"));
   });
 
-  it("the sidebar lists the six destinations in order", () => {
+  it("the sidebar lists the seven destinations in order", () => {
     renderShell(SCENARIOS.idle);
     const [side] = screen.getAllByRole("navigation", { name: "Điều hướng chính" });
     expect(within(side).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Tổng quan", "Giám sát trực tiếp", "Kiểm thử video", "Lịch sử", "Mô hình", "Quay video",
+      "Tổng quan", "Giám sát trực tiếp", "Kiểm thử video", "Kiểm tra ảnh", "Lịch sử", "Mô hình", "Quay video",
     ]);
   });
 

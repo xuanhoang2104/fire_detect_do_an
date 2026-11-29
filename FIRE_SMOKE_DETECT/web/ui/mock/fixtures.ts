@@ -1,6 +1,6 @@
 /** Fixtures for the dev-only mock API (`npx vite --mode mock`). Shapes follow src/api/types.ts. */
 import type {
-  CameraInfo, LevelName, ModelsResponse, RecordResponse, RecentEvent, Run, RunDetail, RunEvent,
+  CameraInfo, ImageTestResponse, LevelName, ModelsResponse, RecordResponse, RecentEvent, Run, RunDetail, RunEvent,
   RunsResponse, Status, StatusResponse, VideosResponse,
 } from "../src/api/types";
 
@@ -217,4 +217,20 @@ export const record: RecordResponse = {
     { name: "bep_20261110_201500.mp4", size_mb: 34.2, mtime: NOW - 86400 },
     { name: "hanh_lang_20261109_093000.mp4", size_mb: 12.8, mtime: NOW - 86400 * 2 },
   ],
+};
+
+export const imageTestResult: ImageTestResponse = {
+  model: MODEL,
+  engine: "",
+  conf: 0.25,
+  latency_ms: 14.8,
+  width: 1280,
+  height: 720,
+  counts: { fire: 2, smoke: 1 },
+  detections: [
+    { cls_name: "fire", confidence: 0.862, bbox_xyxy: [120, 150, 420, 510], area_ratio: 0.117 },
+    { cls_name: "fire", confidence: 0.745, bbox_xyxy: [440, 210, 600, 430], area_ratio: 0.038 },
+    { cls_name: "smoke", confidence: 0.612, bbox_xyxy: [100, 60, 520, 230], area_ratio: 0.077 },
+  ],
+  annotated_url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'><rect width='640' height='360' fill='%23222'/><rect x='60' y='75' width='150' height='180' fill='none' stroke='%23e62828' stroke-width='4'/><text x='64' y='70' fill='%23fff' font-size='16'>fire 86.2%</text></svg>",
 };

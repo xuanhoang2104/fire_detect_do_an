@@ -1,13 +1,14 @@
-import { Boxes, Film, History, LayoutDashboard, Radio, Video, type LucideIcon } from "lucide-react";
+import { Boxes, Film, History, Image as ImageIcon, LayoutDashboard, Radio, Video, type LucideIcon } from "lucide-react";
 import type { Tab } from "../hooks/useHashTab";
 
 export interface NavItem { id: Tab; label: string; short: string; icon: LucideIcon }
 
-/** The six destinations, shared by Sidebar (full label) and BottomNav (short label). */
+/** The seven destinations, shared by Sidebar (full label) and BottomNav (short label). */
 export const NAV: readonly NavItem[] = [
   { id: "overview", label: "Tổng quan", short: "Tổng quan", icon: LayoutDashboard },
   { id: "live", label: "Giám sát trực tiếp", short: "Giám sát", icon: Radio },
   { id: "video", label: "Kiểm thử video", short: "Kiểm thử", icon: Film },
+  { id: "image", label: "Kiểm tra ảnh", short: "Ảnh", icon: ImageIcon },
   { id: "history", label: "Lịch sử", short: "Lịch sử", icon: History },
   { id: "models", label: "Mô hình", short: "Mô hình", icon: Boxes },
   { id: "record", label: "Quay video", short: "Quay video", icon: Video },

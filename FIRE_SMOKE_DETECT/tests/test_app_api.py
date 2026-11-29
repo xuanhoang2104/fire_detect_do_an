@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import base64
 import ipaddress
 import json
 import time
 
+import cv2
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from firesmoke.app.worker import pending_controls
+from firesmoke.detection.yolo_detector import Detection
 from firesmoke.server import api
 from firesmoke.server.api import create_app
 
@@ -45,6 +49,13 @@ def env(tmp_path):
         spawned.append((run_id, source))
         return 4242
 
+    mock_detections = [Detection("smoke", 0.4, (0.0, 0.0, 40.0, 20.0)), Detection("fire", 0.85, (10.0, 10.0, 50.0, 50.0))]
+    detect_calls = []
+
+    def detect_image(weights_path, img, conf):
+        detect_calls.append((weights_path, img.shape, conf))
+        return list(mock_detections)
+
     app = create_app(
         root=tmp_path, app_cfg=APP_CFG, spawn=spawn,
         discover_fn=lambda url: [{"ip": "192.168.1.11", "ports": [554, 8000, 9010], "verified": True}],
@@ -54,9 +65,11 @@ def env(tmp_path):
         pid_alive=lambda pid: alive["value"],
         kill_fn=kill,
         subnet_fn=lambda: ipaddress.ip_network("192.168.1.0/24"),
+        detect_image_fn=detect_image,
     )
     return {"client": TestClient(app), "root": tmp_path, "spawned": spawned, "saved_ips": saved_ips,
-            "alive": alive, "killed": killed, "live": tmp_path / "runs" / "detect" / "app" / "_live"}
+            "alive": alive, "killed": killed, "live": tmp_path / "runs" / "detect" / "app" / "_live",
+            "mock_detections": mock_detections, "detect_calls": detect_calls, "detect_image": detect_image}
 
 
 def test_index_and_catalog(env):
@@ -262,3 +275,61 @@ def test_events_endpoint_lists_recent_events_across_runs(env):
     assert len(env["client"].get("/api/events?since=0&limit=1").json()["events"]) == 1
     assert env["client"].get("/api/events?limit=0").status_code == 422
     assert env["client"].get("/api/events?limit=1001").status_code == 422
+
+
+def _jpeg_b64(h=80, w=120, prefix=True):
+    ok, buf = cv2.imencode(".jpg", np.zeros((h, w, 3), dtype=np.uint8))
+    assert ok
+    b64 = base64.b64encode(buf.tobytes()).decode("ascii")
+    return "data:image/jpeg;base64," + b64 if prefix else b64
+
+
+def test_image_test_runs_selected_model(env):
+    r = env["client"].post("/api/image/test", json={"image_b64": _jpeg_b64(), "model": "other", "conf": 0.4})
+    assert r.status_code == 200
+    data = r.json()
+    weights, shape, conf = env["detect_calls"][-1]
+    assert weights == env["root"] / "runs" / "detect" / "other" / "weights" / "best.pt"
+    assert shape == (80, 120, 3) and conf == 0.4
+    assert (data["model"], data["engine"], data["width"], data["height"]) == ("other", "", 120, 80)
+    assert data["counts"] == {"fire": 1, "smoke": 1}
+    assert [d["cls_name"] for d in data["detections"]] == ["fire", "smoke"]   # do tin cay giam dan
+    assert data["detections"][0]["area_ratio"] == round(40 * 40 / (80 * 120), 4)
+    assert data["annotated_url"].startswith("data:image/jpeg;base64,")
+    assert "level" not in data   # 1 anh tinh: khong suy ra muc canh bao
+
+
+def test_image_test_defaults_and_no_detection(env):
+    env["mock_detections"].clear()
+    data = env["client"].post("/api/image/test", json={"image_b64": _jpeg_b64(prefix=False)}).json()
+    assert data["model"] == "good" and data["conf"] == 0.25
+    assert data["counts"] == {"fire": 0, "smoke": 0} and data["detections"] == []
+
+
+def test_image_test_rejects_bad_input(env, monkeypatch):
+    c = env["client"]
+    assert c.post("/api/image/test", json={}).status_code == 422
+    assert c.post("/api/image/test", json={"image_b64": "khong-phai-base64!!"}).status_code == 400
+    not_image = base64.b64encode(b"day khong phai anh").decode("ascii")
+    assert c.post("/api/image/test", json={"image_b64": not_image}).status_code == 400
+    assert c.post("/api/image/test", json={"image_b64": _jpeg_b64(), "model": "../../x"}).status_code == 400
+    assert c.post("/api/image/test", json={"image_b64": _jpeg_b64(), "conf": 2}).status_code == 422
+    monkeypatch.setattr(api, "MAX_IMAGE_BYTES", 10)
+    assert c.post("/api/image/test", json={"image_b64": _jpeg_b64()}).status_code == 413
+    assert env["detect_calls"] == []
+
+
+def test_image_test_v2_uses_team_yolo26n(env, tmp_path):
+    # chua cau hinh v2 -> 400
+    assert env["client"].post("/api/image/test", json={"image_b64": _jpeg_b64(), "engine": "v2"}).status_code == 400
+
+    pkg = tmp_path / "goi_v2"
+    (pkg / "weights").mkdir(parents=True)
+    (pkg / "weights" / "T_26n.pt").write_bytes(b"x")
+    (pkg / "config.yaml").write_text("tier1:\n  weights: weights/T_26n.pt\n", encoding="utf-8")
+    cfg = {**APP_CFG, "decision": {"backend": "simple", "v2": {"package_dir": "goi_v2", "default_conf": 0.03}}}
+    c = TestClient(create_app(root=tmp_path, app_cfg=cfg, detect_image_fn=env["detect_image"]))
+    data = c.post("/api/image/test", json={"image_b64": _jpeg_b64(), "engine": "v2"}).json()
+    weights, _, conf = env["detect_calls"][-1]
+    assert weights == pkg / "weights" / "T_26n.pt" and conf == 0.03
+    assert data["engine"] == "v2" and data["model"] == "nhom_v2 (T_26n)"

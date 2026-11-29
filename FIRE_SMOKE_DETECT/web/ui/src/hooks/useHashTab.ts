@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Tab = "overview" | "live" | "video" | "history" | "models" | "record" | "tv";
-const TABS: readonly Tab[] = ["overview", "live", "video", "history", "models", "record", "tv"];
+export type Tab = "overview" | "live" | "video" | "image" | "history" | "models" | "record" | "tv";
+const TABS: readonly Tab[] = ["overview", "live", "video", "image", "history", "models", "record", "tv"];
 
 const KEY = "fw.tab";
 

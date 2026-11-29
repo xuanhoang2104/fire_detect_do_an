@@ -222,3 +222,32 @@ export interface RecordResponse {
   default_folder: string;
   files: RecordFile[];
 }
+
+export interface ImageDetection {
+  cls_name: string; // "fire" | "smoke"
+  confidence: number;
+  bbox_xyxy: [number, number, number, number];
+  area_ratio: number;
+}
+
+/** POST /api/image/test: one still image through YOLO only (no alert level: that needs a sequence of frames). */
+export interface ImageTestRequest {
+  image_b64: string;
+  model: string;
+  conf: number;
+  engine: "" | "v2";
+}
+
+export interface ImageTestResponse {
+  model: string;
+  engine: "" | "v2";
+  conf: number;
+  latency_ms: number;
+  width: number;
+  height: number;
+  counts: { fire: number; smoke: number };
+  /** Highest confidence first. */
+  detections: ImageDetection[];
+  /** JPEG data URL with the boxes drawn. */
+  annotated_url: string;
+}

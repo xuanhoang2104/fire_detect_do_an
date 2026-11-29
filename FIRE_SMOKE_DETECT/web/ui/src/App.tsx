@@ -13,6 +13,7 @@ import { useHashTab, type Tab } from "./hooks/useHashTab";
 import { usePoll } from "./hooks/usePoll";
 import { useTheme } from "./hooks/useTheme";
 import { HistoryView } from "./views/HistoryView";
+import { ImageView } from "./views/ImageView";
 import { LiveView } from "./views/LiveView";
 import { ModelsView } from "./views/ModelsView";
 import { OverviewView } from "./views/OverviewView";
@@ -25,6 +26,7 @@ const VIEWS: Partial<Record<Tab, ComponentType<ViewProps>>> = {
   overview: OverviewView,
   live: LiveView,
   video: VideoTestView,
+  image: ImageView,
   history: HistoryView,
   models: ModelsView,
   record: RecordView,
