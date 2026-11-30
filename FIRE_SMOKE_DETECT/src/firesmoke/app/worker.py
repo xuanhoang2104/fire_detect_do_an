@@ -20,6 +20,7 @@ import logging
 import os
 import queue
 import re
+import sys
 import threading
 import time
 import traceback
@@ -456,7 +457,7 @@ def _prefetch(items, size: int):
             yield it
     finally:
         stop.set()
-        th.join(timeout=2.0)
+        th.join()   # cho het lan doc dang do: sau day moi duoc tua / doc tiep cung VideoCapture
 
 
 class _WriteBehind:
@@ -534,7 +535,13 @@ def _stream(job: Job, client: RtspClient, pipeline: CascadePipeline, rec: _Recor
         if close is not None:
             close()   # dung luong doc truoc TRUOC khi tua / dong nguon (khong de 2 luong cung doc 1 VideoCapture)
         if behind is not None:
-            behind.close()
+            if sys.exc_info()[1] is None:
+                behind.close()
+            else:
+                try:
+                    behind.close()
+                except Exception:  # noqa: BLE001 - dang nem loi goc (vd mat may chu v2): khong de loi ghi che mat
+                    logger.warning("Luong ghi ket qua khung loi", exc_info=True)
 
 
 def _seekable(job: Job) -> bool:

@@ -114,6 +114,49 @@ def test_prefetch_stops_its_thread_when_closed_early():
     assert not any(t.name == "frame-prefetch" and t.is_alive() for t in threading.enumerate())
 
 
+def test_prefetch_close_waits_for_a_slow_read():
+    # Tua ngay sau close(): luong doc truoc phai dung han, khong con doc chung VideoCapture voi luong chinh
+    import threading
+    import time
+
+    def slow():
+        yield 0
+        time.sleep(2.5)   # 1 lan doc khung cham hon thoi gian cho cu (2 s)
+        yield 1
+
+    g = _prefetch(slow(), 2)
+    assert next(g) == 0
+    g.close()
+    assert not any(t.name == "frame-prefetch" and t.is_alive() for t in threading.enumerate())
+
+
+def test_stream_keeps_the_original_error_when_writer_also_fails(tmp_path):
+    import threading
+    from types import SimpleNamespace
+
+    from firesmoke.app.worker import _stream
+
+    writer_may_fail = threading.Event()
+
+    def on_frame(frame, result, ts):
+        writer_may_fail.wait(5)
+        raise OSError("ghi ket qua loi")
+
+    calls = []
+
+    def process_frame(frame, ts):
+        calls.append(ts)
+        if len(calls) == 2:
+            writer_may_fail.set()
+            raise RuntimeError("may chu v2 mat ket noi")
+
+    frames = [(np.zeros((8, 8, 3), np.uint8), float(i)) for i in range(5)]
+    job = SimpleNamespace(width=8, kind="video", source="a.mp4", live_dir=tmp_path, run_id=1)
+    client = SimpleNamespace(stream=lambda: iter(frames))
+    with pytest.raises(RuntimeError, match="mat ket noi"):
+        _stream(job, client, SimpleNamespace(process_frame=process_frame), SimpleNamespace(on_frame=on_frame))
+
+
 def test_bmp_frame_is_pixel_identical():
     import cv2
 
