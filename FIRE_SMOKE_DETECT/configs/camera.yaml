@@ -1,0 +1,41 @@
+# Nguon video: webcam / file video / camera RTSP that (Buoc 5, Buoc 9)
+#
+# ⭐ THU TU KHUYEN NGHI: webcam -> file video -> camera RTSP that.
+# Mac dinh file nay dat source: 0 (webcam) de ban chay duoc pipeline NGAY,
+# khong can cho co camera EZVIZ lap dat xong hay biet mat khau/IP.
+#
+# ⚠️ KHONG dat mat khau RTSP that vao file nay (file nay se duoc commit len git).
+# Khi chuyen sang camera that, tao file configs/camera.local.yaml (da nam trong
+# .gitignore) va ghi de:
+#
+#   camera:
+#     source: "rtsp://admin:MAT_KHAU_THAT@192.168.1.50:554/H.264"
+#
+# Ham load_config() se tu dong gop 2 file, gia tri trong .local.yaml de len tren.
+
+camera:
+  name: "phong_khach"
+
+  # source nhan 1 trong 3 dang gia tri - doi dung 1 dong nay khi chuyen giai doan:
+  #
+  #   0                                              -> webcam laptop/USB (Buoc 9, lam truoc)
+  #   "data/video_test/nhang_01.mp4"                  -> file video co san (lap lai duoc)
+  #   "rtsp://admin:<mat_khau>@<ip>:554/H.264"        -> camera EZVIZ that (test.sau cung)
+  #
+  # Cach tim duong dan RTSP cua EZVIZ: bat RTSP trong app EZVIZ, lay ma xac thuc
+  # in tren than camera. IP camera xem trong trang quan tri router.
+  source: 0
+
+  transport: tcp             # CHI co y nghia khi source la rtsp://; webcam/file bo qua muc nay
+  target_fps: 10             # giam FPS xu ly so voi FPS goc de tiet kiem tai nguyen
+  frame_size: [640, 384]     # kich thuoc resize truoc khi xu ly
+  reconnect_interval_sec: 5  # CHI ap dung khi source la rtsp://
+
+ring_buffer:
+  # Giu lai video TRUOC thoi diem canh bao, de nguoi dung xem duoc dien bien dan den chay
+  pre_trigger_sec: 4         # 3-5 giay theo yeu cau GD2-W4
+  post_trigger_sec: 6        # du dai de Tier 2 tinh dac trung thoi gian
+  max_frames: 150            # gioi han bo nho (150 khung x 10fps = 15 giay)
+
+health_check:
+  stale_frame_timeout_sec: 10   # khong nhan duoc khung hinh moi qua thoi gian nay -> bao mat ket noi

@@ -1,0 +1,70 @@
+# Canh bao Zalo OA + thiet bi chap hanh (Buoc 9 / GD4-W7)
+#
+# ⚠️ KHONG commit access token that. Dat trong bien moi truong:
+#     $env:ZALO_OA_ACCESS_TOKEN = "..."
+# hoac trong configs/alert.local.yaml (da nam trong .gitignore).
+
+zalo:
+  oa_id: "CHANGE_ME"
+  access_token_env: "ZALO_OA_ACCESS_TOKEN"   # ten bien moi truong chua token
+  api_base_url: "https://openapi.zalo.me/v3.0/oa"
+  timeout_sec: 5
+
+  # ⚠️ GD1-W1 yeu cau kiem tra tinh kha thi cua Zalo OA TRUOC khi phu thuoc vao no.
+  # Nhung diem can xac minh som (ghi ket qua vao docs/01_architecture.md):
+  #   - Tai khoan OA co gui duoc tin nhan chu dong toi nguoi dung khong?
+  #   - Co gioi han so tin/ngay khong?
+  #   - Gui kem anh duoc khong, hay chi gui duoc link anh?
+  #   - Token song bao lau, co phai lam moi dinh ky khong?
+  # Neu vuong -> dung phuong an du phong ben duoi.
+  fallback:
+    enabled: true
+    method: local_push        # sms | email | local_push | telegram
+    max_retries: 3
+    retry_backoff_sec: [2, 5, 15]
+
+# Noi dung tin nhan theo tung cap do (graded templates).
+# Cac bien trong {} se duoc code thay bang gia tri that.
+templates:
+  suspicious:
+    title: "Nghi ngo chay/khoi"
+    body: "Camera {camera_name} phat hien dau hieu bat thuong luc {timestamp}. Vui long kiem tra."
+    attach_image: true
+  danger:
+    title: "CANH BAO NGUY HIEM - CO THE CO CHAY"
+    body: "Camera {camera_name} xac nhan NGUY HIEM luc {timestamp}. Da kich hoat: {actuators}."
+    attach_image: true
+
+# Thiet bi chap hanh. Neu chua co phan cung, de backend: dry_run (chi in ra man hinh).
+actuators:
+  backend: dry_run            # dry_run | gpio
+  devices:
+    buzzer:
+      pin: 17
+      duration_sec: 30
+    gas_valve_cutoff:
+      pin: 27
+      latch: true             # giu trang thai ngat cho den khi reset tay
+    power_cutoff:
+      pin: 22
+      latch: true
+
+notification_rules:
+  dedup_window_sec: 60        # khong gui lap canh bao giong nhau trong khoang nay
+  # Neu trang thai "nghi ngo" keo dai qua lau ma khong tu ha cap -> tu dong nang len "nguy hiem".
+  # ⚠️ Ban tu quyet dinh co nen bat tinh nang nay khong va vi sao (ghi vao bao cao).
+  escalate_suspicious_after_sec: 90
+
+# ============ Telegram bot (Buoc 9, phan 4) - thay Zalo OA ============
+# Token va chat_id KHONG ghi o day: dat trong file .env o thu muc goc (da .gitignore):
+#     TELEGRAM_BOT_TOKEN=123456:ABC...
+#     TELEGRAM_CHAT_ID=123456789
+# Tim chat_id + gui tin thu: .\.venv\Scripts\python.exe scripts/telegram_setup.py
+telegram:
+  enabled: true                  # thieu token/chat_id trong .env thi tu bo qua (app van chay)
+  token_env: TELEGRAM_BOT_TOKEN
+  chat_id_env: TELEGRAM_CHAT_ID
+  suspicious_cooldown_sec: 120   # Nghi ngo: toi thieu 2 phut moi gui 1 anh
+  danger_repeat_sec: 30          # Nguy hiem: nhac lai moi 30 s toi khi bam "Da xem"
+  notify_video_tests: true      # kiem thu video CUNG gui Telegram (de demo); dat false de chi gui khi giam sat truc tiep
+  retry_backoff_sec: [2, 5, 15]

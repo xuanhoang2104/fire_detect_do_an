@@ -1,0 +1,86 @@
+# He logic mo Tier 2 - thiet ke: docs/21_thiet_ke_tier2.md muc 6. Code: src/firesmoke/fuzzy/.
+#
+# ⚠️ GIA TRI TAM (13/10/2026): diem gay ham thuoc dat theo so do T1/T1b (docs/04, Nhan dinh 16-18),
+# tren it video, video lua ngay quay dien thoai (co rung tay). Chinh lai o buoc S7 CHI TREN LO TUNE
+# (cot `split` trong DATA/video_manifest.csv), roi chay lo eval 1 lan (S8).
+# Khi test fail: sua HAM THUOC hoac LUAT, KHONG sua decision_thresholds de "ep" ket qua.
+#
+# Cu phap: trapmf [a,b,c,d] = 0 tai a, 1 tu b den c, 0 tai d ; trimf [a,b,c] = 0 tai a, 1 tai b, 0 tai c.
+
+variables:
+  input:
+    kich_thuoc:                    # % khung (trung vi dien tich box 4 s)
+      range: [0, 100]
+      terms:
+        nho: {type: trapmf, params: [0, 0, 1.0, 2.5]}       # nen p50 0,3-0,5
+        vua: {type: trimf,  params: [1.5, 4, 9]}            # lua ngay p50 1,6; nen + den (video 07) ~8
+        lon: {type: trapmf, params: [6, 10, 100, 100]}      # lua dem / vuon p50 8-12
+
+    doi_hinh_dang:                 # 1 - IoU vung sang giua 2 khung (trung vi 4 s) - PHU THUOC CHE DO CAMERA
+      range: [0, 1]
+      variants:
+        mau:
+          terms:
+            on_dinh:   {type: trapmf, params: [0, 0, 0.12, 0.22]}   # nen mau p50 0,10
+            bien_dong: {type: trapmf, params: [0.18, 0.30, 1, 1]}   # lua ngay p10 0,29
+        ir:
+          terms:
+            # S7 (13/10): x1,5 so voi ban dau [0,0,0.05,0.10]/[0.08,0.15,1,1] - nen IR (video 17, 18) co luc H
+            # 0,10-0,11 -> R2 bao Nghi ngo nham. Chon tren lo tune: scripts/tier2_tune.py grid (docs/04, S7).
+            on_dinh:   {type: trapmf, params: [0, 0, 0.075, 0.15]}  # nen hong ngoai p90 0,07 (dinh 0,11)
+            bien_dong: {type: trapmf, params: [0.12, 0.225, 1, 1]}  # lua dem EZVIZ p50 0,19
+
+    lon_len:                       # log2(dien tich / luc xuat hien), lay max ("da tung to len")
+      range: [0, 10]
+      terms:
+        khong:    {type: trapmf, params: [0, 0, 0.6, 1.0]}          # nen max 0,89
+        dang_lon: {type: trapmf, params: [0.9, 1.4, 10, 10]}        # lua dem cu min 1,4
+
+    dao_dong_canh:                 # % dao dong do sang ca khung (4 s)
+      range: [0, 100]
+      terms:
+        thap: {type: trapmf, params: [0, 0, 0.6, 1.1]}             # nen p90 0,5-0,9
+        cao:  {type: trapmf, params: [0.9, 1.5, 100, 100]}         # lua p10 1,18
+        # S7: 'rat cao' cho luat K4. Canh toi o che do mau ban dem nhieu sensor -> C 3-6% du KHONG co chay
+        # (nen 05, 11, 13) nen K4 chi dung kem "khoi LON"; vet khoi nhang: C <= 0,3%; khoi dam chay: C 3-17%.
+        rat_cao: {type: trapmf, params: [3, 5, 100, 100]}
+
+  output:
+    rui_ro:
+      range: [0, 100]
+      terms:
+        safe:       {type: trapmf, params: [0, 0, 20, 40]}
+        suspicious: {type: trimf,  params: [30, 50, 70]}
+        danger:     {type: trapmf, params: [60, 80, 100, 100]}
+
+rule_sets:
+  fire:                            # vet lop fire (va vet smoke co loi sang o che do hong ngoai - xem tier2 trong app.yaml)
+    - {id: R1,  if: {kich_thuoc: nho, doi_hinh_dang: on_dinh, lon_len: khong}, then: safe, note: "nho, dung yen, khong lon - giong nen/den"}
+    - {id: R2,  if: {kich_thuoc: nho, doi_hinh_dang: bien_dong}, then: suspicious, note: "nho nhung chap chon - co the lua moi ben"}
+    - {id: R3,  if: {kich_thuoc: nho, lon_len: dang_lon}, then: suspicious, note: "nho nhung dang to len"}
+    - {id: R4,  if: {kich_thuoc: vua, doi_hinh_dang: on_dinh, lon_len: khong, dao_dong_canh: thap}, then: suspicious, note: "vua, dung yen - nen canh den"}
+    - {id: R5,  if: {kich_thuoc: vua, doi_hinh_dang: bien_dong}, then: danger, note: "dam chay co vua, chap chon"}
+    - {id: R6,  if: {kich_thuoc: vua, lon_len: dang_lon}, then: danger, note: "co vua va dang lan"}
+    - {id: R7,  if: {kich_thuoc: lon, doi_hinh_dang: bien_dong}, then: danger, note: "dam chay lon, chap chon"}
+    - {id: R8,  if: {kich_thuoc: lon, dao_dong_canh: cao}, then: danger, note: "dam chay lon lam ca phong sang toi"}
+    - {id: R9,  if: {kich_thuoc: lon, lon_len: dang_lon}, then: danger, note: "lon va dang lan"}
+    - {id: R10, if: {kich_thuoc: lon, doi_hinh_dang: on_dinh, lon_len: khong, dao_dong_canh: thap}, then: suspicious, note: "vung sang lon dung yen - den, nang"}
+    # R11 them 13/10 sau kiem tra do phu (tests/test_tier2_fuzzy.py::test_every_term_combination_is_covered):
+    # to hop vua + on dinh + khong lon + canh dao dong cao chua co luat. Dam chay co vua o hong ngoai bi bao hoa
+    # (H thap) nhung lam ca phong chap chon. Rui ro: den co vua + nguoi di qua lam canh dao dong -> xem lai o S7.
+    - {id: R11, if: {kich_thuoc: vua, doi_hinh_dang: on_dinh, lon_len: khong, dao_dong_canh: cao}, then: danger, note: "co vua, ca phong sang toi - dam chay bao hoa hong ngoai"}
+
+  smoke:                           # vet lop smoke - chi len Nguy hiem qua K4
+    - {id: K1, if: {doi_hinh_dang: on_dinh, lon_len: khong}, then: safe, note: "khoi/quang sang dung yen - nhang, quang nen"}
+    - {id: K2, if: {doi_hinh_dang: bien_dong}, then: suspicious, note: "khoi cuon"}
+    - {id: K3, if: {lon_len: dang_lon}, then: suspicious, note: "khoi lan rong"}
+    # K4 them o S7 (13/10): 'dot_lua_ban_ngay' - YOLO khoanh dam chay thanh 1 vet KHOI 35-98% khung, ca phong sang toi
+    # 5-17% -> truoc day toi da Nghi ngo (bo sot). Lo tune: khoi nhieu (nhang) to toi da 8,8% nhung C <= 0,3%.
+    # Rui ro: video do quay dien thoai (rung tay lam C cao); can kiem lai tren lo eval + video bep that.
+    - {id: K4, if: {kich_thuoc: lon, dao_dong_canh: rat_cao}, then: danger, note: "khoi lon + ca phong sang toi rat manh"}
+
+defuzzification: centroid
+decision_thresholds:
+  safe_max: 35          # <= 35 -> safe
+  suspicious_max: 70    # <= 70 -> suspicious ; > 70 -> danger
+no_rule_fallback: 50    # khong luat nao kich hoat -> Nghi ngo (khong bo qua am tham), ghi log canh bao

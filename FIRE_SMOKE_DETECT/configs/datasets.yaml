@@ -1,0 +1,102 @@
+# Khai bao nguon du lieu (GD1-W2). Xem huong dan: docs/02_dataset_protocol.md
+# Dang dung 3 nguon: indoor_fire_smoke, dfire, home_fire (33.055 anh).
+# MS-FSDB da LOAI BO khoi ke hoach - xem block "ms_fsdb" ben duoi de biet ly do.
+#
+# ⚠️ class_map ben duoi la PHONG DOAN, chua duoc kiem chung.
+# Buoc 1 trong lo trinh: mo anh + nhan ra xem bang mat, xac dinh lop 0 / lop 1 la gi,
+# roi sua lai file nay. Map sai -> model hoc nguoc nhan -> moi ket qua ve sau vo nghia.
+
+# Ten lop thong nhat sau khi gop. Thu tu quyet dinh class id moi (fire=0, smoke=1).
+classes: [fire, smoke]
+
+sources:
+  indoor_fire_smoke:
+    label: "Zenodo 15826133 - Indoor Fire Smoke Dataset"
+    url: "https://zenodo.org/records/15826133"
+    format: yolo
+    local_path: "data/raw/indoor_fire_smoke"
+    layout: split_folders                   # train/ valid/ test/ moi cai co images/ + labels/
+    status: DA_CO
+    # ✅ DA KIEM CHUNG BANG MAT (ve bbox len anh, xem logs/inspect/indoor_fire_smoke/)
+    #    Anh co ca 2 lop cho thay ro: box lop 0 trum ngon lua, box lop 1 trum khoi.
+    class_map: { "0": fire, "1": smoke }
+    stats_da_dem:
+      train: 3500
+      valid: 750
+      test: 750
+      box_lop_0: 3592
+      box_lop_1: 3343
+      anh_nen: 0                            # ⚠️ KHONG co anh nen nao -> phai lay tu D-Fire
+    role: "Nguon chinh - anh trong nha, sat boi canh camera gia dinh"
+
+  dfire:
+    label: "gaia-solutions-on-demand/DFireDataset"
+    url: "https://github.com/gaia-solutions-on-demand/DFireDataset"
+    format: yolo
+    local_path: "data/raw/dfire"
+    # ⚠️ CHI co train/ va test/ - KHONG co valid/. Khi chia lai o Buoc 2 phai tu tach val.
+    layout: split_folders
+    status: DA_TAI
+    # ✅ DA KIEM CHUNG 2 CACH - LUU Y: NGUOC voi Zenodo va Home-fire!
+    #  (1) Dem anh don lop khop chinh xac tai lieu tac gia:
+    #      chi lop 0 = 5867 = "only smoke", chi lop 1 = 1164 = "only fire"
+    #  (2) Nhin bang mat: box lop 0 trum cot khoi, box lop 1 trum loi lua sang ben trong
+    class_map: { "0": smoke, "1": fire }
+    stats_theo_tac_gia:
+      tong_anh: 21527
+      anh_nen: 9838                         # ⭐ quy nhat - bo Zenodo khong co anh nen nao
+      box_fire: 14692
+      box_smoke: 11865
+    role: "Nguon anh NEN chinh + tang so luong. Loc bot anh ngoai troi truoc khi tron."
+
+  home_fire:
+    label: "PengBo0/Home-fire-dataset"
+    url: "https://github.com/PengBo0/Home-fire-dataset"
+    format: yolo
+    local_path: "data/raw/home_fire/dataset"
+    # ⚠️ KHONG co thu muc train/valid/test rieng. Ca 3 split nam chung trong
+    # images/ va labels/, phan biet bang TIEN TO TEN FILE: train_*, val_*, test_*
+    layout: flat_split_in_filename
+    status: DA_TAI
+    # ✅ DA KIEM CHUNG BANG MAT (xem logs/inspect/home_fire/) - cung quy uoc voi bo Zenodo
+    class_map: { "0": fire, "1": smoke }
+    stats_da_dem:
+      train: 3900
+      val: 1300
+      test: 1300
+      box_lop_0: 4838
+      box_lop_1: 3140
+      anh_nen: 135
+    role: "Chay trong nha - uu tien dua vao test set"
+
+  # ❌ LOAI BO khoi ke hoach - KHONG dung trong scripts/prepare_data.py.
+  # Ly do co the tham khao: giay phep chua ro (xem docs/06_literature_review.md muc 1),
+  # phai tai tay qua Google Drive (bi chan tai bang lenh), va 3 nguon con lai da du
+  # 33.055 anh + 9.973 anh nen cho pham vi do an. Giu lai block nay de ghi nhan da
+  # can nhac chu khong bo sot - huu ich khi hoi dong hoi "vi sao chi dung 3/4 bo".
+  ms_fsdb:
+    label: "XiaoyiHan6/MS-FSDB"
+    url: "https://github.com/XiaoyiHan6/MS-FSDB"
+    status: LOAI_BO
+    role: "(Da loai bo) Da dang kich thuoc vung chay - khong dua vao pipeline"
+
+# Video nhieu tu quay bang chinh camera EZVIZ (dong gop rieng cua do an).
+# Khong co bbox. Dung de: (1) lam background image khi train, (2) do FPR theo tung loai nhieu.
+hard_negatives:
+  categories:
+    - incense_altar      # nhang ban tho
+    - red_led_light      # den LED do
+    - sunlight_curtain   # nang roi qua rem
+    - cooking_smoke      # khoi bep nau an
+    - water_vapor        # hoi nuoc
+  storage: "data/hard_negatives"
+
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+  seed: 42
+  # ⚠️ Nhieu dataset chay duoc cat tu video -> nhieu anh gan giong het nhau.
+  # Chia ngau nhien theo anh se lam ro ri du lieu (test cao gia tao).
+  # Dat true de chia theo nhom anh cung nguon video (ban tu dinh nghia cach nhan biet nhom).
+  group_by_video: false

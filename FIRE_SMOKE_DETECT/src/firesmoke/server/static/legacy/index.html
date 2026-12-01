@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireWatch</title>
+<link rel="stylesheet" href="/static/legacy/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23c4472b'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">FireWatch</span>
+    <span class="brand-sub">Cascade lửa/khói · Tier 0 → YOLO → 3 mức</span>
+  </div>
+  <div class="active-chip" id="activeChip" hidden>
+    <span class="dot"></span><span id="activeText"></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-video" aria-selected="true" data-tab="video">Kiểm thử video</button>
+    <button role="tab" id="tab-live" aria-selected="false" data-tab="live">Giám sát trực tiếp</button>
+    <button role="tab" id="tab-history" aria-selected="false" data-tab="history">Lịch sử</button>
+    <button role="tab" id="tab-record" aria-selected="false" data-tab="record">Quay video</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ KIỂM THỬ VIDEO ============ -->
+  <section class="view" id="view-video">
+    <div class="layout">
+      <form class="panel controls" id="videoForm" autocomplete="off">
+        <h2>Nguồn video</h2>
+        <label for="videoSelect">Video trong dự án</label>
+        <select id="videoSelect"></select>
+        <label for="videoPath">hoặc dán đường dẫn file / link <code>rtsp://</code></label>
+        <input id="videoPath" type="text" placeholder="D:\video\bep.mp4">
+
+        <h2>Hệ thống</h2>
+        <label for="videoEngine">Hệ thống phát hiện</label>
+        <select id="videoEngine" class="engine-select"></select>
+        <div id="videoModelBox">
+        <h2>Model</h2>
+        <label for="videoModel">Model YOLO</label>
+        <select id="videoModel" class="model-select"></select>
+        <div class="model-info" id="videoModelInfo"></div>
+
+        <label for="videoConf">Ngưỡng tin cậy <output id="videoConfOut">0.25</output></label>
+        <input id="videoConf" type="range" min="0.1" max="0.6" step="0.05" value="0.25">
+        </div>
+        <div id="videoV2Box" hidden>
+        <label for="videoV2Conf">Ngưỡng tin cậy YOLO26n (v2) <output id="videoV2ConfOut">0.03</output></label>
+        <input id="videoV2Conf" type="range" min="0.01" max="0.3" step="0.01" value="0.03">
+        </div>
+        <p class="hint" id="videoEngineHint" hidden></p>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="videoStart">Chạy kiểm thử</button>
+          <button type="button" class="btn" id="videoStop" hidden>Dừng</button>
+          <button type="button" class="btn ack" id="videoAck" hidden>Đã kiểm tra — an toàn</button>
+        </div>
+        <p class="form-msg" id="videoMsg" role="status"></p>
+      </form>
+
+      <div class="stage">
+        <div class="viewer">
+          <img id="videoFrame" alt="Khung hình đang xử lý">
+          <div class="viewer-empty" id="videoEmpty"><p>Chọn video và bấm <b>Chạy kiểm thử</b>. Khung hình có box sẽ hiện ở đây.</p></div>
+        </div>
+        <div class="progress" id="videoProgressWrap" hidden><div class="bar" id="videoProgress"></div></div>
+        <div class="readouts" id="videoReadouts"></div>
+        <div class="result" id="videoResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GIÁM SÁT TRỰC TIẾP ============ -->
+  <section class="view" id="view-live" hidden>
+    <div class="layout">
+      <form class="panel controls" id="liveForm" autocomplete="off">
+        <h2>Camera</h2>
+        <label for="camIp">Địa chỉ IP camera</label>
+        <div class="row">
+          <input id="camIp" type="text" inputmode="decimal" placeholder="192.168.1.11">
+          <button type="button" class="btn" id="camTest">Kết nối thử</button>
+        </div>
+        <button type="button" class="btn ghost" id="camDiscover">Tự dò camera trong mạng</button>
+        <p class="hint">Mật khẩu camera đọc từ <code>configs/camera.local.yaml</code>, không nhập ở đây.</p>
+        <ul class="cams" id="camList"></ul>
+        <p class="form-msg" id="camMsg" role="status"></p>
+
+        <h2>Hệ thống</h2>
+        <label for="liveEngine">Hệ thống phát hiện</label>
+        <select id="liveEngine" class="engine-select"></select>
+        <div id="liveModelBox">
+        <h2>Model</h2>
+        <label for="liveModel">Model YOLO</label>
+        <select id="liveModel" class="model-select"></select>
+        <div class="model-info" id="liveModelInfo"></div>
+        <label for="liveConf">Ngưỡng tin cậy <output id="liveConfOut">0.25</output></label>
+        <input id="liveConf" type="range" min="0.1" max="0.6" step="0.05" value="0.25">
+        </div>
+        <div id="liveV2Box" hidden>
+        <label for="liveV2Conf">Ngưỡng tin cậy YOLO26n (v2) <output id="liveV2ConfOut">0.03</output></label>
+        <input id="liveV2Conf" type="range" min="0.01" max="0.3" step="0.01" value="0.03">
+        </div>
+        <p class="hint" id="liveEngineHint" hidden></p>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="liveStart">Bắt đầu giám sát</button>
+          <button type="button" class="btn" id="liveStop" hidden>Dừng</button>
+          <button type="button" class="btn ghost" id="liveSwitch" hidden>Chuyển sang IP này</button>
+        </div>
+        <p class="form-msg" id="liveMsg" role="status"></p>
+      </form>
+
+      <div class="stage">
+        <div class="level-banner" id="liveBanner" data-level="idle">
+          <span class="level-word" id="liveLevel">Chưa giám sát</span>
+          <span class="level-detail" id="liveLevelDetail"></span>
+          <button type="button" class="btn ack" id="liveAck" hidden>Đã kiểm tra — an toàn</button>
+        </div>
+        <div class="viewer">
+          <img id="liveFrame" alt="Hình trực tiếp từ camera">
+          <div class="viewer-empty" id="liveEmpty"><p>Nhập IP camera rồi bấm <b>Bắt đầu giám sát</b>.</p></div>
+        </div>
+        <div class="readouts" id="liveReadouts"></div>
+        <h3 class="sub">Sự kiện của phiên này</h3>
+        <ul class="events" id="liveEvents"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LỊCH SỬ ============ -->
+  <section class="view" id="view-history" hidden>
+    <div class="panel wide">
+      <div class="table-wrap">
+        <table class="runs">
+          <thead><tr>
+            <th>#</th><th>Bắt đầu</th><th>Loại</th><th>Nguồn</th><th>Model</th>
+            <th class="num">Khung</th><th class="num">YOLO</th><th>Mức cao nhất</th><th class="num">Sự kiện</th><th>Trạng thái</th>
+          </tr></thead>
+          <tbody id="runsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel wide" id="runDetail" hidden></div>
+  </section>
+
+  <!-- ============ QUAY VIDEO (chỉ ghi hình gốc — không phát hiện, không cảnh báo) ============ -->
+  <section class="view" id="view-record" hidden>
+    <div class="layout">
+      <form class="panel controls" id="recForm" autocomplete="off">
+        <h2>Quay video</h2>
+        <p class="hint">Chỉ ghi hình gốc từ camera vào thư mục — <b>không</b> chạy phát hiện lửa, không gửi Telegram, không lưu vào Lịch sử.</p>
+        <label for="recIp">Địa chỉ IP camera</label>
+        <input id="recIp" type="text" inputmode="decimal" placeholder="192.168.1.11">
+        <label for="recFolder">Thư mục lưu (trong <code>DATA/</code>)</label>
+        <input id="recFolder" type="text">
+        <label for="recLabel">Tên cảnh (đầu tên file)</label>
+        <input id="recLabel" type="text" placeholder="den_dau_dat_yen_IR" maxlength="60">
+        <label for="recSeconds">Thời lượng (giây, 0 = đến khi bấm Dừng)</label>
+        <input id="recSeconds" type="number" min="0" max="3600" step="10" value="120">
+        <div class="actions">
+          <button type="submit" class="btn primary" id="recStart">Bắt đầu quay</button>
+          <button type="button" class="btn" id="recStop" hidden>Dừng quay</button>
+        </div>
+        <p class="form-msg" id="recMsg" role="status"></p>
+      </form>
+
+      <div class="stage">
+        <div class="viewer">
+          <img id="recFrame" alt="Hình camera đang quay">
+          <div class="viewer-empty" id="recEmpty"><p>Nhập IP, tên cảnh rồi bấm <b>Bắt đầu quay</b>. Hình xem trước hiện ở đây.</p></div>
+        </div>
+        <div class="readouts" id="recReadouts"></div>
+        <h3 class="sub">Video trong thư mục <span id="recFolderName"></span></h3>
+        <div class="table-wrap">
+          <table class="runs">
+            <thead><tr><th>Tên file</th><th class="num">Dung lượng</th><th>Lúc quay</th></tr></thead>
+            <tbody id="recFiles"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/legacy/app.js"></script>
+</body>
+</html>

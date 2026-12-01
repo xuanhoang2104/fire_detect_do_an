@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Du lieu nang - khong commit, tai lai bang scripts/download_datasets.py
+data/raw/
+data/interim/
+data/processed/
+data/hard_negatives/
+data/positives/
+!**/.gitkeep
+
+# Model weights & ket qua train
+/models/
+/runs/
+*.pt
+*.onnx
+
+# Bi mat: RTSP password, Zalo token
+.env
+configs/*.local.yaml
+
+# Log, anh chup, video ghi lai
+logs/
+*.mp4
+*.avi
+
+.DS_Store
+Thumbs.db
+# JS tooling caches (vitest run from this folder)
+node_modules/

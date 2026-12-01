@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Review 2 · Phát hiện sớm cháy và khói</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1440px 810px; margin: 0; }
+  :root { --ink:#10161f; --ink2:#55606e; --ink3:#7a8390; --acc:#c0421f; --blue:#2e7da1; --ok:#2e7a4f; --bg:#f6f5f0;
+          --line:#e3e0d7; --card:#ffffff; --hl:#fbeae5; --okbg:#e7f2ea; --yel:#e8c25a; --yelbg:#fffaeb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+               font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1440px; height: 810px; padding: 50px 72px 44px; position: relative; overflow: hidden; background: var(--bg);
+           page-break-after: always; break-after: page; display: flex; flex-direction: column; gap: 24px; }
+  .slide.white { background: #fff; }
+  .logo { position: absolute; right: 48px; top: 28px; width: 112px; }
+  .slide.white .logo { right: 72px; top: 44px; width: 190px; }
+  .eyebrow { font-size: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  h1 { font-size: 48px; line-height: 1.12; margin: -8px 0 0; font-weight: 700; letter-spacing: -.01em; max-width: 1100px; }
+  .sub { font-size: 21px; color: var(--ink2); margin-top: -10px; }
+  .row { display: flex; gap: 20px; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .f1 { flex: 1; } .f2 { flex: 2; } .f3 { flex: 3; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 21px; }
+  .card p, .card li { font-size: 18px; color: var(--ink2); line-height: 1.45; margin: 0; }
+  .card .k { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); margin-bottom: 4px; }
+  .dark { background: var(--ink); color: #f6f5f0; border: none; }
+  .dark p { color: #c9ccd2; }
+  .yel { background: var(--yelbg); border: 2px solid var(--yel); }
+  .okc { background: var(--okbg); border-color: #b9d8c3; }
+  .hlc { background: var(--hl); border-color: #efc7bb; }
+  .num { font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .num.s { font-size: 44px; }
+  .acc { color: var(--acc); } .blue { color: var(--blue); } .ok { color: var(--ok); } .muted { color: var(--ink3); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 18px; background: #fff; }
+  table.t th { background: var(--ink); color: #fff; text-align: left; font-weight: 600; padding: 11px 14px; font-size: 16.5px; }
+  table.t td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t tr.hl td { background: var(--hl); }
+  table.t tr.okr td { background: var(--okbg); }
+  table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.t td.b { font-weight: 600; }
+  .pill { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 15px; font-weight: 600; }
+  .p-ok { background: var(--okbg); color: var(--ok); } .p-bad { background: var(--hl); color: var(--acc); }
+  .p-mid { background: var(--yelbg); color: #8a6d12; } .p-blue { background: #e3f0f6; color: var(--blue); }
+  .foot { position: absolute; bottom: 16px; left: 72px; right: 72px; display: flex; justify-content: space-between;
+          font-size: 13px; color: var(--ink3); }
+  img.shot { border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .small { font-size: 15.5px; color: var(--ink2); }
+  /* ---- flow diagrams (inline SVG) ---- */
+  svg.dg { display: block; font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; overflow: visible; }
+  svg.dg .n  { fill: #fff; stroke-width: 2; }
+  svg.dg .cap { stroke: #e0a07f; } svg.dg .t01 { stroke: #8fb7cc; } svg.dg .t2 { stroke: #7fb895; }
+  svg.dg .out { stroke: #e8c25a; } svg.dg .ext { stroke: #b9b4a8; stroke-dasharray: 6 4; }
+  svg.dg .fill2 { fill: #eef6f0; } svg.dg .fill01 { fill: #eef4f8; } svg.dg .fillout { fill: #fffaeb; }
+  svg.dg .fillhl { fill: #fbeae5; } svg.dg .fillgrey { fill: #f1efe9; }
+  svg.dg .dia { fill: #fffaeb; stroke: #e8c25a; stroke-width: 2; }
+  svg.dg .lane { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  svg.dg .ar { fill: none; stroke: #55606e; stroke-width: 2; }
+  svg.dg .ar.dash { stroke-dasharray: 6 5; }
+  svg.dg .ar.ok { stroke: #2e7a4f; } svg.dg .ar.acc { stroke: #c0421f; } svg.dg .ar.blue { stroke: #2e7da1; }
+  svg.dg .tg { font-size: 12px; font-weight: 600; letter-spacing: .1em; fill: #7a8390; }
+  svg.dg .t  { font-size: 17px; font-weight: 600; fill: #10161f; }
+  svg.dg .tb { font-size: 20px; font-weight: 700; fill: #10161f; }
+  svg.dg .s  { font-size: 14px; fill: #55606e; }
+  svg.dg .c  { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; fill: #2e7da1; }
+  svg.dg .l  { font-size: 13px; fill: #55606e; font-weight: 500; }
+  svg.dg .la { font-size: 13px; fill: #c0421f; font-weight: 600; }
+  svg.dg .lo { font-size: 13px; fill: #2e7a4f; font-weight: 600; }
+  svg.dg .lbg { fill: #f6f5f0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#55606e"/></marker>
+  <marker id="ahok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2e7a4f"/></marker>
+  <marker id="ahacc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c0421f"/></marker>
+  <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2e7da1"/></marker>
+</defs></svg>
+
+<!-- ================= 1 COVER ================= -->
+<section class="slide white" style="gap:0">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT University">
+  <div class="eyebrow" style="margin-top:20px">Đồ án tốt nghiệp · Review 2</div>
+  <h1 style="font-size:54px; margin-top:14px">Phát hiện sớm cháy và khói<br>bằng camera trong nhà</h1>
+  <p class="sub" style="margin-top:16px; font-size:21px">Tier 2 xác nhận theo thời gian · cảnh báo Telegram · đánh giá trên video chưa từng thấy</p>
+  <div class="row" style="margin-top:auto">
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Phần 1 · slide 2–5</div><h3>Nguyễn Bảo Hân</h3>
+      <p class="small">SE182364</p><p class="small" style="margin-top:6px">Tiến độ, baseline, pipeline đề xuất, dữ liệu</p></div>
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Phần 2 · slide 6–11</div><h3>Huỳnh Quốc Cường</h3>
+      <p class="small">SE183737</p><p class="small" style="margin-top:6px">Thiết kế Tier 2, tune và kết quả</p></div>
+    <div class="card f1" style="background:#f6f5f0"><div class="k">Phần 3 · slide 12–17</div><h3>Nguyễn Xuân Hoàng</h3>
+      <p class="small">SE183154</p><p class="small" style="margin-top:6px">Logic mờ, ngữ cảnh vật thể, ban đêm, ứng dụng</p></div>
+  </div>
+</section>
+
+<!-- ================= 2 PROGRESS ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Từ Review 1 đến nay</div>
+  <h1>Tiến độ từ Review 1</h1>
+  <table class="t" style="font-size:19px">
+    <tr><th style="width:26%">Còn mở ở Review 1</th><th style="width:40%">Đã làm</th><th>Kết quả</th></tr>
+    <tr><td class="b">Tier 2</td><td>Bám vệt + 4 đặc trưng + logic mờ</td><td><span class="pill p-ok">Xong</span> 14/14 cháy, 2/8 báo nhầm (video mới)</td></tr>
+    <tr><td class="b">Cảnh báo, dashboard</td><td>Web app FireWatch + Telegram (thay Zalo)</td><td><span class="pill p-ok">Xong</span> tin Telegram thật, slide 15</td></tr>
+    <tr><td class="b">Ban đêm</td><td>Xử lý hồng ngoại ngay trong Tier 2</td><td><span class="pill p-ok">Xong</span> 7/7 cháy đêm đạt Nguy hiểm</td></tr>
+    <tr><td class="b">Video đánh giá</td><td>63 video có nhãn, chia lô tune / eval</td><td><span class="pill p-ok">Xong</span> 40 tune + 23 eval</td></tr>
+    <tr><td class="b">Kiểm tra nhãn</td><td>2 người gán nhãn độc lập 23 video eval</td><td><span class="pill p-ok">Vòng 1</span> báo/không báo 1.00 · 3 mức 0.38</td></tr>
+  </table>
+  <div class="card yel"><p style="color:var(--ink)"><b>Nguyên tắc:</b> mỗi con số ghi rõ đo trên video nào; số đo trên lô tune được đánh dấu là lạc quan.</p></div>
+  <div class="foot"><span>Review 2 · Phần 1 · Nguyễn Bảo Hân</span><span>2</span></div>
+</section>
+
+<!-- ================= 3 BASELINE ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Baseline · các bài báo 2025 nhóm đã phân tích</div>
+  <h1>Pipeline baseline (2025)</h1>
+  <svg class="dg" viewBox="0 0 1296 178" width="1296" height="178">
+    <rect class="n cap" x="0" y="14" width="170" height="150" rx="10"/>
+    <text class="tg" x="16" y="42">ĐẦU VÀO</text><text class="t" x="16" y="68">Camera</text>
+    <text class="s" x="16" y="94">từng khung hình</text>
+
+    <rect class="n t01" x="200" y="14" width="410" height="150" rx="10"/>
+    <text class="tg" x="216" y="42">1 · PHÁT HIỆN TỪNG KHUNG</text>
+    <text class="s" x="216" y="70" style="fill:#10161f">YOLO-HF: YOLOv5s + PBCA + SPD [3]</text>
+    <text class="s" x="216" y="96" style="fill:#10161f">YOLOv11-CHBG: YOLOv11 rút gọn [14]</text>
+    <text class="s" x="216" y="122" style="fill:#10161f">Mạng phát hiện recall cao — [12], [13]</text>
+
+    <rect class="n t01" x="640" y="14" width="410" height="150" rx="10"/>
+    <text class="tg" x="656" y="42">2 · LỌC ỨNG VIÊN</text>
+    <text class="s" x="656" y="70" style="fill:#10161f">Không có — [3], [14]</text>
+    <text class="s" x="656" y="96" style="fill:#10161f">Phân tích chuyển động — FLAME [12]</text>
+    <text class="s" x="656" y="122" style="fill:#10161f">Chuyển động + mô hình thị giác–ngôn ngữ — FOCUS [13]</text>
+
+    <rect class="n out fillout" x="1080" y="14" width="216" height="150" rx="10"/>
+    <text class="tg" x="1096" y="42">3 · ĐẦU RA</text><text class="t" x="1096" y="68">Báo cháy</text>
+    <text class="s" x="1096" y="94">khi ứng viên</text><text class="s" x="1096" y="118">qua bước lọc</text>
+    <path class="ar" d="M170 89 H196" marker-end="url(#ah)"/><path class="ar" d="M610 89 H636" marker-end="url(#ah)"/>
+    <path class="ar" d="M1050 89 H1076" marker-end="url(#ah)"/>
+  </svg>
+  <div class="row">
+    <div class="card f1" style="padding:14px 18px"><div class="k">[12] FLAME · NCA 2025</div><p style="font-size:16px">Detector recall cao + phân tích chuyển động loại ứng viên ở nền. Chạy trên thiết bị nhúng.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">[13] FOCUS · IVC 2025</div><p style="font-size:16px">Thêm mô hình thị giác–ngôn ngữ xác nhận theo bối cảnh từng cảnh quay.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">[3] YOLO-HF · Access 2025</div><p style="font-size:16px">Recall +4.6% cho lửa nhỏ — cải tiến ở bộ phát hiện.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">[14] YOLOv11-CHBG · Fire 2025</div><p style="font-size:16px">mAP50 78.4% trên D-Fire, ít hơn 30.8% tham số so với YOLOv11.</p></div>
+  </div>
+  <div class="card dark"><p style="font-size:19px"><b style="color:#fff">Nhóm nhắm tới:</b> tách từng nguồn sáng thành vệt, chấm 4 đặc trưng đo được bằng luật mờ có lý do, xử lý hồng ngoại — chạy cục bộ.</p></div>
+  <p class="small" style="margin:-10px 0 0">Nhóm mới đọc tóm tắt các bài này; số liệu là của từng bài, chưa tái hiện trên video của nhóm.</p>
+  <div class="foot"><span>Review 2 · Phần 1 · Nguyễn Bảo Hân</span><span>3</span></div>
+</section>
+
+<!-- ================= 4 PROPOSED PIPELINE ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Đề xuất cải thiện</div>
+  <h1>Pipeline đề xuất của nhóm</h1>
+  <svg class="dg" viewBox="0 0 1296 410" width="1296" height="410">
+    <!-- row 1 -->
+    <rect class="n cap" x="0" y="0" width="150" height="150" rx="10"/>
+    <text class="tg" x="14" y="26">THU HÌNH</text><text class="t" x="14" y="52">EZVIZ</text>
+    <text class="s" x="14" y="76">RTSP · 15 fps</text><text class="s" x="14" y="98">1080p → 640</text>
+
+    <rect class="n t01 fill2" x="172" y="0" width="262" height="150" rx="10" style="stroke:#7fb895"/>
+    <text class="lo" x="186" y="26">MỚI · TIER 0</text><text class="t" x="186" y="52">Cổng lọc 4 nhánh</text>
+    <text class="s" x="186" y="76">chuyển động · màu lửa/khói</text>
+    <text class="s" x="186" y="98">nhấp nháy · Tiny CNN</text>
+    <text class="s" x="186" y="120">OR · 3–6 ms/khung</text>
+
+    <polygon class="dia" points="452,75 482,47 512,75 482,103"/>
+    <text class="l" x="482" y="73" text-anchor="middle" style="font-weight:600; font-size:11px">kích</text><text class="l" x="482" y="86" text-anchor="middle" style="font-weight:600; font-size:11px">hoạt?</text>
+
+    <rect class="n t01" x="530" y="0" width="238" height="150" rx="10"/>
+    <text class="tg" x="544" y="26">KẾ THỪA · TIER 1</text><text class="t" x="544" y="52">YOLOv8n</text>
+    <text class="s" x="544" y="76">thay YOLOv5s / YOLOv11</text>
+    <text class="s" x="544" y="98">box lửa / khói</text><text class="s" x="544" y="120">conf ≥ 0.25</text>
+
+    <rect class="n ext fillgrey" x="790" y="0" width="506" height="150" rx="10"/>
+    <text class="tg" x="806" y="26">TIER 3 · NGỮ CẢNH VẬT THỂ</text>
+    <text class="t" x="806" y="52" style="font-size:16px">YOLOE + CLIP: bàn thờ, bếp, đèn…</text>
+    <text class="la" x="806" y="80">chỉ có trong bộ máy v2</text>
+    <text class="la" x="806" y="102">kế hoạch: ghép vào Tier 2</text>
+
+    <path class="ar" d="M150 75 H168" marker-end="url(#ah)"/>
+    <path class="ar" d="M434 75 H448" marker-end="url(#ah)"/>
+    <path class="ar ok" d="M512 75 H526" marker-end="url(#ahok)"/><text class="lo" x="508" y="64">có</text>
+    <!-- Tier 2 lane -->
+    <rect class="lane" x="0" y="190" width="1066" height="218" rx="14" style="stroke:#7fb895; fill:#f3f9f5"/>
+    <text class="tg" x="1050" y="216" text-anchor="end" style="fill:#2e7a4f">TIER 2 · XÁC NHẬN THEO THỜI GIAN · MỖI 0.5 s</text>
+    <rect class="n t2" x="16" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="30" y="256">MỚI</text><text class="t" x="30" y="282">Trạng thái cảnh</text>
+    <text class="s" x="30" y="306">IR hay màu</text><text class="s" x="30" y="328">mask sáng ≥ 220</text>
+    <rect class="n t2" x="226" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="240" y="256">CẢI THIỆN</text><text class="t" x="240" y="282">Vệt từng nguồn</text>
+    <text class="s" x="240" y="306">mỗi nến, đèn, lửa</text><text class="s" x="240" y="328">một vệt riêng</text>
+    <text class="s" x="240" y="350">xác nhận 3 box / 1 s</text>
+    <rect class="n t2" x="436" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="450" y="256">MỚI</text><text class="t" x="450" y="282">4 đặc trưng</text>
+    <text class="s" x="450" y="306">K kích thước</text><text class="s" x="450" y="328">H đổi hình dạng</text>
+    <text class="s" x="450" y="350">L lớn lên</text><text class="s" x="450" y="372">C sáng cả cảnh</text>
+    <rect class="n t2" x="646" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="660" y="256">MỚI</text><text class="t" x="660" y="282">Logic mờ</text>
+    <text class="s" x="660" y="306">15 luật → 0–100</text><text class="s" x="660" y="328">IR: lõi sáng</text>
+    <text class="s" x="660" y="350">→ luật lửa</text>
+    <rect class="n t2" x="856" y="232" width="196" height="160" rx="9"/>
+    <text class="lo" x="870" y="256">MỚI</text><text class="t" x="870" y="282">Giữ 2 s</text>
+    <text class="s" x="870" y="306">rủi ro &gt; 70</text><text class="s" x="870" y="328">liên tục 2 s</text>
+    <text class="s" x="870" y="350">→ Nguy hiểm</text>
+    <path class="ar" d="M212 312 H222" marker-end="url(#ah)"/><path class="ar" d="M422 312 H432" marker-end="url(#ah)"/>
+    <path class="ar" d="M632 312 H642" marker-end="url(#ah)"/><path class="ar" d="M842 312 H852" marker-end="url(#ah)"/>
+    <!-- inputs into Tier 2 -->
+    <path class="ar dash blue" d="M75 150 V228" marker-end="url(#ahb)"/>
+    <text class="l" x="84" y="178" fill="#2e7da1">pixel</text>
+    <path class="ar" d="M649 150 V170 H324 V228" marker-end="url(#ah)"/>
+    <rect class="lbg" x="344" y="160" width="300" height="20"/>
+    <text class="l" x="350" y="175">box (rỗng khi cổng không kích hoạt)</text>
+    <!-- latch + alert -->
+    <rect class="n t2 fill2" x="1090" y="190" width="206" height="100" rx="10" style="stroke:#7fb895"/>
+    <text class="lo" x="1104" y="214">MỚI · CHỐT</text><text class="t" x="1104" y="240">Giữ mức</text>
+    <text class="s" x="1104" y="264">đến khi người xác nhận</text>
+    <rect class="n out fillout" x="1090" y="308" width="206" height="100" rx="10"/>
+    <text class="lo" x="1104" y="332">MỚI · CẢNH BÁO</text><text class="t" x="1104" y="358">Telegram + app</text>
+    <text class="s" x="1104" y="382">ảnh + lý do + nút</text>
+    <path class="ar" d="M1052 312 H1070 V240 H1086" marker-end="url(#ah)"/>
+    <path class="ar" d="M1193 290 V304" marker-end="url(#ah)"/>
+  </svg>
+  <div class="row">
+    <div class="card f1 okc" style="padding:14px 20px"><div class="k">Cải thiện so với baseline</div><p style="font-size:16.5px">Tách từng nguồn sáng, chấm 4 đặc trưng, nói được vì sao báo, xử lý hồng ngoại.</p></div>
+    <div class="card f1" style="padding:14px 20px"><div class="k">23 video chưa thấy</div><p style="font-size:16.5px"><b>14/14</b> cháy · <b>2/8</b> Nguy hiểm sai · F1 <b>0.90</b></p></div>
+    <div class="card f1" style="padding:14px 20px"><div class="k">Tốc độ</div><p style="font-size:16.5px"><b>25 ms</b>/khung · app chạy 28 fps</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Phần 1 · Nguyễn Bảo Hân</span><span>4</span></div>
+</section>
+
+<!-- ================= 5 DATA PREPARATION ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Dữ liệu</div>
+  <h1>Chuẩn bị dữ liệu</h1>
+  <svg class="dg" viewBox="0 0 1296 446" width="1296" height="446">
+    <!-- lanes -->
+    <rect class="lane" x="0" y="0" width="630" height="444" rx="12" style="stroke:#8fb7cc; fill:#f4f8fb"/>
+    <rect class="lane" x="666" y="0" width="630" height="444" rx="12" style="stroke:#b9d8c3; fill:#f3f9f5"/>
+    <text class="tg" x="20" y="28" style="fill:#2e7da1">ẢNH · HUẤN LUYỆN YOLOv8n</text>
+    <text class="tg" x="686" y="28" style="fill:#2e7a4f">VIDEO · ĐÁNH GIÁ CẢ HỆ THỐNG</text>
+    <!-- image lane -->
+    <rect class="n t01" x="20" y="44" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="68" style="font-size:16px">1 · Ba bộ ảnh công khai</text>
+    <text class="s" x="36" y="90">Indoor Fire Smoke 5.000 · D-Fire 21.527 · Home-fire 6.500</text>
+    <rect class="n t01" x="20" y="124" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="148" style="font-size:16px">2 · Chuẩn hóa nhãn</text>
+    <text class="s" x="36" y="170">D-Fire đánh số lớp ngược → đổi lại; xác minh bằng đếm + nhìn</text>
+    <rect class="n t01" x="20" y="204" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="228" style="font-size:16px">3 · Gộp, gắn tiền tố nguồn</text>
+    <text class="s" x="36" y="250">giữ cách chia gốc của từng bộ (D-Fire: chỉ train/test)</text>
+    <rect class="n t01" x="20" y="284" width="590" height="60" rx="8"/>
+    <text class="t" x="36" y="308" style="font-size:16px">4 · Kiểm tra rò rỉ</text>
+    <text class="s" x="36" y="330">không trùng tên file giữa các tập (chưa kiểm ảnh gần trùng)</text>
+    <rect class="n out fillout" x="20" y="364" width="590" height="62" rx="8"/>
+    <text class="t" x="315" y="390" text-anchor="middle">33.027 ảnh</text>
+    <text class="s" x="315" y="412" text-anchor="middle">23.122 box lửa · 18.348 box khói</text>
+    <path class="ar" d="M315 104 V120" marker-end="url(#ah)"/><path class="ar" d="M315 184 V200" marker-end="url(#ah)"/>
+    <path class="ar" d="M315 264 V280" marker-end="url(#ah)"/><path class="ar" d="M315 344 V360" marker-end="url(#ah)"/>
+    <!-- video lane -->
+    <rect class="n t2" x="686" y="44" width="590" height="60" rx="8"/>
+    <text class="t" x="702" y="68" style="font-size:16px">1 · 63 video có nhãn trong một manifest</text>
+    <text class="s" x="702" y="90">lô eval: nhãn cố định trước khi chạy · 2 video tune sửa nhãn 13/10</text>
+    <rect class="n t2" x="686" y="124" width="590" height="60" rx="8"/>
+    <text class="t" x="702" y="148" style="font-size:16px">2 · Chia theo video, không theo khung</text>
+    <text class="s" x="702" y="170">khung liền kề gần giống nhau → tránh thổi phồng điểm</text>
+    <rect class="n t2" x="686" y="204" width="285" height="60" rx="8"/>
+    <text class="t" x="702" y="228" style="font-size:16px">TUNE · 40 video</text>
+    <text class="s" x="702" y="250">12 cháy · 28 nhiễu</text>
+    <rect class="n t2 fill2" x="991" y="204" width="285" height="60" rx="8"/>
+    <text class="t" x="1007" y="228" style="font-size:16px">EVAL · 23 video</text>
+    <text class="s" x="1007" y="250">14 cháy · 9 nhiễu</text>
+    <rect class="n t2" x="686" y="284" width="590" height="60" rx="8"/>
+    <text class="t" x="702" y="308" style="font-size:16px">3 · Eval chạy một lần, cấu hình cố định</text>
+    <text class="s" x="702" y="330">8 clip nhiễu quay sau khi cố định cấu hình</text>
+    <rect class="n out fillout" x="686" y="364" width="590" height="62" rx="8"/>
+    <text class="t" x="981" y="390" text-anchor="middle">2 người gán nhãn độc lập</text>
+    <text class="s" x="981" y="412" text-anchor="middle">đồng thuận báo / không báo 1.00</text>
+    <path class="ar" d="M981 104 V120" marker-end="url(#ah)"/>
+    <path class="ar" d="M900 184 V200" marker-end="url(#ah)"/><path class="ar" d="M1062 184 V200" marker-end="url(#ah)"/>
+    <path class="ar" d="M1133 264 V280" marker-end="url(#ah)"/><path class="ar" d="M981 344 V360" marker-end="url(#ah)"/>
+  </svg>
+  <div class="card yel" style="padding:12px 22px"><p style="color:var(--ink)"><b>Đơn vị chấm = một video:</b> điện thoại có báo hay không, không phải đếm box.</p></div>
+  <div class="foot"><span>Review 2 · Phần 1 · Nguyễn Bảo Hân</span><span>5</span></div>
+</section>
+
+<!-- ================= 6 FEATURES THAT FAILED ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · đo trước khi thiết kế</div>
+  <h1>Đặc trưng cũ không đạt</h1>
+  <table class="t">
+    <tr><th style="width:32%">Đặc trưng (Review 1)</th><th style="width:36%">Cháy thật vs nến (AUC)</th><th>Quyết định</th></tr>
+    <tr class="hl"><td class="b">Nhấp nháy 1–15 Hz</td><td>0.57 — nến cũng nhấp nháy</td><td>Loại</td></tr>
+    <tr class="hl"><td class="b">Độ lan trong 4 s</td><td>0.51 — box rung ±6%/s</td><td>Thay bằng "lớn lên"</td></tr>
+    <tr class="hl"><td class="b">Độ bền vững</td><td>0.39 — nến bền hơn lửa</td><td>Chỉ để xác nhận vệt</td></tr>
+    <tr><td class="b">Dao động sáng trong box</td><td>Hỏng ở IR: lửa bão hòa 255</td><td>Thay bằng "đổi hình dạng"</td></tr>
+    <tr class="okr"><td class="b">Kích thước box (mới)</td><td>≈ 1.0 theo video</td><td>Đầu vào chính</td></tr>
+    <tr class="okr"><td class="b">Dao động sáng cả cảnh (mới)</td><td>Cháy 2.0% vs nến 0.25%</td><td>Cho đám cháy lớn</td></tr>
+  </table>
+  <div class="row">
+    <div class="card f1"><div class="k">Bất ngờ ở hồng ngoại</div><p>YOLO gọi 100% vệt nến IR là "khói" → tin lớp thì cháy đêm không lên được Nguy hiểm.</p></div>
+    <div class="card f1 okc"><div class="k">Sửa: luật lõi sáng</div><p>Nến IR 0.62–0.88, khói cháy 0.21–0.26 → vệt "khói" lõi sáng ≥ 0.3 dùng luật cháy.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Phần 2 · Huỳnh Quốc Cường</span><span>6</span></div>
+</section>
+
+<!-- ================= 7 TRACKING ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · bước 1</div>
+  <h1>Bám vệt từng nguồn sáng</h1>
+  <svg class="dg" viewBox="0 0 1296 372" width="1296" height="372">
+    <text class="tg" x="0" y="12">MỖI KHUNG HÌNH</text>
+    <rect class="n t2" x="0" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="14" y="48">1 · CẶP ỨNG VIÊN</text>
+    <text class="s" x="14" y="74">cùng lớp, IoU ≥ 0.1</text>
+    <text class="s" x="14" y="96">hoặc tâm gần nhau</text>
+    <rect class="n t2" x="332" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="346" y="48">2 · GHÉP THAM LAM</text>
+    <text class="s" x="346" y="74">IoU cao nhất trước</text>
+    <text class="s" x="346" y="96">mỗi vệt, mỗi box dùng một lần</text>
+    <rect class="n t2" x="664" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="678" y="48">3 · CẬP NHẬT</text>
+    <text class="s" x="678" y="74">khớp: làm mượt 0.6 mới + 0.4 cũ</text>
+    <text class="s" x="678" y="96">box lẻ: tạo vệt mới</text>
+    <rect class="n t2" x="996" y="24" width="300" height="124" rx="10"/>
+    <text class="tg" x="1010" y="48">4 · DỌN DẸP</text>
+    <text class="s" x="1010" y="74">đóng vệt sau 3 s không box</text>
+    <text class="s" x="1010" y="96">giữ lịch sử 120 s</text>
+    <path class="ar" d="M300 86 H328" marker-end="url(#ah)"/><path class="ar" d="M632 86 H660" marker-end="url(#ah)"/>
+    <path class="ar" d="M964 86 H992" marker-end="url(#ah)"/>
+
+    <text class="tg" x="0" y="206">VÒNG ĐỜI MỘT VỆT</text>
+    <rect class="n t2" x="0" y="218" width="220" height="70" rx="35"/>
+    <text class="t" x="110" y="259" text-anchor="middle">Vệt mới</text>
+    <rect class="n t2 fill2" x="370" y="218" width="240" height="70" rx="35"/>
+    <text class="t" x="490" y="248" text-anchor="middle">Đã xác nhận</text><text class="s" x="490" y="270" text-anchor="middle">không bị hủy</text>
+    <rect class="n out fillout" x="760" y="218" width="250" height="70" rx="35"/>
+    <text class="t" x="885" y="248" text-anchor="middle">Chấm mỗi 0.5 s</text><text class="s" x="885" y="270" text-anchor="middle">K, H, L, C → luật mờ</text>
+    <rect class="n fillgrey" x="1120" y="218" width="176" height="70" rx="35" style="stroke:#b9b4a8"/>
+    <text class="t" x="1208" y="259" text-anchor="middle">Đã đóng</text>
+    <path class="ar ok" d="M220 253 H366" marker-end="url(#ahok)"/><text class="lo" x="229" y="244">≥ 3 box trong 1 s</text>
+    <path class="ar ok" d="M610 253 H756" marker-end="url(#ahok)"/><text class="lo" x="617" y="244">tuổi ≥ 4 s</text>
+    <path class="ar" d="M1010 253 H1116" marker-end="url(#ah)"/><text class="l" x="1016" y="244">mất box &gt; 3 s</text>
+    <path class="ar acc" d="M110 288 V318" marker-end="url(#ahacc)"/>
+    <rect class="n fillhl" x="0" y="322" width="420" height="48" rx="10" style="stroke:#efc7bb"/>
+    <text class="s" x="14" y="351" style="fill:#10161f">Chớp 1–2 khung: không xác nhận → bỏ</text>
+  </svg>
+  <div class="card okc" style="padding:14px 22px"><p><b>Vì sao dùng vệt:</b> 2 cây nến + 1 đèn trên bàn thờ = 3 vệt riêng → nến không "mượn" được chuyển động của đám cháy bên cạnh.</p></div>
+  <div class="foot"><span>Review 2 · Phần 2 · Huỳnh Quốc Cường</span><span>7</span></div>
+</section>
+
+<!-- ================= 8 FOUR FEATURES ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · bước 2</div>
+  <h1>Bốn đặc trưng mỗi vệt</h1>
+  <svg class="dg" viewBox="0 0 1296 384" width="1296" height="384">
+    <text class="tg" x="0" y="12">ĐẦU VÀO, MỖI KHUNG</text>
+    <text class="tg" x="420" y="12">ĐẶC TRƯNG, MỖI 0.5 s TRÊN 4 s GẦN NHẤT</text>
+    <text class="tg" x="1296" y="12" text-anchor="end">CHÁY VS NẾN (ĐO)</text>
+    <rect class="n t01" x="0" y="24" width="300" height="76" rx="9"/>
+    <text class="t" x="14" y="56" style="font-size:16px">Box YOLO của vệt</text>
+    <text class="s" x="14" y="78">diện tích / khung hình</text>
+    <rect class="n t01" x="0" y="120" width="300" height="76" rx="9"/>
+    <text class="t" x="14" y="152" style="font-size:16px">Mask sáng (≥ 220)</text>
+    <text class="s" x="14" y="174">khung này và khung trước</text>
+    <rect class="n t01" x="0" y="216" width="300" height="76" rx="9"/>
+    <text class="t" x="14" y="248" style="font-size:16px">Diện tích lửa cả khung</text>
+    <text class="s" x="14" y="270">hợp mọi box lửa</text>
+    <rect class="n t01" x="0" y="312" width="300" height="72" rx="9"/>
+    <text class="t" x="14" y="342" style="font-size:16px">Độ sáng phòng</text>
+    <text class="s" x="14" y="364">bỏ khung chuyển chế độ</text>
+    <g>
+      <rect class="n t2" x="420" y="24" width="876" height="76" rx="9"/>
+      <text class="tb" x="440" y="74" style="font-size:34px; fill:#2e7da1">K</text>
+      <text class="t" x="484" y="56">Kích thước</text>
+      <text class="s" x="484" y="80">trung vị diện tích box (% khung)</text>
+      <text class="lo" x="1282" y="56" text-anchor="end">cháy đêm 8–12 · ngày 1.6</text>
+      <text class="la" x="1282" y="80" text-anchor="end">nến 0.3–0.5</text>
+
+      <rect class="n t2" x="420" y="120" width="876" height="76" rx="9"/>
+      <text class="tb" x="440" y="170" style="font-size:34px; fill:#2e7da1">H</text>
+      <text class="t" x="484" y="152">Đổi hình dạng</text>
+      <text class="s" x="484" y="176">1 − IoU của mask sáng giữa 2 khung</text>
+      <text class="lo" x="1282" y="152" text-anchor="end">cháy đêm 0.19</text>
+      <text class="la" x="1282" y="176" text-anchor="end">nến IR 0.03</text>
+
+      <rect class="n t2" x="420" y="216" width="876" height="76" rx="9"/>
+      <text class="tb" x="440" y="266" style="font-size:34px; fill:#2e7da1">L</text>
+      <text class="t" x="484" y="248">Lớn lên</text>
+      <text class="s" x="484" y="272">log₂(diện tích nay / lúc đầu), không giảm</text>
+      <text class="lo" x="1282" y="248" text-anchor="end">cháy đêm 1.4–2.2</text>
+      <text class="la" x="1282" y="272" text-anchor="end">nến màu ≤ 0.89</text>
+
+      <rect class="n t2" x="420" y="312" width="876" height="72" rx="9"/>
+      <text class="tb" x="440" y="360" style="font-size:34px; fill:#2e7da1">C</text>
+      <text class="t" x="484" y="342">Dao động sáng cả cảnh</text>
+      <text class="s" x="484" y="366">cả căn phòng, không cần YOLO</text>
+      <text class="lo" x="1282" y="342" text-anchor="end">cháy 1.2–5.4</text>
+      <text class="la" x="1282" y="366" text-anchor="end">nến 0.25 (%)</text>
+    </g>
+    <path class="ar" d="M300 62 H416" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 158 H416" marker-end="url(#ah)"/>
+    <path class="ar dash" d="M300 74 H340 V170 H416" marker-end="url(#ah)"/>
+    <path class="ar dash" d="M300 254 H416" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 86 H356 V266 H416" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 348 H416" marker-end="url(#ah)"/>
+  </svg>
+  <div class="card" style="padding:14px 22px"><p><b>Chỉ chấm khi đủ dữ liệu:</b> vệt đã xác nhận, tuổi ≥ 4 s, ≥ 3 khung có box — chưa đủ thì "chưa kết luận", không phải An toàn.</p></div>
+  <div class="foot"><span>Review 2 · Phần 2 · Huỳnh Quốc Cường</span><span>8</span></div>
+</section>
+
+<!-- ================= 9 FUZZY + LATCH ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · bước 3–4</div>
+  <h1>Luật mờ và chốt cảnh báo</h1>
+  <svg class="dg" viewBox="0 0 1296 212" width="1296" height="212">
+    <rect class="n t2" x="0" y="50" width="150" height="100" rx="10"/>
+    <text class="t" x="14" y="80">Đầu vào vệt</text><text class="s" x="14" y="104">K, H, L, C</text>
+    <text class="s" x="14" y="126">màu / IR, lõi sáng</text>
+    <path class="ar" d="M150 100 H176" marker-end="url(#ah)"/>
+    <polygon class="dia" points="180,100 225,62 270,100 225,138"/>
+    <text class="l" x="225" y="96" text-anchor="middle" style="font-weight:600">bộ</text>
+    <text class="l" x="225" y="112" text-anchor="middle" style="font-weight:600">luật?</text>
+    <rect class="n t2" x="305" y="4" width="205" height="80" rx="10"/>
+    <text class="t" x="319" y="34">Luật cháy R1–R11</text>
+    <text class="s" x="319" y="58">lửa, hoặc "khói" lõi sáng</text>
+    <rect class="n t2" x="305" y="116" width="205" height="80" rx="10"/>
+    <text class="t" x="319" y="146">Luật khói K1–K4</text>
+    <text class="s" x="319" y="170">vệt khói còn lại</text>
+    <path class="ar" d="M225 62 V44 H301" marker-end="url(#ah)"/>
+    <path class="ar" d="M225 138 V156 H301" marker-end="url(#ah)"/>
+    <rect class="n t2" x="545" y="50" width="185" height="100" rx="10"/>
+    <text class="t" x="559" y="86">Mờ hóa</text><text class="s" x="559" y="110">μ cho mọi tập mờ</text>
+    <path class="ar" d="M510 44 H527 V90 H541" marker-end="url(#ah)"/>
+    <path class="ar" d="M510 156 H527 V110 H541" marker-end="url(#ah)"/>
+    <rect class="n t2" x="760" y="50" width="200" height="100" rx="10"/>
+    <text class="t" x="774" y="86">Áp luật</text><text class="s" x="774" y="110">min(μ) × trọng số</text>
+    <path class="ar" d="M730 100 H756" marker-end="url(#ah)"/>
+    <rect class="n t2" x="990" y="50" width="150" height="100" rx="10"/>
+    <text class="t" x="1004" y="86">Giải mờ</text><text class="s" x="1004" y="110">trọng tâm 0–100</text>
+    <path class="ar" d="M960 100 H986" marker-end="url(#ah)"/>
+    <rect class="n out fillout" x="1170" y="40" width="126" height="120" rx="10"/>
+    <text class="t" x="1184" y="64">Mức</text>
+    <text class="lo" x="1184" y="90">≤ 35 An toàn</text><text class="l" x="1184" y="112" style="fill:#8a6d12; font-weight:600">≤ 70 Nghi ngờ</text>
+    <text class="la" x="1184" y="134">&gt; 70 Nguy hiểm</text>
+    <path class="ar" d="M1140 100 H1166" marker-end="url(#ah)"/>
+    <path class="ar acc" d="M860 150 V176 H1233 V164" marker-end="url(#ahacc)"/>
+    <rect class="lbg" x="880" y="183" width="300" height="22"/>
+    <text class="la" x="886" y="199">không luật nào kích hoạt → Nghi ngờ</text>
+  </svg>
+  <div class="row" style="align-items:flex-start">
+    <svg class="dg" viewBox="0 0 990 300" width="880" height="267">
+      <text class="tg" x="0" y="14">TỪ ĐIỂM SỐ ĐẾN CẢNH BÁO</text>
+      <rect class="n t2 fill2" x="0" y="60" width="170" height="80" rx="40"/>
+      <text class="t" x="85" y="98" text-anchor="middle">An toàn</text><text class="s" x="85" y="118" text-anchor="middle">không báo</text>
+      <rect class="n out fillout" x="262" y="60" width="200" height="80" rx="40"/>
+      <text class="t" x="362" y="98" text-anchor="middle">Nghi ngờ</text><text class="s" x="362" y="118" text-anchor="middle">ảnh + lý do</text>
+      <rect class="n out fillout" x="554" y="60" width="200" height="80" rx="40" style="stroke:#c0421f; stroke-dasharray:6 4"/>
+      <text class="t" x="654" y="98" text-anchor="middle">Chờ Nguy hiểm</text><text class="s" x="654" y="118" text-anchor="middle">vẫn hiện Nghi ngờ</text>
+      <rect class="n fillhl" x="830" y="60" width="160" height="80" rx="40" style="stroke:#c0421f"/>
+      <text class="t" x="910" y="96" text-anchor="middle">Nguy hiểm</text><text class="la" x="910" y="118" text-anchor="middle">đã chốt</text>
+      <path class="ar" d="M170 92 H258" marker-end="url(#ah)"/><text class="l" x="178" y="82">rủi ro &gt; 35</text>
+      <path class="ar" d="M462 92 H550" marker-end="url(#ah)"/><text class="l" x="472" y="82">rủi ro &gt; 70</text>
+      <path class="ar acc" d="M754 92 H826" marker-end="url(#ahacc)"/><text class="la" x="760" y="82">giữ 2 s</text>
+      <path class="ar" d="M654 140 C654 186, 400 186, 400 144" marker-end="url(#ah)"/>
+      <text class="l" x="440" y="200">tụt trước 2 s → đếm lại</text>
+      <path class="ar" d="M320 140 C320 214, 110 214, 110 144" marker-end="url(#ah)"/>
+      <text class="l" x="110" y="232">60 s không có box</text>
+      <path class="ar ok" d="M910 140 V280 H40 V144" marker-end="url(#ahok)"/>
+      <rect class="lbg" x="330" y="270" width="380" height="22"/>
+      <text class="lo" x="336" y="286">chỉ người bấm "Đã kiểm tra — an toàn"</text>
+    </svg>
+    <div class="col f1" style="gap:12px">
+      <div class="card hlc" style="padding:14px 18px"><div class="k">Telegram</div><p style="font-size:16px">Nguy hiểm: ảnh + nút, lặp mỗi 30 s đến khi bấm Đã xem.</p></div>
+      <div class="card" style="padding:14px 18px"><div class="k">Độ trễ tối thiểu</div><p style="font-size:16px">4 s dữ liệu + 2 s giữ <span style="white-space:nowrap">≈ <b>6 s</b></span></p></div>
+    </div>
+    <img class="shot" src="assets/tg_day.png" style="height:267px">
+  </div>
+  <div class="foot"><span>Review 2 · Phần 2 · Huỳnh Quốc Cường</span><span>9</span></div>
+</section>
+
+<!-- ================= 10 MODEL COMPARISON ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 1 · chọn bộ phát hiện</div>
+  <h1>So sánh model</h1>
+  <table class="t" style="font-size:17px">
+    <tr><th style="width:21%">Model</th><th>Khối chính</th><th class="n">Tham số</th><th class="n">GFLOPs</th><th class="n">CPU / ảnh</th><th class="n">mAP50 màu</th><th class="n">mAP50 xám</th><th class="n">Lửa IR thật</th><th>Dùng ở</th></tr>
+    <tr class="okr"><td class="b">YOLOv8n</td><td>C2f · DFL</td><td class="n">3.01 M</td><td class="n">8.2</td><td class="n b">23.6 ms</td><td class="n b">0.812</td><td class="n">0.568</td><td class="n">0.159</td><td><span class="pill p-ok">FireWatch</span></td></tr>
+    <tr><td class="b">YOLOv8n night_v2</td><td>+ ảnh IR giả / thật</td><td class="n">3.01 M</td><td class="n">8.2</td><td class="n">24.0 ms</td><td class="n">0.809</td><td class="n b">0.650</td><td class="n">0.114</td><td>không chọn</td></tr>
+    <tr><td class="b">YOLO26n (T_26n)</td><td>C3k2 · C2PSA</td><td class="n">2.50 M</td><td class="n">5.9</td><td class="n">26.3 ms</td><td class="n">0.657</td><td class="n">0.567</td><td class="n b">0.188</td><td><span class="pill p-blue">v2</span></td></tr>
+    <tr><td class="b muted">YOLOv5s (nền của [3])</td><td class="muted">C3 · anchor</td><td class="n muted">7.0 M</td><td class="n muted">≈ 16</td><td class="n muted">—</td><td class="n muted">—</td><td class="n muted">—</td><td class="n muted">—</td><td class="muted">chỉ để so cỡ</td></tr>
+  </table>
+  <div class="row">
+    <div class="card f1 okc" style="padding:14px 18px"><div class="k">Vì sao chọn YOLOv8n</div><p style="font-size:16px">Tốt nhất ảnh màu, nhanh nhất trên CPU; với Tier 2 bắt 14/14 đám cháy chưa thấy.</p></div>
+    <div class="card f1" style="padding:14px 18px"><div class="k">night_v2</div><p style="font-size:16px">Khói IR 0.083 → 0.278, LED đỏ giảm một nửa — nhưng video cháy bếp chỉ 18% khung có lửa (so với 29%).</p></div>
+    <div class="card f1 yel" style="padding:14px 18px"><div class="k">Đọc cẩn thận</div><p style="font-size:16px">IR thật: 1 video, 69 box lửa. T_26n học trên dữ liệu khác → so 2 model, không phải 2 kiến trúc.</p></div>
+  </div>
+  <p class="small" style="margin:0">Cùng tập test 6.356 ảnh màu (bản xám cho cột xám); mAP50 trên tập "sạch" bỏ ảnh gần trùng: 0.759 · 0.759 · 0.714. Lửa IR thật = recall lớp lửa ở conf 0.25.</p>
+  <div class="foot"><span>Review 2 · Phần 2 · Huỳnh Quốc Cường</span><span>10</span></div>
+</section>
+
+<!-- ================= 11 RESULTS ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Đánh giá cuối · video chưa thấy, chạy một lần</div>
+  <h1>Kết quả trên video mới</h1>
+  <div class="row">
+    <div class="card f1"><div class="k">Cháy → Nguy hiểm</div><div class="num ok">14 / 14</div><p style="margin-top:6px">gồm 7 đám ban đêm</p></div>
+    <div class="card f1"><div class="k">Nguy hiểm sai, nhiễu mới</div><div class="num ok">2 / 8</div><p style="margin-top:6px">cả hai là đèn dầu</p></div>
+    <div class="card f1"><div class="k">F1, 23 video</div><div class="num">0.90</div><p style="margin-top:6px">cao nhất</p></div>
+    <div class="card f1 hlc"><div class="k">Cái giá</div><div class="num acc">18.7 s</div><p style="margin-top:6px">trung vị đến Nguy hiểm</p></div>
+  </div>
+  <table class="t">
+    <tr><th>Bộ máy (cùng Tier 0 + YOLO)</th><th class="n">Cháy → Nguy hiểm</th><th class="n">Sai · 8 mới</th><th class="n">Sai · cả 9</th><th class="n">Đến Nguy hiểm</th><th class="n">F1</th></tr>
+    <tr><td>Luật tỉ lệ đơn giản</td><td class="n">12 / 14</td><td class="n">2 / 8</td><td class="n">3 / 9</td><td class="n">6.3 s</td><td class="n">0.83</td></tr>
+    <tr><td>Liên kết vệt AAIML 2027</td><td class="n">14 / 14</td><td class="n">4 / 8</td><td class="n">5 / 9</td><td class="n">2.7 s</td><td class="n">0.85</td></tr>
+    <tr class="okr"><td class="b">Tier 2 — nhóm</td><td class="n b">14 / 14</td><td class="n b">2 / 8</td><td class="n b">3 / 9</td><td class="n">18.7 s</td><td class="n b">0.90</td></tr>
+  </table>
+  <p class="small" style="margin:0">Thời gian tính từ đầu clip. 8 video nhiễu là mẫu nhỏ: chỉ mang tính gợi ý. <b>Sửa 27/10:</b> 2 video nhiễu chưa được đọc ở lần chạy đầu → chạy lại, cấu hình không đổi.</p>
+  <div class="foot"><span>Review 2 · Phần 2 · Huỳnh Quốc Cường</span><span>11</span></div>
+</section>
+
+<!-- ================= 12 WHY FUZZY ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">So sánh cách chấm điểm</div>
+  <h1>Vì sao chọn logic mờ</h1>
+  <table class="t">
+    <tr><th>Cách chấm (cùng đặc trưng)</th><th class="n">Cháy mới → Nguy hiểm</th><th class="n">Sai · lô tune *</th><th>Giải thích được?</th></tr>
+    <tr><td>Ngưỡng cứng — cùng 15 luật</td><td class="n">13 / 14</td><td class="n">2 / 28</td><td>Có, nhưng 697 lúc không luật nào chạy</td></tr>
+    <tr class="okr"><td class="b">Luật mờ — Tier 2</td><td class="n b">14 / 14</td><td class="n b">2 / 28</td><td>Có — nêu luật + giá trị</td></tr>
+    <tr class="hl"><td>Gradient boosting</td><td class="n">10 / 14</td><td class="n">4 / 28</td><td>Không — 100 cây</td></tr>
+  </table>
+  <p class="small" style="margin:0">* Gradient boosting và luật mờ: kiểm tra chéo. Ngưỡng cứng: chưa kiểm tra chéo (lạc quan).</p>
+  <div class="row">
+    <div class="card f1"><div class="k">Vì sao học máy thua</div><p>10/12 đám cháy lô tune quay bằng điện thoại → mô hình học "rung lắc = cháy", sót cháy quay bằng camera cố định.</p></div>
+    <div class="card f1 okc"><div class="k">Vì sao mờ hợp</div><p>Chỉ 40 video: điểm gãy đặt từ số đo tổng quát tốt hơn, và mọi cảnh báo đều giải thích được.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Phần 3 · Nguyễn Xuân Hoàng</span><span>12</span></div>
+</section>
+
+<!-- ================= 13 OBJECT CONTEXT (v2) ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Hướng thứ hai trong nhóm · v2</div>
+  <h1>Ngữ cảnh vật thể (v2)</h1>
+  <svg class="dg" viewBox="0 0 1296 236" width="1296" height="236">
+    <rect class="n t2" x="0" y="28" width="280" height="180" rx="10"/>
+    <text class="tg" x="14" y="52">WORKER FIREWATCH</text>
+    <text class="s" x="14" y="80">1 · gửi khung JPEG</text>
+    <text class="s" x="14" y="104">2 · nhận mức + vệt</text>
+    <text class="s" x="14" y="128">3 · đổi về 3 mức</text>
+    <text class="s" x="14" y="152">4 · cùng cảnh báo, lịch sử</text>
+    <path class="ar blue" d="M280 92 H556" marker-end="url(#ahb)"/>
+    <text class="l" x="292" y="82" style="fill:#2e7da1">khung hình · HTTP</text>
+    <path class="ar blue" d="M556 160 H284" marker-end="url(#ahb)"/>
+    <text class="l" x="292" y="184" style="fill:#2e7da1">mức, vệt, cảnh báo · JSON</text>
+    <rect class="lane" x="560" y="0" width="736" height="234" rx="14" style="stroke:#b9b4a8; stroke-dasharray:6 4; fill:#f1efe9"/>
+    <text class="tg" x="580" y="24">SERVER V2 · MÔI TRƯỜNG RIÊNG · KHÔNG SỬA PACKAGE</text>
+    <rect class="n t01" x="580" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="594" y="62">TIER 0</text><text class="t" x="594" y="86">Cổng MOG2</text>
+    <text class="s" x="594" y="108">cảnh tĩnh → bỏ qua</text>
+    <rect class="n t01" x="760" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="774" y="62">TIER 1</text><text class="t" x="774" y="86">YOLO26n</text>
+    <text class="s" x="774" y="108">ngưỡng 0.03</text><text class="s" x="774" y="127">chỉnh trong app</text>
+    <rect class="n t2" x="940" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="954" y="62">TIER 2</text><text class="t" x="954" y="86">Mờ theo vệt</text>
+    <text class="s" x="954" y="108">+ luật ức chế</text>
+    <rect class="n out fillout" x="1120" y="40" width="156" height="128" rx="9"/>
+    <text class="tg" x="1134" y="62">TIER 3</text><text class="t" x="1134" y="86" style="font-size:14.5px">Ngữ cảnh vật thể</text>
+    <text class="s" x="1134" y="108">YOLOE + CLIP</text><text class="s" x="1134" y="127">quét mỗi 1 s</text>
+    <path class="ar" d="M736 104 H756" marker-end="url(#ah)"/><path class="ar" d="M916 104 H936" marker-end="url(#ah)"/>
+    <path class="ar" d="M1096 104 H1116" marker-end="url(#ah)"/>
+    <text class="s" x="580" y="206">Quét vật thể mỗi 1 s thay vì 10 s (mặc định của nhóm) — chỉnh từ FireWatch</text>
+  </svg>
+  <div class="row">
+    <div class="card f1 okc"><div class="k">Ngữ cảnh giúp gì</div><p>Biết vệt sáng nằm cạnh bàn thờ, bếp hay đèn. Minh họa: mẫu bàn thờ giữ <b>An toàn</b> — chưa đo riêng đóng góp của Tier 3.</p></div>
+    <div class="card f1"><div class="k">Cùng 23 video eval</div><p><b>13/14</b> cháy · <b>5/8</b> Nguy hiểm sai · F1 <b>0.79</b><br><span class="small">lửa eval có thể trùng video nhóm dùng để chỉnh v2</span></p></div>
+    <div class="card f1 yel"><div class="k">Bước tiếp theo</div><p>Ghép Tier 3 vào Tier 2 của FireWatch để giảm báo nhầm.</p></div>
+  </div>
+  <div class="foot"><span>Review 2 · Phần 3 · Nguyễn Xuân Hoàng</span><span>13</span></div>
+</section>
+
+<!-- ================= 14 NIGHT ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Tier 2 · camera hồng ngoại</div>
+  <h1>Ban đêm và hồng ngoại</h1>
+  <div class="row">
+    <div class="card f1" style="padding:14px 20px"><div class="k">Cháy giấy IR trong app</div><div class="num s">14.9 s</div><p style="margin-top:4px; font-size:16px">đến Nguy hiểm + Telegram</p></div>
+    <div class="card f1 okc" style="padding:14px 20px"><div class="k">Cháy đêm chưa thấy</div><div class="num s ok">7 / 7</div><p style="margin-top:4px; font-size:16px">đạt Nguy hiểm</p></div>
+    <div class="card f1" style="padding:14px 20px"><div class="k">Nến hồng ngoại</div><div class="num s ok">0 / 6</div><p style="margin-top:4px; font-size:16px">bị báo Nguy hiểm (lô tune, kiểm tra chéo)</p></div>
+  </div>
+  <div class="row" style="align-items:flex-start">
+    <img class="shot" src="assets/ev_ir_paper_danger.jpg" style="width:47%">
+    <div class="col f1" style="gap:12px">
+      <svg class="dg" viewBox="0 0 660 300" style="width:100%; height:auto">
+        <rect class="n t01" x="0" y="0" width="660" height="62" rx="9"/>
+        <text class="t" x="14" y="26" style="font-size:16px">1 · Khung có phải hồng ngoại?</text>
+        <text class="s" x="14" y="48">chênh lệch kênh màu &lt; 3 → ảnh xám = IR</text>
+        <rect class="n t01" x="0" y="80" width="660" height="62" rx="9"/>
+        <text class="t" x="14" y="106" style="font-size:16px">2 · Bỏ phiếu 2 s → chế độ IR / màu</text>
+        <text class="s" x="14" y="128">vừa chuyển chế độ → bỏ qua 1 s</text>
+        <path class="ar" d="M110 142 V172" marker-end="url(#ah)"/>
+        <polygon class="dia" points="50,212 110,176 170,212 110,248"/>
+        <text class="l" x="110" y="217" text-anchor="middle" style="font-weight:600">IR?</text>
+        <rect class="n t2 fill2" x="230" y="160" width="430" height="74" rx="9"/>
+        <text class="lo" x="244" y="186">có</text>
+        <text class="s" x="282" y="186" style="fill:#10161f">thang H riêng cho IR</text>
+        <text class="s" x="244" y="212" style="fill:#10161f">"khói" lõi sáng ≥ 0.3 → luật cháy</text>
+        <rect class="n t2" x="230" y="248" width="430" height="50" rx="9"/>
+        <text class="l" x="244" y="278" style="font-weight:600">không</text>
+        <text class="s" x="290" y="278" style="fill:#10161f">thang màu; tin lớp của YOLO</text>
+        <path class="ar ok" d="M170 212 H200 V197 H226" marker-end="url(#ahok)"/>
+        <path class="ar" d="M110 248 V273 H226" marker-end="url(#ah)"/>
+      </svg>
+      <div class="card yel" style="padding:12px 18px"><p style="color:var(--ink); font-size:16px">Đã so dữ liệu đêm, ảnh xám, night_v1/v2, mô hình bài báo → YOLOv8n + Tier 2 cân bằng nhất.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Review 2 · Phần 3 · Nguyễn Xuân Hoàng</span><span>14</span></div>
+</section>
+
+<!-- ================= 15 APP ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">Sản phẩm · FireWatch + Telegram</div>
+  <h1>Ứng dụng FireWatch</h1>
+  <svg class="dg" viewBox="0 -16 1296 312" width="1296" height="312">
+    <path class="ar dash" d="M405 52 V8 H1148 V36" marker-end="url(#ah)"/>
+    <rect class="lbg" x="600" y="-2" width="360" height="20"/>
+    <text class="l" x="606" y="13">worker vẫn chạy khi web app khởi động lại</text>
+    <rect class="n out fillout" x="0" y="74" width="190" height="112" rx="10"/>
+    <text class="tg" x="14" y="98">WEB / ĐIỆN THOẠI</text><text class="t" x="14" y="122">4 tab</text>
+    <text class="s" x="14" y="144">thử · trực tiếp ·</text><text class="s" x="14" y="163">lịch sử · ghi hình</text>
+    <path class="ar" d="M190 130 H276" marker-end="url(#ah)" marker-start="url(#ah)"/>
+    <rect class="n t01" x="280" y="52" width="250" height="160" rx="10"/>
+    <text class="tg" x="294" y="76">WEB APP · CỤC BỘ</text><text class="t" x="294" y="100">FastAPI</text>
+    <text class="s" x="294" y="124">đọc kết quả, ghi lệnh</text>
+    <text class="s" x="294" y="146">không chạy phát hiện</text>
+    <rect class="lane" x="600" y="28" width="330" height="236" rx="12" style="stroke:#b9b4a8; stroke-dasharray:6 4; fill:#f1efe9"/>
+    <text class="tg" x="616" y="50">TRÊN ĐĨA</text>
+    <rect class="n" x="616" y="60" width="298" height="44" rx="7" style="stroke:#d6d2c7"/>
+    <text class="s" x="628" y="87" style="fill:#10161f">SQLite: lần chạy, sự kiện</text>
+    <rect class="n" x="616" y="112" width="298" height="44" rx="7" style="stroke:#d6d2c7"/>
+    <text class="s" x="628" y="139" style="fill:#10161f">khung mới nhất → video trực tiếp</text>
+    <rect class="n" x="616" y="164" width="298" height="44" rx="7" style="stroke:#d6d2c7"/>
+    <text class="s" x="628" y="191" style="fill:#10161f">trạng thái: mức, lý do · 0.5 s</text>
+    <rect class="n" x="616" y="216" width="298" height="40" rx="7" style="stroke:#c0421f"/>
+    <text class="s" x="628" y="241" style="fill:#10161f">lệnh: dừng · đổi IP · xác nhận</text>
+    <path class="ar" d="M600 110 H534" marker-end="url(#ah)"/><text class="l" x="540" y="102">đọc</text>
+    <path class="ar acc" d="M530 190 H566 V236 H612" marker-end="url(#ahacc)"/><text class="la" x="536" y="256">ghi</text>
+    <rect class="n t2" x="1000" y="40" width="296" height="172" rx="10"/>
+    <text class="tg" x="1014" y="64">WORKER · TIẾN TRÌNH RIÊNG</text><text class="t" x="1014" y="88">Phát hiện</text>
+    <text class="s" x="1014" y="112">camera → cascade → ghi</text><text class="s" x="1014" y="134">Telegram gửi + nhận nút</text>
+    <text class="s" x="1014" y="156">mật khẩu chỉ ở biến môi trường</text>
+    <path class="ar" d="M1000 120 H934" marker-end="url(#ah)"/><text class="l" x="940" y="112">ghi</text>
+    <path class="ar acc" d="M930 236 H966 V196 H996" marker-end="url(#ahacc)"/><text class="la" x="936" y="256">đọc</text>
+    <rect class="n cap" x="1060" y="232" width="180" height="34" rx="8"/>
+    <text class="t" x="1150" y="255" text-anchor="middle" style="font-size:15px">EZVIZ · RTSP</text>
+    <path class="ar" d="M1150 232 V216" marker-end="url(#ah)"/>
+  </svg>
+  <div class="row" style="align-items:flex-start">
+    <img class="shot" src="assets/app_candle_ir.png" style="height:236px">
+    <img class="shot" src="assets/tg_ir.png" style="height:236px">
+    <div class="col f1" style="gap:12px">
+      <p style="font-size:17px; margin:0"><span class="pill p-bad">Nguy hiểm</span>&nbsp; ảnh + nút, lặp mỗi 30 s</p>
+      <p style="font-size:17px; margin:0"><span class="pill p-mid">Nghi ngờ</span>&nbsp; một ảnh, tối đa 2 phút/lần</p>
+      <p style="font-size:17px; margin:0"><span class="pill p-blue">Mất camera</span>&nbsp; luôn gửi</p>
+    </div>
+  </div>
+  <div class="foot"><span>Review 2 · Phần 3 · Nguyễn Xuân Hoàng</span><span>15</span></div>
+</section>
+
+<!-- ================= 16 WHAT WE SOLVE ================= -->
+<section class="slide">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT">
+  <div class="eyebrow">So với baseline 2025 (slide 3)</div>
+  <h1>Giải quyết được gì</h1>
+  <table class="t" style="font-size:17px">
+    <tr><th style="width:20%">Vấn đề</th><th style="width:27%">Baseline 2025</th><th style="width:28%">Nhóm</th><th>Bằng chứng (video chưa thấy)</th></tr>
+    <tr><td class="b">Nhiễu đứng yên (nến, nhang, đèn)</td><td>Lọc chuyển động cả ứng viên [12], [13]</td><td>Vệt riêng + 4 đặc trưng + logic mờ</td><td><b class="ok">2/8</b> Nguy hiểm sai (nhiễu mới)</td></tr>
+    <tr><td class="b">Lửa nhỏ đang lan</td><td>Cải tiến bộ phát hiện [3], [14]</td><td>Lớn lên theo từng vệt</td><td><b class="ok">14/14</b> cháy → Nguy hiểm</td></tr>
+    <tr><td class="b">Cháy ban đêm</td><td>Chưa thấy bước riêng cho IR (tóm tắt)</td><td>Nhận biết IR + luật lõi sáng</td><td><b class="ok">7/7</b> cháy đêm · 0/6 nến IR (lô tune)</td></tr>
+    <tr><td class="b">Không biết vì sao báo</td><td>Nhãn / xác suất [3], [14]</td><td>Lý do bằng chữ: luật + giá trị</td><td>Mọi tin Telegram</td></tr>
+    <tr><td class="b">Đánh giá</td><td>Bộ dữ liệu công khai</td><td>Video EZVIZ thật, lô eval chạy một lần</td><td>F1 <b class="ok">0.90</b> trên 23 video</td></tr>
+    <tr><td class="b">Bối cảnh (bàn thờ, bếp)</td><td>Mô hình thị giác–ngôn ngữ [13]</td><td>Tier 3 ngữ cảnh vật thể <span class="pill p-mid">v2 · chưa ghép</span></td><td>1 mẫu minh họa, chưa đo</td></tr>
+  </table>
+  <div class="card hlc" style="padding:14px 22px"><p style="color:var(--ink)"><b>Chưa giải quyết:</b> đèn dầu vẫn báo nhầm (3/3 lỗi còn lại) · trung vị 18.7 s mới đến Nguy hiểm · Tier 3 chưa ghép · chưa tái hiện baseline trên video nhóm · 8 video nhiễu còn ít.</p></div>
+  <div class="foot"><span>Review 2 · Phần 3 · Nguyễn Xuân Hoàng</span><span>16</span></div>
+</section>
+
+<!-- ================= 17 END ================= -->
+<section class="slide white" style="gap:0">
+  <img class="logo" src="assets/fpt_logo.png" alt="FPT University">
+  <div class="eyebrow" style="margin-top:20px">Tổng kết</div>
+  <h1 style="max-width:1020px; margin-top:10px">Tier 2 hoàn thành,<br>đứng vững trên video mới</h1>
+  <div style="margin-top:30px"><div class="row">
+    <div class="card f1 okc"><div class="k">Cháy chưa thấy</div><div class="num ok">14 / 14</div><p style="margin-top:6px">gồm 7 đám ban đêm</p></div>
+    <div class="card f1 okc"><div class="k">Nguy hiểm sai, nhiễu mới</div><div class="num ok">2 / 8</div><p style="margin-top:6px">cả hai là đèn dầu</p></div>
+    <div class="card f1"><div class="k">F1 · 23 video</div><div class="num">0.90</div><p style="margin-top:6px">cao nhất</p></div>
+    <div class="card f1"><div class="k">Mỗi khung</div><div class="num">25 ms</div><p style="margin-top:6px">thời gian thực</p></div>
+  </div></div>
+  <div class="eyebrow" style="margin-top:auto">Cảm ơn hội đồng · Chúng em sẵn sàng trả lời câu hỏi</div>
+  <div class="row" style="margin-top:12px">
+    <div class="card f1" style="background:#f6f5f0"><h3>Nguyễn Bảo Hân</h3><p class="small">SE182364</p></div>
+    <div class="card f1" style="background:#f6f5f0"><h3>Huỳnh Quốc Cường</h3><p class="small">SE183737</p></div>
+    <div class="card f1" style="background:#f6f5f0"><h3>Nguyễn Xuân Hoàng</h3><p class="small">SE183154</p></div>
+  </div>
+</section>
+
+</body>
+</html>
