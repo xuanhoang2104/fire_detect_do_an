@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 # = decision/v2_remote.py FIREWATCH_API (khong import duoc: script chay trong moi truong cua goi, trung ten 'firesmoke')
-FIREWATCH_API = 2
+FIREWATCH_API = 3
 
 
 def deep_merge(base: dict, over: dict) -> dict:
@@ -49,6 +49,65 @@ def add_firewatch_routes(app, st, auth, default_conf: float) -> None:
             raise HTTPException(503, "May chu v2 dang nap mo hinh")
         st.engine.s["tier1"]["conf"] = default_conf if conf is None else conf
         return {"tier1_conf": st.engine.s["tier1"]["conf"], "mac_dinh": default_conf}
+
+
+def install_tier3_schedule(app, st, auth) -> dict:
+    """30/11 (nguoi dung yeu cau, app giat vi Tier 3 quet do vat moi 1 s, moi lan 0,3-1 s): lich quet RIENG tung camera.
+
+    POST /firewatch/tier3_lich?camera_id=..&first_s=3&every_s=60 -> camera do chi chay detector do vat (YOLOE + gop + CLIP)
+    lan dau sau `first_s` giay (tinh tu khung dau / tu luc tua) roi moi `every_s` giay - ca khi co vet >= Nghi ngo.
+    Vet >= Nghi ngo van duoc tinh ngu canh moi `timing.event_every_s` (1 s) tren BAN DO DA CO (hinh hoc, khong goi detector);
+    bo xac minh hoc cua Tier 2 (track_verify, CLIP ~65 ms) giu nguyen. Camera khong dat lich -> dung nguyen cach cua goi.
+    Khong sua file trong goi: thay ContextModule.__call__ / Camera.reset trong tien trinh nay."""
+    import firesmoke.pipeline as fp
+    import firesmoke.tier3.context as cm
+    from fastapi import Depends, Query
+
+    plans: dict[str, dict] = {}
+    orig_call, orig_reset = cm.ContextModule.__call__, fp.Camera.reset
+
+    def apply(cam) -> None:
+        p = plans.get(cam.id)
+        if p is not None and getattr(cam, "ctx", None) is not None:
+            cam.ctx._fw_lich = {"first": p["first_s"], "every": p["every_s"], "next": None}
+
+    def reset(self, *a, **k):
+        orig_reset(self, *a, **k)
+        apply(self)
+
+    def call(self, t, frame, tracks):
+        lich = getattr(self, "_fw_lich", None)
+        if lich is None:
+            return orig_call(self, t, frame, tracks)
+        tv = self._get_tv()
+        if tv is not None:
+            tv(t, frame, tracks)
+        fires = [tr.box for tr in tracks if tr.state in ("visible", "hidden")]
+        if lich["next"] is None:
+            lich["next"] = t + lich["first"]
+        if t >= lich["next"]:
+            self._update_map(t, frame, self.detect(frame), fires)
+            self.last_refresh, lich["next"] = t, t + lich["every"]
+        every = float(self.tm["event_every_s"])
+        hot = [tr for tr in tracks if tr.state in ("visible", "hidden") and tr.max_level >= 2
+               and t - getattr(tr, "ctx_t", -1e9) >= every]
+        if hot:
+            objs = self.all_objects
+            for tr in hot:
+                tr.ctx_t, tr.context = t, cm.context_vars(tr.box, objs, self.g, self.w)
+
+    cm.ContextModule.__call__, fp.Camera.reset = call, reset
+
+    @app.post("/firewatch/tier3_lich", dependencies=[Depends(auth)])
+    def set_tier3_lich(camera_id: str, first_s: float = Query(3.0, ge=0), every_s: float = Query(60.0, gt=0)):
+        plans[camera_id] = {"first_s": first_s, "every_s": every_s}
+        c = st.cameras.get(camera_id)
+        if c is not None:
+            with c.cam.lock:
+                apply(c.cam)
+        return {"camera_id": camera_id, **plans[camera_id]}
+
+    return plans
 
 
 def main() -> None:
@@ -83,6 +142,7 @@ def main() -> None:
     import server.app as sa   # noqa: E402 - app FastAPI cua goi
 
     add_firewatch_routes(sa.app, sa.ST, sa.auth, float(settings["tier1"]["conf"]))
+    install_tier3_schedule(sa.app, sa.ST, sa.auth)
     version = getattr(__import__("firesmoke"), "__version__", "?")
     state.write_text(json.dumps({"pid": os.getpid(), "port": a.port, "tier3_overrides": over,
                                  "settings_overrides": settings_over, "phien_ban": version,

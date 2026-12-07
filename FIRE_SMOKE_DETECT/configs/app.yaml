@@ -28,6 +28,8 @@ worker:
   target_fps: 20             # so khung xu ly moi giay (10 -> 20 ngay 02/10: video muot hon; Tier 2 do
                              # nhap nhay lua toi 15 Hz can lay mau >= 30 fps - 20 fps do duoc toi 10 Hz)
   preview_fps: 20            # so lan/giay cap nhat khung xem truc tiep tren trinh duyet (luong MJPEG)
+  video_realtime: true       # 30/11: tab Kiem thu video phat dung toc do that (truoc: xu ly nhanh nhat -> trong nhu tua nhanh
+                             # sau khi bo quet do vat moi 1 s). false = chay nhanh nhat (ket qua giong het, timestamp theo video)
   width: 640                 # thu nho khung ve chieu rong nay (giu ti le) truoc khi xu ly
   conf_threshold: 0.25       # nguong tin cay YOLO mac dinh (doi duoc trong app)
   use_tiny_cnn: true         # nhanh CNN cua Tier 0 (models/edge_gate/...onnx, chay CPU)
@@ -104,11 +106,14 @@ decision:
     package_dir: "../firesmoke_deploy"
     start_timeout: 180
     # Ghi de cau hinh Tier 3 cua goi (khong sua file trong goi - scripts/v2_server.py tron luc khoi dong may chu).
-    # 19/10 (nguoi dung yeu cau): quet do vat LIEN TUC moi 1 s ca khi canh yen - nhom kiem dinh voi 10 s (trien khai ~10 phut).
     # Doi gia tri -> lan chay v2 sau tu khoi dong lai may chu. {} = dung nguyen cau hinh nhom.
-    tier3_overrides:
-      timing:
-        refresh_s: 1.0
+    # 19/10: refresh_s 1.0 (quet do vat moi 1 s). 30/11 bo: moi lan quet 0,3-1 s lam video / camera giat -> dung tier3_schedule.
+    tier3_overrides: {}
+    # 30/11 (nguoi dung yeu cau): lich quet do vat Tier 3 (YOLOE + gop + CLIP) cho lan chay tu app, ca khi dang co vet lua.
+    # Vet >= Nghi ngo van tinh ngu canh moi 1 s tren ban do da co (khong goi lai detector). Bo muc nao -> nhip cua goi.
+    tier3_schedule:
+      video: {first_s: 3, every_s: 60}   # video: lan dau o giay thu 3, sau do moi 1 phut
+      live: {first_s: 3, every_s: 30}    # camera truc tiep: 3 s sau khi bat dau, sau do moi 30 s
     # Ghi de config.yaml cua goi (cung cach: khong sua file trong goi). {} = dung nguyen cau hinh nhom (nguong YOLO 0,03).
     # 21/10 da thu nguong 0,10 de bot nhay voi diem sang hong ngoai: mat 1 dam chay, bao nham khong giam
     # (docs/04, Nhan dinh 33) -> quay ve nguong goc theo de xuat, nguoi dung dong y.

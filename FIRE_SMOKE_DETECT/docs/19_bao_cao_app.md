@@ -263,6 +263,32 @@ mức cảnh báo không đổi. **Giá phải trả:** mỗi lần Tier 3 mất
 yên, cứ mỗi giây có 1 khung trễ ~0,6 s (p95 thời gian/khung 33 → 644 ms), video trực tiếp giật nhẹ, số khung xử lý/giây giảm.
 Muốn nhẹ hơn: `refresh_s: 2.0`–`5.0`; về nhịp nhóm: `tier3_overrides: {}`.
 
+**Cập nhật 30/11 — lịch quét đồ vật theo loại nguồn (người dùng yêu cầu: video / camera bị giật).** Bỏ `refresh_s: 1.0`
+(`tier3_overrides: {}`), thêm `decision.v2.tier3_schedule`: **video** quét đồ vật lần đầu ở giây 3 rồi **mỗi 60 s**;
+**camera trực tiếp** 3 s sau khi bắt đầu rồi **mỗi 30 s** — kể cả khi đang có vệt lửa. Vệt ≥ Nghi ngờ vẫn được tính 4 biến
+ngữ cảnh mỗi 1 s, nhưng trên bản đồ đồ vật đã có (hình học, không gọi lại YOLOE/CLIP); bộ xác minh học của Tier 2
+(`track_verify`, CLIP ~65 ms) giữ nguyên. Cài đặt: `scripts/v2_server.py` thêm `POST /firewatch/tier3_lich` (lịch riêng
+từng camera, thay `ContextModule.__call__` / `Camera.reset` trong tiến trình máy chủ — không sửa file trong gói);
+`V2Decider` gửi lịch theo `kind` trước khung đầu; `FIREWATCH_API` 2 → 3 (máy chủ cũ tự khởi động lại). Chạy ngoài app
+(`evaluate_system`, không có loại nguồn) giữ nguyên nhịp của gói.
+Đo trên `mau/03_giay_chay_bep` (1093 khung, 15 khung/s, máy chủ thật, cách gửi khung như app):
+
+| | Cũ (quét mỗi 1 s) | Mới (3 s, rồi 60 s) |
+|---|---|---|
+| Số lần quét đồ vật | 153 | 2 |
+| Thời gian/khung trung vị · p95 · lớn nhất | 28,6 · 373 · 521 ms | 27,5 · 68 · 417 ms |
+| Khung > 200 ms (khựng hình) | 151 (gần như mỗi giây) | 2 (giây 3 và giây 63) |
+| Lên Nguy hiểm | 12,0 s | 12,0 s |
+
+**Đánh đổi:** vật mới xuất hiện giữa 2 lần quét (vd rèm lộ ra khi lửa lan) chỉ vào bản đồ ở lần quét sau, nên câu
+"lửa trên/cạnh vật gì" và luật C có thể trễ tới 60 s (video) / 30 s (camera). Nhóm kiểm định với cách cũ: quét mỗi 1 s khi
+có sự kiện.
+
+**Cùng ngày — video kiểm thử phát đúng tốc độ thật.** Hết bị Tier 3 chặn, file video xử lý ~36 khung/s (video 15 khung/s) nên
+trông như tua nhanh ×2. Thêm `worker.video_realtime: true` (`Job.realtime`): `_stream` chờ tới đúng thời điểm của khung theo
+đồng hồ (tính lại sau mỗi lần tua; xử lý chậm hơn thật > 1 s thì không chạy bù). Timestamp vẫn lấy theo video nên kết quả
+không đổi; `false` = chạy nhanh nhất như cũ.
+
 **Cập nhật 29/10 — thanh "Ngưỡng tin cậy YOLO26n (v2)" (người dùng yêu cầu).** Chọn hệ thống v2 ở tab Kiểm thử video /
 Giám sát trực tiếp thì hiện thanh trượt riêng 0.01–0.30, giá trị đầu `decision.v2.default_conf` (0.03 = ngưỡng nhóm kiểm định).
 Cách làm, **không sửa gói**: `Engine.detect` của gói đọc `s["tier1"]["conf"]` mỗi khung, nên `scripts/v2_server.py` gắn thêm

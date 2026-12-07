@@ -37,7 +37,7 @@ LEVEL_OF = {0: Level.SAFE, 1: Level.SAFE, 2: Level.SUSPICIOUS, 3: Level.DANGER}
 TEN_MUC = {0: "An toàn", 1: "Theo dõi", 2: "Nghi ngờ", 3: "Nguy hiểm"}
 # Phien ban endpoint rieng cua FireWatch ma scripts/v2_server.py gan vao may chu (POST /firewatch/tier1_conf).
 # May chu bat tu ban launcher cu (trang thai khong co so nay) -> khoi dong lai de co endpoint.
-FIREWATCH_API = 2   # 1: POST dat nguong; 2: + GET doc nguong / so camera
+FIREWATCH_API = 3   # 1: POST dat nguong; 2: + GET doc nguong / so camera; 3: + lich quet do vat Tier 3 tung camera
 
 
 def http_transport(base_url: str, api_key: str | None = None, timeout: float = 10.0) -> Callable:
@@ -227,8 +227,12 @@ class V2Decider:
                  timeout: float = 10.0, api_key: str | None = None, auto_start: bool = True,
                  python: str | None = None, package_dir: str | None = None, start_timeout: float = 180.0,
                  tier3_overrides: dict | None = None, settings_overrides: dict | None = None,
-                 tier1_conf: float | None = None, transport: Callable | None = None, camera_id: str | None = None):
+                 tier1_conf: float | None = None, transport: Callable | None = None, camera_id: str | None = None,
+                 tier3_schedule: dict | None = None, kind: str | None = None):
         self.url, self.fps, self.quality = url, float(fps), int(jpeg_quality)
+        # 30/11: lich quet do vat Tier 3 theo loai nguon (video | live) - {"first_s": 3, "every_s": 60}; None = cach cua goi
+        self.tier3_plan = (tier3_schedule or {}).get(kind or "") if kind else None
+        self._plan_set = False
         self.tier1_conf = None if tier1_conf is None else float(tier1_conf)
         self._conf_set = False
         self._call = transport or http_transport(url, api_key, timeout)
@@ -251,6 +255,9 @@ class V2Decider:
         if not self._conf_set:
             self._set_conf()
             self._conf_set = True
+        if not self._plan_set:
+            self._set_tier3_plan()
+            self._plan_set = True
         # jpeg_quality <= 0 -> khong mat mat: goi nhan DUNG khung da giai ma nhu luc kiem dinh. 25/11: JPEG q90
         # lam Tier 2 cua goi GScV8b bao Nguy hiem sai (canh tay, 3.mp4 ~38 s) va bo sot 2.mp4 - nhieu khoi JPEG = "doi hinh dang"
         # 27/11: BMP thay PNG (van giong het tung diem anh): PNG muc nen 1 ton ~23 ms/khung, BMP < 1 ms.
@@ -291,6 +298,17 @@ class V2Decider:
                                   f"doi lan chay do xong roi thu lai voi nguong {want} (khong con lan chay nao -> "
                                   "camera sot lai tu lan bi buoc dung: tat may chu v2 de app khoi dong lai)")
         self._call("POST", "/firewatch/tier1_conf", params={} if self.tier1_conf is None else {"conf": self.tier1_conf})
+
+    def _set_tier3_plan(self) -> None:
+        """Dat lich quet do vat Tier 3 cho camera nay truoc khung dau (giam giat: detector do vat 0,3-1 s / lan)."""
+        if not self.tier3_plan:
+            return
+        params = {"camera_id": self.cid, "first_s": float(self.tier3_plan.get("first_s", 3.0)),
+                  "every_s": float(self.tier3_plan.get("every_s", 60.0))}
+        try:
+            self._call("POST", "/firewatch/tier3_lich", params=params)
+        except ConnectionError as exc:
+            logger.warning("May chu v2 khong nhan lich quet do vat (%s) - dung nhip cua goi", exc)
 
     def _no_conf_endpoint(self, exc: ConnectionError) -> None:
         """May chu khong co endpoint dat nguong (vd chay tay theo README cua goi)."""

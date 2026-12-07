@@ -321,3 +321,18 @@ def test_restart_never_kills_a_process_that_is_not_our_launcher(tmp_path, monkey
     with pytest.raises(ConnectionError, match="khong do FireWatch"):
         vr.ensure_server("http://127.0.0.1:8001", auto_start=True, python=None, package_dir=None, state_path=state)
     assert killed == []
+
+
+def test_tier3_schedule_sent_once_per_kind_before_first_frame():
+    """30/11: lich quet do vat Tier 3 theo loai nguon - gui 1 lan, truoc khung dau; khong co loai -> khong gui."""
+    sched = {"video": {"first_s": 3, "every_s": 60}, "live": {"first_s": 3, "every_s": 30}}
+    for kind, every in (("video", 60.0), ("live", 30.0)):
+        d, srv = _dec([_res(0, 0), _res(0, 0)], tier3_schedule=sched, kind=kind)
+        d.update(0.0, [], FRAME)
+        d.update(0.1, [], FRAME)
+        lich = [c for c in srv.calls if c[1] == "/firewatch/tier3_lich"]
+        assert lich == [("POST", "/firewatch/tier3_lich", {"camera_id": "cam1", "first_s": 3.0, "every_s": every}, False)]
+        assert srv.calls.index(lich[0]) < [c[1] for c in srv.calls].index("/v1/cameras/cam1/frame")
+    d, srv = _dec([_res(0, 0)], tier3_schedule=sched)          # evaluate_system: khong co loai nguon -> nhip cua goi
+    d.update(0.0, [], FRAME)
+    assert not any(c[1] == "/firewatch/tier3_lich" for c in srv.calls)

@@ -516,3 +516,24 @@ def test_status_frame_null_before_first_frame(tmp_path):
     rec, live = _recorder(tmp_path)
     rec.write_status()
     assert json.loads((live / "status.json").read_text(encoding="utf-8"))["frame"] is None
+
+
+def test_video_realtime_plays_at_video_speed(tmp_path):
+    """30/11: video_realtime -> file video phat dung toc do that (khong nhanh hon dong ho); tat -> nhanh nhat. Ket qua nhu nhau."""
+    import time as _t
+    video = tmp_path / "clip.mp4"
+    _write_video(video, n=20, fps=10)   # 2 s video
+    took = {}
+    for rt in (False, True):
+        st = Store(tmp_path / f"w{rt}.db")
+        out = tmp_path / f"out{rt}"
+        rid = st.create_run(kind="video", source=str(video), model="fake", decider="simple", conf=0.25,
+                            out_dir=str(out))
+        job = Job(run_id=rid, kind="video", source=str(video), out_dir=out, live_dir=tmp_path / f"_live{rt}",
+                  target_fps=10, realtime=rt)
+        t0 = _t.monotonic()
+        run_job(job, st, gate=_OpenGate(), detector=_BrightIsFire(), decider=SimpleDecider())
+        took[rt] = _t.monotonic() - t0
+        assert st.get_run(rid)["frames"] == 20
+    assert took[True] >= 1.8          # khung cuoi o giay 1.9
+    assert took[False] < took[True]

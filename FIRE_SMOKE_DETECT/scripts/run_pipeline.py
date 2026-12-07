@@ -72,11 +72,12 @@ class _NoGate:
 
 
 def build_components(app_cfg: dict, model: Path | None, conf: float, backend: str | None = None,
-                     imgsz: int | None = None):
-    """Tao Tier 0, Tier 1, bo quyet dinh tu config. backend 'v2': chi bo quyet dinh (goi he thong nhom qua HTTP)."""
+                     imgsz: int | None = None, kind: str | None = None):
+    """Tao Tier 0, Tier 1, bo quyet dinh tu config. backend 'v2': chi bo quyet dinh (goi he thong nhom qua HTTP).
+    kind (video | live): chon lich quet do vat Tier 3 (decision.v2.tier3_schedule); None = nhip cua goi."""
     backend = backend or app_cfg["decision"]["backend"]
     if backend == "v2":   # conf = thanh truot nguong cua v2 -> nguong YOLO26n cua goi nhom
-        v2 = {**app_cfg["decision"]["v2"], "tier1_conf": conf}
+        v2 = {**app_cfg["decision"]["v2"], "tier1_conf": conf, "kind": kind}
         return _NoGate(), None, make_decider({**app_cfg["decision"], "backend": "v2", "v2": v2})
     from firesmoke.detection.yolo_detector import YoloDetector
     from firesmoke.edge_gate.gate import EdgeGate
@@ -199,7 +200,7 @@ def main() -> None:
     print(f"[run {run_id}] ket qua -> {out_dir}")
     try:
         weights = None if backend == "v2" else model_path(model_name, app_cfg)   # v2 dung mo hinh cua nhom
-        gate, detector, decider = build_components(app_cfg, weights, conf, backend)
+        gate, detector, decider = build_components(app_cfg, weights, conf, backend, kind=kind)
     except BaseException as exc:
         store.finish_run(run_id, status="error", summary={"error": f"Khoi tao loi: {exc}"})
         raise
@@ -208,7 +209,8 @@ def main() -> None:
               # v2: dung nhip luc nhom kiem dinh (15) - Tier 0 / Tier 2 cua goi tinh theo fps nay
               target_fps=float(app_cfg["decision"]["v2"]["fps"] if backend == "v2" else wcfg["target_fps"]),
               width=int(wcfg["width"]), lost_retry_sec=float(wcfg["lost_retry_sec"]),
-              preview_interval_sec=1.0 / float(wcfg.get("preview_fps", 5)))
+              preview_interval_sec=1.0 / float(wcfg.get("preview_fps", 5)),
+              realtime=bool(wcfg.get("video_realtime", True)))
     alerter = build_alerter(kind, job.live_dir, run_id)
     if alerter is not None:
         alerter.note(f"▶️ Bắt đầu {'giám sát' if kind == 'live' else 'kiểm thử'} — lần chạy #{run_id}, "

@@ -58,6 +58,9 @@ class Job:
     status_interval_sec: float = 0.5
     lost_retry_sec: float = 60.0
     segment_sec: float = 3600.0   # live: cat video ket qua moi gio (tien trinh chet chi mat 1 doan)
+    # 30/11: file video phat DUNG toc do that (khong nhanh hon dong ho); xu ly cham hon thi khong cho them.
+    # False = xu ly nhanh nhat co the (chay hang loat). Khong anh huong ket qua: timestamp van lay theo video.
+    realtime: bool = False
 
 
 # ---------------------------------------------------------------- tien ich file
@@ -512,8 +515,18 @@ def _stream(job: Job, client: RtspClient, pipeline: CascadePipeline, rec: _Recor
     if job.kind == "video" and not job.source.startswith("rtsp://"):
         frames = _prefetch(frames, 4)
         behind = _WriteBehind(rec.on_frame, 4)
+    pace = job.realtime and behind is not None and not job.source.strip().isdigit()
+    clock0 = None   # (dong ho luc khung dau, timestamp khung dau) - dat lai moi lan vao _stream (sau khi tua)
     try:
         for frame, ts in frames:
+            if pace:
+                if clock0 is None:
+                    clock0 = (time.monotonic(), ts)
+                wait = clock0[0] + (ts - clock0[1]) - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                elif wait < -1.0:
+                    clock0 = (time.monotonic(), ts)   # xu ly cham hon that > 1 s: khong "chay bu" lien tuc sau do
             now = time.monotonic()
             if now - last_check >= 0.5:
                 last_check = now
