@@ -271,10 +271,13 @@ class V2Decider:
                          params={"t": round(float(timestamp), 3), "fps": self.fps}, data=buf.tobytes())
         h, w = frame.shape[:2]
         self.own_awake = bool(res.get("tier0_thuc", True))
+        # 07/12 (A1, docs/44 muc 1; cung ban va nhanh Hoang 04/12): chi ve vet >= Nghi ngo (muc >= 2). Vet muc Theo doi la
+        # "im lang" theo thiet ke (nguoi dung khong thay), truoc day van bi ve -> box tren nguoi / da nguoi (docs/44 muc 5.8).
+        # Muc, canh bao, cau giai thich, fire_ratio / smoke_ratio duoi day van tinh MOI vet.
         self.own_detections = [
             Detection("fire" if v.get("lop") == "lua" else "smoke", (v.get("rui_ro") or 0.0) / 100.0,
                       (v["box"][0] * w, v["box"][1] * h, v["box"][2] * w, v["box"][3] * h))
-            for v in res.get("vet", [])]
+            for v in res.get("vet", []) if int(v.get("muc") or 0) >= 2]
         level, observed = LEVEL_OF[int(res["muc_chot"])], LEVEL_OF[int(res["muc"])]
         changed, self._prev = level != self._prev, level
         lops = {v.get("lop") for v in res.get("vet", [])}

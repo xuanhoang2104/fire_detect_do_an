@@ -75,6 +75,19 @@ def test_own_detections_in_pixels_and_gate_flag():
     assert "84đ R6" in dec.reason and "cạnh nồi" in dec.reason
 
 
+def test_own_detections_only_suspicious_or_danger_tracks():
+    """A1 (07/12): vet muc Theo doi (1) la im lang -> khong ve; muc 2, 3 -> ve. Muc / ty le lua khoi van tinh moi vet."""
+    watch = {**FIRE, "id": 5, "muc": 1}
+    smoke2 = {**FIRE, "id": 6, "lop": "khoi", "muc": 2}
+    d, _ = _dec([_res(3, 3, [watch, smoke2, FIRE])])
+    dec = d.update(0.0, [], FRAME)
+    assert [x.cls_name for x in d.own_detections] == ["smoke", "fire"]
+    assert dec.level is Level.DANGER and dec.fire_ratio == 1.0 and dec.smoke_ratio == 1.0
+    d, _ = _dec([_res(1, 1, [watch])])
+    d.update(0.0, [], FRAME)
+    assert d.own_detections == []
+
+
 def test_jpeg_quality_zero_sends_lossless_frame():
     """25/11: goi GScV8b chi khop kiem dinh khi nhan khung KHONG nen lai (JPEG q90 -> bao Nguy hiem sai canh tay).
     27/11: khong mat mat = BMP (nhanh hon PNG, giong het tung diem anh)."""
