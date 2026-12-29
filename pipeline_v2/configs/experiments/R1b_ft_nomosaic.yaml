@@ -1,0 +1,14 @@
+# R1b — tinh chinh R1 (dung som o epoch 68/80 nen chua toi giai doan tat mosaic + LR giam het).
+# Chi khac R1: khoi tao tu best.pt cua R1, 10 epoch KHONG mosaic, LR thap. Moc so sanh cho R2 (them anh nen).
+base: R1_teacher_m960.yaml
+name: R1b_ft_nomosaic
+hypothesis: "10 epoch tat mosaic + LR thap tu best.pt R1 lay them 1-2 diem mAP (phan R1 bo lo vi dung som)"
+model: ../firesmoke_data/work/runs/R1_teacher_m960/weights/best.pt
+epochs: 10
+mosaic: 0.0
+close_mosaic: 0
+optimizer: SGD      # 'auto' se bo qua lr0
+lr0: 0.001          # = lr cuoi lich R1 (0.01 * lrf 0.01 ~ 1e-4 .. 1e-2): tinh chinh, khong hoc lai
+lrf: 0.1
+warmup_epochs: 0
+patience: 0         # chay du 10 epoch

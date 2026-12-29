@@ -1,0 +1,3 @@
+base: M_v8m_640.yaml
+hypothesis: "YOLO26m (STAL uu tien vat nho, ProgLoss, NMS-free) tang recall lua/khoi nho?"
+model: yolo26m.pt

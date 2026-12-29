@@ -1,0 +1,9 @@
+# S1 (thi nghiem #4, self-training vong 1) — chi khac R2: them khung khong bbox da gan nhan gia boi teacher
+# (R1b hoac R2, chon theo fitness valid) tu VisiFire, video nguon Home-fire, KMU, UCF Arson/Explosion, NIST,
+# DeepQuest Train, FireNet train. Valid/test van chi gom nhan that.
+# Giu cung giao thuc tinh chinh voi R1b/R2 (10 epoch, tat mosaic) de so sanh duoc; Noisy Student goc
+# dung augmentation manh cho student -> neu S1 co loi, vong sau thu bat lai mosaic.
+base: R2_ft_neg.yaml
+name: S1_student
+hypothesis: "Nhan gia tu video/anh khong bbox (nhieu canh dem/CCTV) tang recall ma khong tang bao nham"
+data: ../firesmoke_data/work/lists/student/data.yaml

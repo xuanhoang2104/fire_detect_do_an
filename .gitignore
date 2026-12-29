@@ -11,6 +11,7 @@
 !/00 Bảng Mô Tả Dataset (Dataset Metadata).xlsx
 !/1_CHAY_FIREWATCH.bat
 !/firesmoke_deploy/
+!/pipeline_v2/
 
 # FIRE_SMOKE_DETECT: data and outputs (its own .gitignore also drops .venv, .env, *.local.yaml, videos, weights).
 # Weights are added on purpose with `git add -f` (runs/detect/<model>/weights, models/, weights/, F(C)/).
@@ -32,3 +33,13 @@
 /firesmoke_deploy/data/
 __pycache__/
 *.pyc
+
+# pipeline_v2: ban chep code nguon (Drive Cuong/pipeline_v2) de luu phien ban; khong trong so / ket qua chay.
+/pipeline_v2/weights/
+/pipeline_v2/runs/
+*.pt
+*.ts
+*.onnx
+*.npy
+.env
+*.local.yaml

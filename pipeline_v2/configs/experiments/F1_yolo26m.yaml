@@ -1,0 +1,6 @@
+﻿# F1 (tu dong 04/10/2026): yolo26m thang sang loc -> lich day du giong R1 (960, 80 epoch, patience 20), chi doi model
+base: R1_teacher_m960.yaml
+name: F1_yolo26m
+hypothesis: "yolo26m lich day du vuot R1 (yolov8m) tren test sach"
+model: yolo26m.pt
+batch: -1             # AutoBatch ~60% VRAM: kien truc moi co the nang hon v8m o 960

@@ -1,0 +1,316 @@
+# Cau hinh CHAY THAT tren may nay (RTX 3060 12GB) voi du lieu o uploads/Cuong/firesmoke_data.
+# Duong dan tuong doi tinh tu thu muc pipeline_v2/. Sinh tu pipeline_v2.yaml + chinh tay.
+# D-Fire: tai tay, giai nen vao firesmoke_data/raw/dfire/{train,test}/{images,labels}.
+seed: 42
+paths:
+  raw: ../firesmoke_data/raw
+  work: ../firesmoke_data/work
+  frames: ../firesmoke_data/work/frames
+  manifest: ../firesmoke_data/work/manifest.csv
+  lists: ../firesmoke_data/work/lists/clean   # sinh boi scripts/data/clean_labeled.py (04/10/2026)
+  labeled_dataset: ../firesmoke_data/raw
+  pseudo: ../firesmoke_data/work/pseudo
+  review: ../firesmoke_data/work/review
+  pseudo_ir: ../firesmoke_data/work/pseudo_ir
+  logs: ../firesmoke_data/work/video_logs
+  results: ../firesmoke_data/work/results
+  labels_clean: ../firesmoke_data/work/labels_clean   # nhan da xu ly (scripts/data/clean_labeled.py); raw giu nguyen
+# Bo danh gia MUC ANH (nhan theo thu muc) — KHONG BAO GIO vao train: anh nen (--background) va khung
+# gan nhan gia gan trung (pHash) voi cac anh nay deu bi loai. Dung de do ti le phat hien / bao nham.
+image_eval_sets:
+- deepquest_fire_smoke/FIRE-SMOKE-DATASET/Test               # Fire / Smoke / Neutral, 100 anh moi lop
+- firenet/test_own                                          # khung test FireNet: Fire_1..6 / NoFire_1..3
+- firenet/complete/Our_Complete_Dataset_Video_and_extra_NoFire_Frames/Other NoFire images
+labeled_sources:
+- name: home_fire
+  root: home_fire
+  layout: prefix
+  splits:
+    train: train_
+    valid: val_
+    test: test_
+  class_map:
+    0: 0
+    1: 1
+- name: indoor_fire_smoke
+  root: indoor_fire_smoke
+  layout: dirs
+  splits:
+    train: train
+    valid: valid
+    test: test
+  class_map:
+    0: 0
+    1: 1
+- name: dfire
+  root: D-fire   # ten thu muc nhom tai ve (03/10/2026); ma lop goc 0=smoke 1=fire
+  layout: dirs
+  splits:
+    train: train
+    test: test
+  class_map:
+    0: 1
+    1: 0
+  carve_valid: 0.15
+ingest:
+  sample_fps: 1.0
+  scene_change: 18.0
+  dedup_dist: 4
+  max_ir_colorfulness: 4.0
+  split_fractions:
+    train: 0.7
+    valid: 0.3
+  holdout_patterns: []
+  video_sources:
+  - root: ../firesmoke_data/raw/visifire
+    source: visifire
+    category_from: parent
+    category_prefix: visifire/
+    file_labels:
+      CarLights*: neg_clean
+      Car_Counting*: neg_clean
+      barbeqraw*: pos
+    folder_labels:
+      FireClips/*: pos
+      SmokeClips/*: pos
+  - root: ../firesmoke_data/raw/firesense
+    source: firesense
+    category_from: parent
+    category_prefix: firesense/
+    folder_labels: {}
+  - root: ../firesmoke_data/raw/homefire_src
+    source: homefire_src
+    category_from: parent
+    category_prefix: homefire_src/
+    default_label: unknown
+  - root: ../firesmoke_data/raw/self_recorded
+    source: self_recorded
+  # --- them 04/10/2026 cho self-training (thi nghiem #4). sample_fps rieng cho video dai.
+  - root: ../firesmoke_data/raw/kmu_fire_smoke
+    source: kmu
+    category_from: parent
+    category_prefix: kmu/
+    folder_labels:
+      Indoor_outdoor(short_distance)flame*: pos
+      Indoor_outdoor(short_distance)smoke*: pos
+      Wildfire_smoke*: pos
+      Smoke_flame_like_moving_object*: neg_smoke_like   # vat giong lua/khoi: loai khoi YOLO, giu cho Tier 2
+  - root: ../firesmoke_data/raw/ucf_crime_fire
+    source: ucf
+    category_from: parent
+    category_prefix: ucf/
+    sample_fps: 0.5        # CCTV dai, tinh -> 1 khung/2 s
+    folder_labels:
+      Arson/*: pos
+      Explosion/*: unknown  # no co the chi la bui/manh vo -> nguong cao
+  - root: ../firesmoke_data/raw/nist_fcd
+    source: nist
+    category_from: parent
+    category_prefix: nist/
+    sample_fps: 0.2        # thi nghiem 20-40 phut, camera co dinh
+    default_label: pos
+  # KHONG dung: firenet/complete (video goc cua khung test FireNet = bo danh gia), mmodalfire (chua ghep
+  # duoc nhan tung doan tu CSV; co doan nhieu da kho/hoi nuoc), smokebench (43 canh khoi nhan tao, it da dang).
+  image_sources:
+  - root: ../firesmoke_data/raw/deepquest_fire_smoke/FIRE-SMOKE-DATASET/Train   # Test = bo danh gia
+    source: deepquest
+    category_from: parent
+    category_prefix: deepquest/
+    folder_labels:
+      Fire/*: pos
+      Smoke/*: pos
+      Neutral/*: neg_clean
+  - root: ../firesmoke_data/raw/firenet/train/Training Dataset
+    source: firenet
+    category_from: parent
+    category_prefix: firenet/
+    folder_labels:
+      Fire/*: pos
+      NoFire/*: neg_clean
+  category_labels:
+    real_fire: pos
+    real_fire_night: pos
+    incense_altar: neg_smoke_like
+    cooking_smoke: neg_smoke_like
+    water_vapor: neg_smoke_like
+    red_led_light: neg_clean
+    sunlight_curtain: neg_clean
+    empty_room: neg_clean
+  jpeg_quality: 85
+  leak_max_dist: 6
+regroup:
+  carve_sources:
+  - dfire
+  fraction: 0.15
+  max_dist: 6
+autolabel:
+  teacher_yolo:
+    weights: ../firesmoke_data/work/runs/T_teacher_offline/weights/best.pt
+    imgsz: 960
+    conf: 0.05
+    tta: true
+    weight: 2.0
+  teacher_gdino:
+    enabled: false
+    model_id: IDEA-Research/grounding-dino-tiny
+    box_threshold: 0.25
+    text_threshold: 0.25
+    min_ap50: 0.3
+    weight: 1.0
+  sam2:
+    enabled: false
+    hf_model_id: facebook/sam2-hiera-small
+    key_score: 0.6
+    max_keyframes: 6
+    max_span: 10
+  wbf_iou: 0.55
+  labels:
+    pos_min_score: 0.35
+    unknown_min_score: 0.6
+    temporal_window: 2
+    temporal_min_support: 2
+  review_top_n: 300
+pseudo_ir:
+  fraction: 0.15
+gate:
+  work_width: 320
+  min_motion_ratio: 0.003
+  fire_color_ratio: 0.0015
+  smoke_color_ratio: 0.004
+  flicker_min_energy: 0.25
+  min_branches: 1
+  on_frames: 3
+  hold_sec: 10.0
+tier2:
+  target_fps: 10
+  det_conf: 0.25
+  window_sec: 4.0
+  step_sec: 1.0
+  onfire_delta: 5.0
+  cv_folds: 5
+  tpt_avt:
+    window: 20
+    persistence_thresh: 0.5
+    area_thresh: 0.05
+  fuzzy:
+    alarm_level: danger
+    levels:
+      suspicious: 35
+      danger: 65
+    inputs:
+      flicker_energy:
+        low:
+        - 0.0
+        - 0.0
+        - 0.15
+        - 0.3
+        medium:
+        - 0.15
+        - 0.35
+        - 0.55
+        high:
+        - 0.4
+        - 0.6
+        - 1.0
+        - 1.0
+      spread_rate:
+        low:
+        - -1.0
+        - -1.0
+        - 0.0
+        - 0.03
+        medium:
+        - 0.0
+        - 0.05
+        - 0.12
+        high:
+        - 0.08
+        - 0.2
+        - 1.0
+        - 1.0
+      persistence:
+        low:
+        - 0.0
+        - 0.0
+        - 0.2
+        - 0.4
+        medium:
+        - 0.2
+        - 0.5
+        - 0.8
+        high:
+        - 0.6
+        - 0.85
+        - 1.0
+        - 1.0
+    output:
+      safe:
+      - 0
+      - 0
+      - 20
+      - 40
+      suspicious:
+      - 25
+      - 50
+      - 75
+      danger:
+      - 60
+      - 80
+      - 100
+      - 100
+    rules:
+    - if:
+        flicker_energy: high
+        spread_rate: high
+        persistence: high
+      then: danger
+    - if:
+        flicker_energy: high
+        spread_rate: medium
+        persistence: high
+      then: danger
+    - if:
+        flicker_energy: high
+        spread_rate: low
+        persistence: high
+      then: suspicious
+    - if:
+        flicker_energy: medium
+        spread_rate: high
+        persistence: high
+      then: suspicious
+    - if:
+        flicker_energy: low
+        spread_rate: high
+        persistence: high
+      then: suspicious
+    - if:
+        flicker_energy: medium
+        persistence: medium
+      then: suspicious
+    - if:
+        flicker_energy: low
+        spread_rate: low
+        persistence: high
+      then: safe
+    - if:
+        persistence: low
+      then: safe
+  gbt:
+    threshold: 0.5
+    features:
+    - persistence
+    - area_cv
+    - spread_rate
+    - flicker_energy
+    - flicker_freq
+    - mean_conf_fire
+    - mean_conf_smoke
+    - mean_motion
+    - gate_flicker
+    - ir_fraction
+  mil:
+    segment_sec: 1.0
+    epochs: 200
+    lr: 0.001
+    threshold: 0.5

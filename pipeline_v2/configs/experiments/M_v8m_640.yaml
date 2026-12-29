@@ -1,0 +1,16 @@
+# Sang loc kien truc (04/10/2026): ngan sach giam de xep hang — imgsz 640, 30 epoch, cung du lieu sach
+# (lists/clean) va cung batch hieu dung 64 (Ultralytics nbs=64). Moc: YOLOv8m.
+hypothesis: "Moc sang loc kien truc"
+model: yolov8m.pt
+data: ../firesmoke_data/work/lists/clean/data.yaml
+project: ../firesmoke_data/work/runs
+imgsz: 640
+epochs: 30
+batch: 16
+seed: 42
+patience: 0
+flipud: 0.0
+fliplr: 0.5
+workers: 4
+cache: false
+exist_ok: true

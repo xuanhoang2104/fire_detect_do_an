@@ -1,0 +1,4 @@
+base: C4_self_training.yaml
+hypothesis: "Ban n trien khai hoc tu nhan gia cua student vong cuoi giu duoc phan lon loi ich C4"
+name: C4n_distill_nano
+model: yolov8n.pt

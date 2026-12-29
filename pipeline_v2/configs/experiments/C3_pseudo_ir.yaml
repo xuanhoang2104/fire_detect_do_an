@@ -1,0 +1,3 @@
+base: C1_imgsz960.yaml
+hypothesis: "Them 30% anh gia-IR vao train nang recall tren khung IR that ma khong lam tut ban ngay"
+data: work/lists/pseudo_ir/data.yaml   # sinh boi scripts/tier1/04_make_pseudo_ir.py

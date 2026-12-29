@@ -1,0 +1,14 @@
+# C0 — tai lap baseline docs/04 dong 1 (yolov8n, 640, 50 epoch) tren split MOI (co valid D-Fire).
+# Moc so sanh cong bang cho C1-C5: khong so voi con so cu 0.812 vi split da khac.
+hypothesis: "Moc so sanh; them valid D-Fire co the tu nang recall D-Fire nho chon checkpoint dung hon"
+model: yolov8n.pt
+data: work/lists/base/data.yaml
+imgsz: 640
+epochs: 50
+batch: 16
+seed: 42
+patience: 20
+flipud: 0.0        # docs/02 muc 7: lua luon boc len tren
+fliplr: 0.5
+project: work/runs
+exist_ok: true

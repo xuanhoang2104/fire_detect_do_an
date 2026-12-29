@@ -1,0 +1,37 @@
+{
+ "ez02_12_nen_tu-sang_khach_dem_000000": {
+  "src": "G:/.shortcut-targets-by-id/1g9Z3Z6sTe_8UdhTX9V3-bh_N7kUhvkfd/FIRE & SMOKE/02 Ezviz Incense~Altar/12_nen_tu-sang_khach_dem_canh.mp4",
+  "W": 1920,
+  "H": 1080
+ },
+ "ez02_13_nen_led-mau_tu-sang_k_000600": {
+  "src": "G:/.shortcut-targets-by-id/1g9Z3Z6sTe_8UdhTX9V3-bh_N7kUhvkfd/FIRE & SMOKE/02 Ezviz Incense~Altar/13_nen_led-mau_tu-sang_khach_dem_canh.mp4",
+  "W": 1920,
+  "H": 1080
+ },
+ "ez03_07_giay_tu-nhien_cua-bep_000000": {
+  "src": "G:/.shortcut-targets-by-id/1g9Z3Z6sTe_8UdhTX9V3-bh_N7kUhvkfd/FIRE & SMOKE/03 Ezviz Burning~Paper\\07_giay_tu-nhien_cua-bep_ngay_canh.mp4",
+  "W": 1920,
+  "H": 1080
+ },
+ "ez03_08_giay_tu-nhien_cua-bep_000120": {
+  "src": "G:/.shortcut-targets-by-id/1g9Z3Z6sTe_8UdhTX9V3-bh_N7kUhvkfd/FIRE & SMOKE/03 Ezviz Burning~Paper\\08_giay_tu-nhien_cua-bep_ngay_canh.mp4",
+  "W": 1920,
+  "H": 1080
+ },
+ "vq_Vietnamese_kitchen_000060": {
+  "src": "hf:Dangindev/viet-cultural-vqa/images/doi_song_hang_ngay/Vietnamese_kitchen/000060.jpg",
+  "W": 1000,
+  "H": 750
+ },
+ "vq_ban_tho_gia_tien_000058": {
+  "src": "hf:Dangindev/viet-cultural-vqa/images/doi_song_hang_ngay/ban_tho_gia_tiên/000058.jpg",
+  "W": 480,
+  "H": 640
+ },
+ "wc_Lanterns__Dietz__and_pressure_gauges__American_LaFrance____S": {
+  "src": "https://commons.wikimedia.org/wiki/File:Lanterns_(Dietz)_and_pressure_gauges_(American-LaFrance)_-_San_Francisco_Fire_Department_Museum,_San_Francisco,_CA_-_PXL_20230825_210149683.jpg",
+  "W": 719,
+  "H": 1280
+ }
+}

@@ -1,0 +1,3 @@
+base: C1_imgsz960.yaml
+hypothesis: "Kien truc YOLO doi moi hon cung co s so voi yolov8s"
+model: yolo11s.pt

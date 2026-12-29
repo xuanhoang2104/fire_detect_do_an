@@ -1,0 +1,146 @@
+# Cau hinh Pipeline v2. Duong dan tuong doi tinh tu thu muc pipeline_v2/.
+# ⚠️ Sua `paths.repo_data` thanh thu muc data/ cua repo src/firesmoke tren may train.
+
+seed: 42
+
+paths:
+  repo_data: ../data                       # chua processed/final, hard_negatives, positives
+  labeled_dataset: ../data/processed/final # train/valid/test {images,labels} do merge.py cu sinh
+  work: work                               # moi thu pipeline_v2 sinh ra nam o day
+  frames: work/frames                      # khung trich tu video
+  manifest: work/manifest.csv
+  lists: work/lists/base                   # train.txt/valid.txt/test.txt + data.yaml (C0)
+  pseudo: work/pseudo                      # tap nhan gia (giai doan B)
+  review: work/review                      # khung xuat cho nguoi duyet
+  pseudo_ir: work/pseudo_ir                # anh gia-IR (C3)
+  logs: work/video_logs                    # log tung khung cho Tier 2
+  results: work/results
+
+# ---------------------------------------------------------------- A. Nap du lieu khong nhan
+ingest:
+  sample_fps: 1.0          # dat 2-5 va dedup_dist: 0 neu dung SAM 2 (can khung day hon)
+  scene_change: 18.0
+  dedup_dist: 4
+  max_ir_colorfulness: 4.0
+  split_fractions: {train: 0.8, valid: 0.2}
+  # video_id khop cac mau nay -> eval_holdout (bo video danh gia cuoi Buoc 10, khong train)
+  holdout_patterns: ["self_recorded__*eval*"]
+  # Moi nguon: thu muc goc; nhan muc video lay theo thu muc con cap 1 (category_labels)
+  video_sources:
+    - {root: ../data/hard_negatives, source: self_recorded}
+    - {root: ../data/positives, source: self_recorded}
+    # - {root: ../data/public_videos/mivia_fire, source: mivia, default_label: pos}
+    # - {root: ../data/public_videos/mivia_negative, source: mivia, default_label: neg_clean}
+  image_sources:
+    # - {root: ../data/crawl, source: crawl, label: unknown}
+  category_labels:
+    real_fire: pos
+    real_fire_night: pos
+    incense_altar: neg_smoke_like
+    cooking_smoke: neg_smoke_like
+    water_vapor: neg_smoke_like
+    red_led_light: neg_clean
+    sunlight_curtain: neg_clean
+    empty_room: neg_clean
+
+# ---------------------------------------------------------------- Chia lai tap co nhan
+regroup:
+  carve_sources: [dfire]   # nguon khong co valid rieng -> tach 15% train theo cum pHash
+  fraction: 0.15
+  max_dist: 6
+
+# ---------------------------------------------------------------- B. Auto-label
+autolabel:
+  teacher_yolo:
+    weights: work/runs/teacher_offline/weights/best.pt
+    imgsz: 960
+    conf: 0.05
+    tta: true
+    weight: 2.0            # trong so trong WBF
+  teacher_gdino:
+    enabled: false         # chi bat sau khi --gate-gdino cho AP50 >= min_ap50
+    model_id: IDEA-Research/grounding-dino-tiny
+    box_threshold: 0.25
+    text_threshold: 0.25
+    min_ap50: 0.30
+    weight: 1.0
+  sam2:
+    enabled: false
+    hf_model_id: facebook/sam2-hiera-small
+    key_score: 0.6
+    max_keyframes: 6
+    max_span: 10
+  wbf_iou: 0.55
+  labels:
+    pos_min_score: 0.35
+    unknown_min_score: 0.6
+    temporal_window: 2
+    temporal_min_support: 2
+  review_top_n: 400
+
+# ---------------------------------------------------------------- C. Gia-IR
+pseudo_ir:
+  fraction: 0.3
+
+# ---------------------------------------------------------------- D. Tier 0 v2
+gate:
+  work_width: 320
+  min_motion_ratio: 0.003
+  fire_color_ratio: 0.0015
+  smoke_color_ratio: 0.004
+  flicker_min_energy: 0.25
+  min_branches: 1
+  on_frames: 3
+  hold_sec: 10.0
+
+# ---------------------------------------------------------------- E. Tier 2
+tier2:
+  target_fps: 10           # khop configs/camera.yaml cu
+  det_conf: 0.25
+  window_sec: 4.0          # docs/01: cua so 4 giay ~ 40 khung
+  step_sec: 1.0
+  onfire_delta: 5.0
+  cv_folds: 5
+  tpt_avt:                 # mac dinh cua ma nguon de Venancio (bai bao: 30 khung)
+    window: 20
+    persistence_thresh: 0.5
+    area_thresh: 0.05
+  fuzzy:
+    alarm_level: danger
+    levels: {suspicious: 35, danger: 65}
+    # ⚠️ Gia tri khoi dau theo bang docs/01 — PHAI chinh tren video tuning (khong tren video danh gia).
+    inputs:
+      flicker_energy:
+        low: [0.0, 0.0, 0.15, 0.30]
+        medium: [0.15, 0.35, 0.55]
+        high: [0.40, 0.60, 1.0, 1.0]
+      spread_rate:          # tang dien tich tuong doi moi giay
+        low: [-1.0, -1.0, 0.0, 0.03]
+        medium: [0.0, 0.05, 0.12]
+        high: [0.08, 0.20, 1.0, 1.0]
+      persistence:
+        low: [0.0, 0.0, 0.2, 0.4]
+        medium: [0.2, 0.5, 0.8]
+        high: [0.6, 0.85, 1.0, 1.0]
+    output:
+      safe: [0, 0, 20, 40]
+      suspicious: [25, 50, 75]
+      danger: [60, 80, 100, 100]
+    rules:
+      - {if: {flicker_energy: high, spread_rate: high, persistence: high}, then: danger}
+      - {if: {flicker_energy: high, spread_rate: medium, persistence: high}, then: danger}
+      - {if: {flicker_energy: high, spread_rate: low, persistence: high}, then: suspicious}
+      - {if: {flicker_energy: medium, spread_rate: high, persistence: high}, then: suspicious}
+      - {if: {flicker_energy: low, spread_rate: high, persistence: high}, then: suspicious}
+      - {if: {flicker_energy: medium, persistence: medium}, then: suspicious}
+      - {if: {flicker_energy: low, spread_rate: low, persistence: high}, then: safe}   # nhang, LED
+      - {if: {persistence: low}, then: safe}
+  gbt:
+    threshold: 0.5
+    features: [persistence, area_cv, spread_rate, flicker_energy, flicker_freq,
+               mean_conf_fire, mean_conf_smoke, mean_motion, gate_flicker, ir_fraction]
+  mil:
+    segment_sec: 1.0
+    epochs: 200
+    lr: 0.001
+    threshold: 0.5

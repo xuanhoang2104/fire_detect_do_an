@@ -1,0 +1,7 @@
+# Teacher offline cho giai doan B — khong trien khai, chi dung de gan nhan gia nen duoc phep lon.
+base: C1_imgsz960.yaml
+hypothesis: "Teacher lon cho nhan gia chinh xac hon teacher n"
+name: teacher_offline
+model: yolov8m.pt
+epochs: 80
+batch: 8

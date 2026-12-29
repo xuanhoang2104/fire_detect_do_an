@@ -1,0 +1,8 @@
+# Do muc "thoi phong" do ro ri (docs/23 muc 3): CUNG cong thuc M26 (yolo26m 640, 30 epoch), CHI doi cach chia train.
+# leak10 = loc anh gan trung <= 10 bit; nofilter_n = khong loc, lay ngau nhien 10042 anh (bang so anh cua clean);
+# nofilter = khong loc, toan bo ho train (nhu cac bai bao dung tach chinh thuc). Valid/test giu nguyen lists/clean.
+base: M_26m_640.yaml
+name: L_nofilter_n
+hypothesis: "Diem test tang khi train co anh gan trung test (ro ri)"
+data: ../firesmoke_data/work/lists/nofilter_n/data.yaml
+workers: 3

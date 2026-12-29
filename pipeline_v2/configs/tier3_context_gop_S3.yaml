@@ -1,0 +1,273 @@
+# = tier3_context_gop.yaml nhung S2 -> S3 (vong 4, vat dat len mat do); thu nghiem
+detector:
+  weights: weights/yoloe-26l-seg.pt
+  imgsz: 640
+  conf: 0.15
+  dedupe_iou: 0.7
+  text_pe_cache: weights/tier3_text_pe_26l.pt
+  ensemble:
+    enabled: true
+    conf: 0.05
+    main_w: 1.0
+    iou: 0.55
+    scale: 1.5
+    keep_main_score: true
+    source_needs_main: true
+    models:
+    - weights: weights/candidates/tier3_S_w0.25.pt
+      w: 1.0
+    - weights: weights/candidates/tier3_S3.pt
+      w: 1.0
+verify:
+  enabled: true
+  model: ViT-L/14
+  model_file: weights/ViT-L-14.pt
+  template: a photo of a {}
+  pad: 0.1
+  keep_p: 0.1
+  adopt_p: 0.4
+  adopt_p_nguon: 0.6
+  doubt_below: 0.5
+  doubt_scale: 0.5
+  min_px: 24
+timing:
+  refresh_s: 10.0
+  event_every_s: 1.0
+  keep_s: 600.0
+geometry:
+  fire_overlap_reject: 0.3
+  source_up: 1.0
+  source_side: 0.3
+  source_area_k: 3.0
+  contact_full: 0.3
+  near_max: 1.5
+  min_score:
+    nguon_hop_le: 0.2
+    nguon_sang: 0.3
+    de_chay_cao: 0.25
+    de_chay_vua: 0.4
+    dien: 0.3
+weight:
+  de_chay_cao: 1.0
+  de_chay_vua: 0.6
+  dien: 1.0
+vocabulary:
+- vi: bàn thờ
+  cat: nguon_hop_le
+  prompts:
+  - altar
+  - ancestral altar
+  - buddhist altar
+  - shrine
+  - altar cabinet
+  - worship table
+  - carved wooden altar
+  - red altar cabinet
+  - vietnamese ancestral altar
+- vi: nến
+  cat: nguon_hop_le
+  prompts:
+  - candle
+  - lit candle
+  - pillar candle
+  - tea light candle
+- vi: chân nến
+  cat: nguon_hop_le
+  prompts:
+  - candle holder
+  - candlestick
+- vi: lư hương
+  cat: nguon_hop_le
+  prompts:
+  - incense burner
+  - incense pot
+  - censer
+- vi: nhang
+  cat: nguon_hop_le
+  prompts:
+  - incense stick
+  - joss stick
+- vi: đèn dầu
+  cat: nguon_hop_le
+  prompts:
+  - oil lamp
+- vi: bếp gas
+  cat: nguon_hop_le
+  prompts:
+  - gas stove
+  - gas burner
+  - cooktop
+- vi: bếp điện
+  cat: dien
+  prompts:
+  - induction cooker
+  - electric stove
+- vi: rèm cửa
+  cat: de_chay_cao
+  prompts:
+  - curtain
+  - drapes
+- vi: sofa
+  cat: de_chay_cao
+  prompts:
+  - sofa
+  - couch
+- vi: giường
+  cat: de_chay_cao
+  prompts:
+  - bed
+- vi: nệm
+  cat: de_chay_cao
+  prompts:
+  - mattress
+- vi: gối
+  cat: de_chay_cao
+  prompts:
+  - pillow
+  - cushion
+- vi: chăn
+  cat: de_chay_cao
+  prompts:
+  - blanket
+- vi: quần áo
+  cat: de_chay_cao
+  prompts:
+  - clothes
+  - hanging clothes
+- vi: giấy
+  cat: de_chay_cao
+  prompts:
+  - paper
+  - newspaper
+  - sheet of paper
+- vi: thùng carton
+  cat: de_chay_cao
+  prompts:
+  - cardboard box
+- vi: thùng rác
+  cat: de_chay_cao
+  prompts:
+  - trash bin
+  - garbage can
+- vi: túi nilon
+  cat: de_chay_cao
+  prompts:
+  - plastic bag
+- vi: hoa
+  cat: de_chay_cao
+  prompts:
+  - flower vase
+  - flowers
+  - artificial flowers
+- vi: bàn
+  cat: de_chay_vua
+  prompts:
+  - table
+  - coffee table
+  - desk
+- vi: ghế
+  cat: de_chay_vua
+  prompts:
+  - chair
+  - stool
+- vi: tủ
+  cat: de_chay_vua
+  prompts:
+  - cabinet
+  - wardrobe
+  - cupboard
+  - shelf
+- vi: thảm
+  cat: de_chay_vua
+  prompts:
+  - carpet
+  - rug
+- vi: cửa
+  cat: de_chay_vua
+  prompts:
+  - door
+- vi: ổ cắm
+  cat: dien
+  prompts:
+  - power outlet
+  - wall socket
+  - power strip
+- vi: dây điện
+  cat: dien
+  prompts:
+  - electric cable
+  - extension cord
+- vi: quạt điện
+  cat: dien
+  prompts:
+  - electric fan
+  - standing fan
+- vi: TV
+  cat: dien
+  prompts:
+  - television
+  - tv screen
+- vi: laptop
+  cat: dien
+  prompts:
+  - laptop
+- vi: bộ phát wifi
+  cat: dien
+  prompts:
+  - wifi router
+  - router
+  - modem
+- vi: đèn bàn
+  cat: trung_lap
+  cat_khai_bao: nguon_sang
+  prompts:
+  - desk lamp
+  - table lamp
+  - reading lamp
+  - lampshade
+  - lit desk lamp
+  - bedside lamp
+- vi: đèn
+  cat: trung_lap
+  cat_khai_bao: nguon_sang
+  prompts:
+  - lamp
+  - light bulb
+  - ceiling light
+- vi: đèn trang trí
+  cat: trung_lap
+  cat_khai_bao: nguon_sang
+  prompts:
+  - lotus lamp
+  - lotus shaped led light
+  - led night light
+  - glowing decorative lamp
+  - lantern
+- vi: nồi
+  cat: kho_chay
+  prompts:
+  - pot
+  - cooking pot
+- vi: chảo
+  cat: kho_chay
+  prompts:
+  - frying pan
+  - wok
+- vi: khay kim loại
+  cat: kho_chay
+  prompts:
+  - metal tray
+- vi: đĩa trái cây
+  cat: trung_lap
+  prompts:
+  - fruit plate
+  - fruit bowl
+- vi: bình nước
+  cat: trung_lap
+  prompts:
+  - water bottle
+  - kettle
+- vi: người
+  cat: trung_lap
+  prompts:
+  - person

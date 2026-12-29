@@ -1,0 +1,3 @@
+base: M_v8m_640.yaml
+hypothesis: "YOLO11m (C3k2 + C2PSA attention) hon v8m o cung ngan sach?"
+model: yolo11m.pt

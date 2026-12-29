@@ -1,0 +1,41 @@
+{
+ "chon": "S_w0.25",
+ "ung_vien": {
+  "theta0": {
+   "weights": "E:\\firesmoke_obj\\runs\\wise\\theta0.pt",
+   "dev_mAP50": 0.38461538461538464,
+   "dev_P": 1.0,
+   "dev_R": 0.21428571428571427,
+   "dev_F1": 0.35294117647058826
+  },
+  "S": {
+   "weights": "E:\\firesmoke_obj\\runs\\S_26l\\weights\\best.pt",
+   "dev_mAP50": 0.17999492256917998,
+   "dev_P": 1.0,
+   "dev_R": 0.07142857142857142,
+   "dev_F1": 0.13333333333333333
+  },
+  "S_w0.25": {
+   "weights": "E:\\firesmoke_obj\\runs\\wise\\S_w0.25.pt",
+   "dev_mAP50": 0.38537699923838536,
+   "dev_P": 1.0,
+   "dev_R": 0.25,
+   "dev_F1": 0.4
+  },
+  "S_w0.5": {
+   "weights": "E:\\firesmoke_obj\\runs\\wise\\S_w0.5.pt",
+   "dev_mAP50": 0.38537699923838536,
+   "dev_P": 1.0,
+   "dev_R": 0.14285714285714285,
+   "dev_F1": 0.25
+  },
+  "S_w0.75": {
+   "weights": "E:\\firesmoke_obj\\runs\\wise\\S_w0.75.pt",
+   "dev_mAP50": 0.30845392231530844,
+   "dev_P": 0.6666666666666666,
+   "dev_R": 0.07142857142857142,
+   "dev_F1": 0.12903225806451613
+  }
+ },
+ "quy_tac": "mAP50 cao nhat tren 4 khung dev Ezviz (khoanh tay)"
+}

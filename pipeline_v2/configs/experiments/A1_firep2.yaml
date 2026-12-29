@@ -1,0 +1,21 @@
+# A1 (07/10/2026): KIEN TRUC chinh cho bai toan chay, KHONG tang kich thuoc (trien khai 20.26M vs F1 20.38M):
+#  F1 (yolo26m) + nhanh phat hien P2 (stride 4) cho lua nho + khoi PSA cua C2PSA -> SimAM (0 tham so)
+#  (configs/models/yolo26m-firep2.yaml; can cu do dac: E:\firesmoke_tmp\arch\, docs/21).
+# Chi doi kien truc so voi F1: cung du lieu `lists/clean`, cung 960, khoi tao = trong so F1 (chep 97%,
+#  scripts/tier1/18_transplant.py) -> tinh chinh nhu F2 (SGD lr nho), khong train lai tu dau.
+# Quy tac chon (CHOT TRUOC 07/10/2026): A1 thay F1 neu test sach mAP50 >= 0.723 (F1 0.728 - 0.005) VA recall lua
+#  box nho (09_eval_detector "small") >= F1. Neu A1 hon F1 thi chay doi chung F1 tinh chinh cung lich (C_F1ft)
+#  de tach hieu ung "train them" khoi hieu ung kien truc truoc khi ket luan.
+base: R1_teacher_m960.yaml
+name: A1_firep2
+hypothesis: "Nhanh P2 tang recall lua nho, SimAM bu tham so; test sach khong tut"
+model: ../firesmoke_data/work/weights/firep2_from_F1.pt
+batch: 4             # P2 ton VRAM; AutoBatch tung chon 2 cho F1
+epochs: 25
+close_mosaic: 5
+patience: 0
+optimizer: SGD
+lr0: 0.005           # cao hon F2 (0.002) vi nhanh P2 hoc tu dau
+lrf: 0.1
+warmup_epochs: 1
+workers: 3           # 06/10: may can tai nguyen khi tao lai 4 worker -> giam con 3

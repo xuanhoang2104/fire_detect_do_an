@@ -1,0 +1,6 @@
+# R2 (thi nghiem #3) — chi khac R1b: them 839 anh nen DeepQuest Train/Neutral (den, vat cam/do, phong o)
+# vao train. DeepQuest Test va FireNet test giu rieng de do bao nham (13_eval_image_sets.py).
+base: R1b_ft_nomosaic.yaml
+name: R2_ft_neg
+hypothesis: "Anh nen trong nha giam bao nham vao den/vat mau cam do ma khong lam giam AP50 test"
+data: ../firesmoke_data/work/lists/clean_neg/data.yaml

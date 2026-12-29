@@ -1,0 +1,7 @@
+base: M_v8m_640.yaml
+hypothesis: "RT-DETR-L (CVPR 2024) hon YOLO tren lua/khoi vo dinh hinh (ICoAIT 2025)?"
+model: rtdetr-l.pt
+batch: 8              # nang hon YOLO; nbs=64 giu batch hieu dung
+optimizer: AdamW      # bai RT-DETR: AdamW lr 1e-4, wd 1e-4 ('auto' se chon SGD 0.01 - sai cho DETR)
+lr0: 0.0001
+weight_decay: 0.0001

@@ -1,0 +1,11 @@
+# R1 — teacher THAT dau tien tren du lieu that: Home-fire + D-Fire doc thang tu raw (Google Drive),
+# nhan da xu ly o work/labels_clean (scripts/data/clean_labeled.py), D-Fire co valid tach theo cum pHash,
+# train da loc anh gan trung valid/test. Dung lam teacher cho auto-bbox (giai doan B).
+base: T_teacher_offline.yaml     # yolov8m, imgsz 960, 80 epoch, batch 8
+name: R1_teacher_m960
+hypothesis: "Teacher yolov8m 960 tren 2 bo co bbox du tot de gan nhan gia (AP50 test cao, it bao dong gia)"
+data: ../firesmoke_data/work/lists/clean/data.yaml
+project: ../firesmoke_data/work/runs
+workers: 4          # Windows spawn: moi worker nap lai torch; o C: gan day -> pagefile khong no duoc
+cache: false        # 28k anh khong vua RAM (MemoryError o C0 lan truoc)
+patience: 20

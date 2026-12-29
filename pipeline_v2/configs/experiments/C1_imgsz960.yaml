@@ -1,0 +1,4 @@
+base: C0_baseline.yaml
+hypothesis: "Lua nho/xa (D-Fire, dot_lua_ban_ngay.mp4) can do phan giai cao hon; kiem bang recall_by_size nhom small"
+imgsz: 960
+batch: 8

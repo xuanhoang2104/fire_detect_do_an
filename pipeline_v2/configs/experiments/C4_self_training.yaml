@@ -1,0 +1,10 @@
+# Student cua self-training (data duoc self_training.py ghi de moi vong).
+# Noisy Student (Xie et al., CVPR 2020): student phai bi "lam nhieu" manh hon teacher.
+base: C1_imgsz960.yaml
+hypothesis: "Nhan gia tu video/anh khong nhan (A+B) nang recall ban dem va tren video tu quay"
+name: C4_self_training
+model: yolov8m.pt   # cung co teacher (Noisy Student); vong cuoi chung cat sang n bang C4n
+mosaic: 1.0
+mixup: 0.15
+scale: 0.7
+hsv_v: 0.5

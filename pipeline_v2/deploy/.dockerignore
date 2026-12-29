@@ -1,0 +1,6 @@
+data/
+ket_qua/
+**/__pycache__/
+**/*.pyc
+**/desktop.ini
+.git/

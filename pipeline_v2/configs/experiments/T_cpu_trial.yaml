@@ -1,0 +1,14 @@
+# Teacher TAM train tren CPU (may khong co GPU) — chi de chay thong pipeline voi du lieu that.
+# KHONG dung so lieu cua thi nghiem nay cho bao cao: imgsz nho, it epoch, CPU.
+base: C0_baseline.yaml
+hypothesis: "Kiem chung pipeline chay duoc tren du lieu that; teacher tam cho auto-label"
+name: T_cpu_trial
+data: ../firesmoke_data/work/lists/base/data.yaml
+project: ../firesmoke_data/work/runs
+imgsz: 416
+epochs: 15
+batch: 16
+workers: 6
+device: cpu
+cache: ram          # doc anh tu Google Drive cham -> nap het vao RAM (32 GB du cho ~5k anh 416px)
+patience: 0

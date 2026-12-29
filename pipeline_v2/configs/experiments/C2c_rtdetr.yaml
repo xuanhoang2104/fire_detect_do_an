@@ -1,0 +1,5 @@
+base: C1_imgsz960.yaml
+hypothesis: "Detector khong NMS (RT-DETR, CVPR 2024) co tot hon voi vat the vo dinh hinh nhu khoi?"
+model: rtdetr-l.pt
+imgsz: 640        # RT-DETR nang; giu 640 de vua VRAM RTX 5060 laptop
+batch: 4

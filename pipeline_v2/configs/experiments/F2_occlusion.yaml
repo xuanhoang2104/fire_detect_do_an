@@ -1,0 +1,18 @@
+# F2 (06/10/2026): tinh chinh TIEP tu F1 (YOLO26m 960) cho LUA BI CHE / camera re tien trong nha.
+# Du lieu them so voi F1: (1) 839 anh nen DeepQuest (nhu R2), (2) ~6k anh che khuat + loi camera sinh tu
+# train (scripts/data/make_occlusion_aug.py), (3) khung video chay nha that UL FSRI nha Colonial voi nhan
+# gia qua bam thoi gian (scripts/data/ingest_fsri.py). Valid/test van chi gom nhan that.
+# Video thu experiment6_cat_vung1 = UL FSRI Ranch exp 6: KHONG co trong train (ca nha Ranch deu khong).
+base: F1_yolo26m.yaml
+name: F2_occlusion
+hypothesis: "Che khuat nhan tao + video chay nha that nang diem tin cay cua lua bi che ma khong tut test sach"
+model: ../firesmoke_data/work/runs/F1_yolo26m/weights/best.pt
+data: ../firesmoke_data/work/lists/f2/data.yaml
+batch: 4             # co dinh: AutoBatch chon 2 cho YOLO26m 960 o F1 (cham, BatchNorm kem on dinh)
+epochs: 15
+close_mosaic: 5
+patience: 0
+optimizer: SGD
+lr0: 0.002
+lrf: 0.1
+warmup_epochs: 1

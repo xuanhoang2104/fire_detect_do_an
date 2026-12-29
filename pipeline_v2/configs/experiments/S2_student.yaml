@@ -1,0 +1,14 @@
+﻿# S2 (tu dong): student vong 2 â€” nhan gia v2 (2 teacher, nguong theo lop @P0.85, khung rong bi loai, bo UCF).
+# Augmentation mac dinh (mosaic bat, tat 5 epoch cuoi) = "noise" cho student (Xie et al. CVPR 2020).
+base: F1_yolo26m.yaml
+name: S2_student
+hypothesis: "Nhan gia v2 sach hon v1 -> student vuot teacher F tren test va bo muc anh"
+model: ../firesmoke_data/work/runs/F1_yolo26m/weights/best.pt
+data: ../firesmoke_data/work/lists/student2/data.yaml
+epochs: 20
+close_mosaic: 5
+patience: 0
+optimizer: SGD
+lr0: 0.002
+lrf: 0.1
+warmup_epochs: 1
