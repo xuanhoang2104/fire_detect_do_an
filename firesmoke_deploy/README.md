@@ -176,6 +176,17 @@ BUILD_INFO.json ngày build, SHA-256 từng file, phiên bản thư viện đã 
 muốn đổi mô hình / luật thì sửa ở `pipeline_v2`, chạy lại kiểm định, rồi build gói mới. Được phép sửa: `config.yaml`,
 `configs/khai_bao/`.
 
+## Phiên bản 1.2 (07/12/2026) — luật ức chế N8 "cả khung chớp" (đèn LED / đèn cảnh sát)
+
+- Tier 2 thêm biến `chop_canh`: tỉ lệ cặp khung liên tiếp trong 10 s mà độ sáng trung bình **cả khung** nhảy > 25.
+- Luật N8 = `chop_canh` cao **và** vết không lớn lên → ức chế mọi luật lửa/khói. Điều kiện "không lớn lên" để không kìm đám cháy
+  đang bùng (cháy lan toàn phòng cũng làm cả khung đổi sáng).
+- Kiểm định (02/12): video DEV 48/50 cháy lên NGUY HIỂM, báo nhầm 1/35, **không video nào đổi kết quả**; bộ test độc lập 95/95 như 1.1.
+  Video đèn LED cảnh sát hội đồng nêu: NGHI NGỜ → THEO DÕI (video này đã dùng để chọn cửa sổ 10 s, nên đây là kết quả trong mẫu).
+- Giới hạn đã biết: N8 có thể lên cao vài giây đầu khi camera IR tự chỉnh sáng (đã thấy 0,84 trên 1 video cháy thật, kết quả không đổi);
+  đèn chớp tỉ lệ sáng ~50 % làm "lớn lên" giả nên N8 không chặn.
+- Tắt (quay về 1.1): `configs/tier2_hybrid.yaml` → xoá dòng `- {id: N8, ...}` trong `rules_noise`.
+
 ## Phiên bản 1.1 (20/10/2026) — Tier 3 nhận diện đồ vật "chế độ gộp"
 
 - Tier 3 chạy **3 mô hình đồ vật** rồi gộp kết quả: YOLOE-26l (từ vựng mở, như 1.0) + 2 mô hình học thêm từ ảnh **mô phỏng 3D**

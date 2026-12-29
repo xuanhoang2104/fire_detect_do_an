@@ -236,7 +236,9 @@ class HybridTier2:
         self.use_xm = "xac_minh" in cfg["fuzzy"]["inputs"]  # luat N7: chua co diem -> 0,5 trung tinh (thieu bien = 0 -> uc che nham)
         self.tracks: list[HTrack] = []
         self._next = 0
-        self.scene: deque = deque(maxlen=4000)  # (t, y, change, mode_ir, area_fire, area_smoke)
+        self.scene: deque = deque(maxlen=4000)  # (t, y, change, mode_ir, area_fire, area_smoke, nhay_sang)
+        self.use_chop = "chop_canh" in cfg["fuzzy"]["inputs"]  # 1.2 (02/12, HD1): bien "ca khung chop" cho luat N8
+        self._jump = False
         self.prev_bright: np.ndarray | None = None
         self.prev_y: float | None = None
         self.prev_mode: str | None = None
@@ -270,7 +272,8 @@ class HybridTier2:
         self._masks = self._color_masks(work, ir, mx, mn)
         votes = [s[3] for s in self.scene if t - s[0] <= 2.0] + [ir]
         mode = "ir" if sum(votes) * 2 > len(votes) else "mau"
-        if (self.prev_y is not None and abs(y - self.prev_y) > self.c_ft["scene_jump"]) or (self.prev_mode and mode != self.prev_mode):
+        self._jump = self.prev_y is not None and abs(y - self.prev_y) > self.c_ft["scene_jump"]  # ca khung nhay sang (HD1)
+        if self._jump or (self.prev_mode and mode != self.prev_mode):
             self.change_until = t + 1.0
         self.prev_y, self.prev_mode, self.mode = y, mode, mode
         return gray, bright, y, ir, t <= self.change_until
@@ -341,6 +344,9 @@ class HybridTier2:
              "lon_len": max(tr.max_growth, scene_growth), "dao_dong_canh": _detrended_cv(ys),
              "diem_yolo": max(s.score for s in boxed), "tien_canh": float(np.median([s.fg for s in boxed])),
              "tuoi": t - tr.confirmed_at, "loi_sang": float(np.median([s.core for s in boxed]))}
+        if self.use_chop:  # 1.2 (02/12, HD1): ti le cap khung lien tiep trong cua so co ca khung nhay sang > scene_jump (den chop)
+            win_s = [s for s in self.scene if t - s[0] <= self.c_ft.get("chop_window_s", self.c_ft["window_s"])]
+            f["chop_canh"] = sum(1 for s in win_s if len(s) > 6 and s[6]) / max(1, len(win_s))
         mau = [s.mau for s in boxed if s.mau is not None]
         if self.c_mau and len(mau) >= self.c_mau["min_mau"]:  # chi khi du mau ANH MAU; khung IR khong dong gop
             f["mau_lua"] = float(np.median([m[0] for m in mau]))
@@ -418,7 +424,7 @@ class HybridTier2:
         c = self.c_tr
         area_fire = sum(d.area for d in dets if d.cls == 0 and d.score >= c["link"])
         area_smoke = sum(d.area for d in dets if d.cls == 1 and d.score >= c["link"])
-        self.scene.append((t, y, change, ir, area_fire, area_smoke))
+        self.scene.append((t, y, change, ir, area_fire, area_smoke, self._jump))
         for tr in self.tracks:
             if tr.state == "closed":
                 continue

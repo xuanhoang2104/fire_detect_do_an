@@ -19,6 +19,7 @@ track:
 
 features:
   window_s: 4.0
+  chop_window_s: 10.0   # 1.2 (02/12, HD1): cua so rieng cho chop_canh (den chop co khoang nghi giua che do)
   eval_every_s: 0.5
   min_data_s: 1.0        # vet xac nhan >= 1 s moi cham diem (R0 can bao nhanh); "lon_len" can du 4 s moc
   bright_thr: 220        # vung sang: kenh mau lon nhat >= nguong (doi_hinh_dang, loi sang)
@@ -52,6 +53,7 @@ fuzzy:
     dao_dong_canh: {thap: [0, 0, 0.6, 1.1], cao: [0.9, 1.5, 100, 100], rat_cao: [3, 6, 100, 100]}  # %
     diem_yolo: {yeu: [0, 0, 0.08, 0.15], ro: [0.4, 0.6, 1, 1], kha: [0.2, 0.3, 1, 1]}
     tien_canh: {tinh: [0, 0, 0.05, 0.15], dong: [0.10, 0.30, 1, 1]}
+    chop_canh: {co: [0.08, 0.13, 1, 1]}   # 1.2 (HD1): ti le cap khung ca khung nhay sang > 25 trong 10 s (den chop)
     tuoi: {lau: [30, 60, 100000, 100000], ben: [2.5, 5, 100000, 100000], ben13: [2.5, 5, 100000, 100000]}                                                    # giay ke tu xac nhan
     # Tier 3 ngu canh (pv2/tier3/context.py, docs/31) — = 0 khi khong bat Tier 3
     hop_le: {co: [0.4, 0.7, 1, 1]}        # lua nam gon trong nguon lua hop le (nen, bep, lu huong)
@@ -100,6 +102,7 @@ fuzzy:
     - {id: K7, if: {kich_thuoc: lon, doi_hinh_dang: bien_dong}, then: nguy_hiem}  # V6/K5
     - {id: K8, if: {kich_thuoc: lon, dao_dong_canh: cao}, then: nguy_hiem}        # V6/K5
   rules_noise:   # N — nhieu: UC CHE moi luat R/K ket luan nghi_ngo/nguy_hiem: s <- min(s, 1 - max N)
+    - {id: N8, if: {chop_canh: co, lon_len: khong}}   # 1.2 (HD1, 02/12): den chop / bat tat den lien tuc, vet khong lon
     - {id: N1, if: {diem_yolo: yeu}}
     - {id: N2, if: {tien_canh: tinh, doi_hinh_dang: on_dinh, xac_minh: khong_chac}}   # V7a vong 2: chi uc che khi A < 0,9
     - {id: N3, if: {doi_hinh_dang: on_dinh, lon_len: khong, tuoi: lau}}

@@ -237,3 +237,66 @@ def test_chan_max_min_matches_numpy():
         assert mx.dtype == np.uint8 and np.array_equal(mx, img.max(axis=2)) and np.array_equal(mn, img.min(axis=2))
     four = rng.integers(0, 256, (6, 4, 4), dtype=np.uint8)   # khac 3 kenh -> duong numpy
     assert np.array_equal(_chan_max_min(four)[0], four.max(axis=2))
+
+def _cfg_n8():
+    """Cau hinh co N8 (1.2): trong goi = configs/tier2_hybrid.yaml da ghep; trong pipeline_v2 = file sinh
+    configs/tier2_hybrid_GScV8b.yaml (build_deploy.patch_configs, docs/47 F4) — khong chep tay gia tri luat."""
+    cfg = load_cfg()
+    if "chop_canh" not in cfg["fuzzy"]["inputs"]:
+        from pathlib import Path
+        cfg = load_cfg(Path(__file__).resolve().parents[1] / "configs" / "tier2_hybrid_GScV8b.yaml")
+    return cfg
+
+def test_strobe_whole_frame_inhibited_by_n8():
+    """1.2 (HD1, 02/12): den chop — CA KHUNG doi sang lien tuc (xanh / do), vet lua dung yen khong lon -> N8 = 1, khong len Nghi ngo."""
+    cfg = _cfg_n8()
+    assert any(r["id"] == "N8" for r in cfg["fuzzy"]["rules_noise"])
+    t2 = HybridTier2(cfg)
+    box = (0.30, 0.20, 0.70, 0.80)  # khoi sang lon nhu den LED chop sat camera
+    levels, chop = [], []
+    for i in range(30 * FPS):
+        k = i % 45  # 3 s chop (sang 2 khung / tat 1 khung) roi 1,5 s sang dung yen (den that co khoang nghi giua che do chop)
+        on = k >= 30 or k % 3 != 2
+        f = np.full((H, W, 3), (200, 40, 160) if on else (20, 10, 30), np.uint8)
+        if on:
+            x1, y1, x2, y2 = int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H)
+            f[y1:y2, x1:x2] = 255
+        dets = [Det(0, *box, 0.6)] if on else []
+        d = t2.update(i / FPS, f, dets, _fg(box) if on else _fg(None))
+        levels.append(d.level)
+        chop += [tr.features["chop_canh"] for tr in t2.tracks if tr.features and "chop_canh" in tr.features]
+    assert chop and max(chop) >= 0.13  # nhan ra ca khung chop
+    assert max(levels) <= THEO_DOI
+
+
+def test_n8_off_without_whole_frame_jumps():
+    """Lua that khong lam ca khung nhay sang -> chop_canh = 0, N8 khong kich hoat (khong doi ket qua cu)."""
+    cfg = _cfg_n8()
+    eng = FuzzyEngine(cfg["fuzzy"], cfg["decision"]["fallback_risk"])
+    x = dict(kich_thuoc=3, doi_hinh_dang=0.35, lon_len=0.2, dao_dong_canh=0.4, diem_yolo=0.5, tien_canh=0.4, tuoi=3, xac_minh=0.85)
+    r0, _, n0 = eng.infer(x, "fire", "mau")
+    r1, _, n1 = eng.infer({**x, "chop_canh": 0.0}, "fire", "mau")
+    assert r0 == r1 and not any(i == "N8" for i, _ in n1)
+    r2, _, n2 = eng.infer({**x, "chop_canh": 0.5}, "fire", "mau")
+    assert any(i == "N8" and s >= 0.99 for i, s in n2) and r2 <= 20  # den chop + vet khong lon -> chan het
+    r3, _, n3 = eng.infer({**x, "chop_canh": 0.5, "lon_len": 2.0}, "fire", "mau")
+    assert not any(i == "N8" and s > 0 for i, s in n3) and r3 > 70  # vet DANG LON (bung chay) -> N8 khong kim
+
+
+def test_known_limit_half_duty_strobe_fakes_growth():
+    """GIOI HAN DA BIET (02/12, ghi nguyen): den chop ti le sang ~50% lam trung vi dien tich lua ca canh 20 s truoc chi bang nua ->
+    'lon_len' gia ~1 -> dieu kien 'vet khong lon' cua N8 tat -> co the Nghi ngo. Test nay ghi lai hanh vi, KHONG phai hanh vi mong muon."""
+    cfg = _cfg_n8()
+    t2 = HybridTier2(cfg)
+    box = (0.30, 0.20, 0.70, 0.80)
+    growth = []
+    for i in range(30 * FPS):
+        k = i % 45
+        on = k >= 30 or (k // 2) % 2 == 0
+        f = np.full((H, W, 3), (200, 40, 160) if on else (20, 10, 30), np.uint8)
+        if on:
+            x1, y1, x2, y2 = int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H)
+            f[y1:y2, x1:x2] = 255
+        t2.update(i / FPS, f, [Det(0, *box, 0.6)] if on else [], _fg(box) if on else _fg(None))
+        growth += [tr.features["lon_len"] for tr in t2.tracks if tr.features and "lon_len" in tr.features]
+    assert max(growth) >= 0.9  # box KHONG doi kich thuoc nhung 'lon_len' van >= 0,9 (gia)
